@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import { galleryImagesOf } from '@setu/blocks'
-import type { GalleryImage } from '@setu/blocks'
+import { galleryImagesOf } from '@qudito/blocks'
+import type { GalleryImage } from '@qudito/blocks'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Icon } from '../../ui/Icon'

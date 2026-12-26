@@ -1,6 +1,6 @@
 // packages/blocks/test/contact-endpoint.test.ts
 //
-// #1248: a production build without PUBLIC_SETU_API_BASE renders the contact form as
+// #1248: a production build without PUBLIC_QUDITO_API_BASE renders the contact form as
 // unavailable and says so ONCE at build time, naming the variable to set.
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -33,6 +33,6 @@ describe('contactApiBaseForBuild', () => {
     expect(mod.contactApiBaseForBuild(undefined, false, warn)).toBeNull()
     expect(mod.contactApiBaseForBuild(undefined, false, warn)).toBeNull()
     expect(warn).toHaveBeenCalledTimes(1)
-    expect(String(warn.mock.calls[0]![0])).toContain('PUBLIC_SETU_API_BASE')
+    expect(String(warn.mock.calls[0]![0])).toContain('PUBLIC_QUDITO_API_BASE')
   })
 })

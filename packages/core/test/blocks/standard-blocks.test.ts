@@ -4,9 +4,9 @@ import { STANDARD_BLOCKS, markdocAttributesFor } from '../../src/index'
 describe('STANDARD_BLOCKS', () => {
   const button = STANDARD_BLOCKS.find((b) => b.tag === 'button')
 
-  it('includes the button standard block with its @setu/blocks renderer', () => {
+  it('includes the button standard block with its @qudito/blocks renderer', () => {
     expect(button).toBeDefined()
-    expect(button!.renderer).toBe('@setu/blocks/button.astro')
+    expect(button!.renderer).toBe('@qudito/blocks/button.astro')
   })
 
   it('validates href and defaults variant to primary', () => {

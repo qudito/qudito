@@ -3,7 +3,7 @@ import { z } from 'zod'
 /**
  * The theme-options model (#1076).
  *
- * This lived in `@setu/theme-default/options` and the admin imported it FROM THAT THEME BY NAME,
+ * This lived in `@qudito/theme-default/options` and the admin imported it FROM THAT THEME BY NAME,
  * resolved when the admin bundle was built — so the Customizer could only ever show one theme's
  * options, whichever theme was installed. Themes are installable (#342), so the model belongs
  * here and the declaration becomes data a theme ships.
@@ -51,7 +51,7 @@ const optionSchema = z
     token: z.union([tokenSchema, z.array(tokenSchema).min(1)]),
     default: z.string().min(1),
     choices: z.array(choiceSchema).optional(),
-    /** What Setu itself does with this option, beyond emitting its tokens (#1295). `typeface`
+    /** What Qudito itself does with this option, beyond emitting its tokens (#1295). `typeface`
      *  marks the option whose selected choice decides which font family the site build
      *  bundles — found by role, never by key, so a theme may name the option anything. */
     role: z.enum(THEME_OPTION_ROLES).optional()

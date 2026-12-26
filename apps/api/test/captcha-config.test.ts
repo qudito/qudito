@@ -14,25 +14,25 @@ describe('resolveCaptchaConfig — one provider→secret mapping (#1163)', () =>
   it('maps each supported provider to its own secret and site-key env', () => {
     expect(
       resolveCaptchaConfig({
-        SETU_CAPTCHA_PROVIDER: 'turnstile',
-        SETU_TURNSTILE_SECRET: 'ts',
-        SETU_TURNSTILE_SITE_KEY: 'tk',
-        SETU_RECAPTCHA_SECRET: 'wrong'
+        QUDITO_CAPTCHA_PROVIDER: 'turnstile',
+        QUDITO_TURNSTILE_SECRET: 'ts',
+        QUDITO_TURNSTILE_SITE_KEY: 'tk',
+        QUDITO_RECAPTCHA_SECRET: 'wrong'
       })
     ).toEqual({ provider: 'turnstile', secret: 'ts', siteKey: 'tk' })
     expect(
       resolveCaptchaConfig({
-        SETU_CAPTCHA_PROVIDER: 'recaptcha',
-        SETU_RECAPTCHA_SECRET: 'rs',
-        SETU_RECAPTCHA_SITE_KEY: 'rk',
-        SETU_TURNSTILE_SECRET: 'wrong'
+        QUDITO_CAPTCHA_PROVIDER: 'recaptcha',
+        QUDITO_RECAPTCHA_SECRET: 'rs',
+        QUDITO_RECAPTCHA_SITE_KEY: 'rk',
+        QUDITO_TURNSTILE_SECRET: 'wrong'
       })
     ).toEqual({ provider: 'recaptcha', secret: 'rs', siteKey: 'rk' })
   })
 
-  it('reports no provider when SETU_CAPTCHA_PROVIDER is unset or blank', () => {
+  it('reports no provider when QUDITO_CAPTCHA_PROVIDER is unset or blank', () => {
     expect(resolveCaptchaConfig({})).toEqual({ provider: null })
-    expect(resolveCaptchaConfig({ SETU_CAPTCHA_PROVIDER: '' })).toEqual({
+    expect(resolveCaptchaConfig({ QUDITO_CAPTCHA_PROVIDER: '' })).toEqual({
       provider: null
     })
   })
@@ -40,8 +40,8 @@ describe('resolveCaptchaConfig — one provider→secret mapping (#1163)', () =>
   it('reports an empty secret rather than borrowing another provider’s', () => {
     expect(
       resolveCaptchaConfig({
-        SETU_CAPTCHA_PROVIDER: 'recaptcha',
-        SETU_TURNSTILE_SECRET: 'ts'
+        QUDITO_CAPTCHA_PROVIDER: 'recaptcha',
+        QUDITO_TURNSTILE_SECRET: 'ts'
       })
     ).toEqual({ provider: 'recaptcha', secret: '', siteKey: '' })
   })
@@ -49,8 +49,8 @@ describe('resolveCaptchaConfig — one provider→secret mapping (#1163)', () =>
   it('refuses recaptcha-v3 with an actionable message (not supported end to end yet)', () => {
     const run = () =>
       resolveCaptchaConfig({
-        SETU_CAPTCHA_PROVIDER: 'recaptcha-v3',
-        SETU_RECAPTCHA_SECRET: 'rs'
+        QUDITO_CAPTCHA_PROVIDER: 'recaptcha-v3',
+        QUDITO_RECAPTCHA_SECRET: 'rs'
       })
     expect(run).toThrow(CaptchaConfigError)
     expect(run).toThrow(/recaptcha-v3/)
@@ -60,8 +60,8 @@ describe('resolveCaptchaConfig — one provider→secret mapping (#1163)', () =>
   it('refuses an unknown provider instead of silently using another provider’s adapter', () => {
     expect(() =>
       resolveCaptchaConfig({
-        SETU_CAPTCHA_PROVIDER: 'hcaptcha',
-        SETU_TURNSTILE_SECRET: 'ts'
+        QUDITO_CAPTCHA_PROVIDER: 'hcaptcha',
+        QUDITO_TURNSTILE_SECRET: 'ts'
       })
     ).toThrow(CaptchaConfigError)
   })
@@ -70,9 +70,9 @@ describe('resolveCaptchaConfig — one provider→secret mapping (#1163)', () =>
     expect([...SUPPORTED_CAPTCHA_PROVIDERS]).toEqual(['turnstile', 'recaptcha'])
   })
 
-  it('fails on an invalid SETU_RECAPTCHA_MIN_SCORE whatever the provider', () => {
+  it('fails on an invalid QUDITO_RECAPTCHA_MIN_SCORE whatever the provider', () => {
     expect(() =>
-      resolveCaptchaConfig({ SETU_RECAPTCHA_MIN_SCORE: 'high' })
+      resolveCaptchaConfig({ QUDITO_RECAPTCHA_MIN_SCORE: 'high' })
     ).toThrow(CaptchaConfigError)
   })
 })
@@ -108,7 +108,7 @@ describe('parseRecaptchaMinScore (#1163)', () => {
 
   it('names the variable and echoes the bad value in its message', () => {
     expect(() => parseRecaptchaMinScore('2')).toThrow(
-      /SETU_RECAPTCHA_MIN_SCORE/
+      /QUDITO_RECAPTCHA_MIN_SCORE/
     )
   })
 })
@@ -116,20 +116,20 @@ describe('parseRecaptchaMinScore (#1163)', () => {
 describe('createFormsCaptcha — selected provider, missing secret (#1163)', () => {
   const missing = { provider: 'turnstile', secret: '', siteKey: '' } as const
 
-  it('rejects every submission outside local mode — SETU_MODE unset counts as self-hosted', async () => {
-    // Keyed on resolveSetuMode, not NODE_ENV: the api's start script sets no NODE_ENV, so a
+  it('rejects every submission outside local mode — QUDITO_MODE unset counts as self-hosted', async () => {
+    // Keyed on resolveQuditoMode, not NODE_ENV: the api's start script sets no NODE_ENV, so a
     // NODE_ENV-only check passed every submission through on a plain self-hosted boot.
     for (const env of [
       {},
-      { SETU_MODE: 'self-hosted' },
-      { SETU_MODE: 'edge' }
+      { QUDITO_MODE: 'self-hosted' },
+      { QUDITO_MODE: 'edge' }
     ]) {
       const log = quietLog()
       const captcha = createFormsCaptcha(missing, env, log)
       expect(await captcha.verify('any-token')).toBe(false)
       expect(log.error).toHaveBeenCalledOnce()
       expect(String(log.error.mock.calls[0]?.[0])).toMatch(
-        /SETU_TURNSTILE_SECRET/
+        /QUDITO_TURNSTILE_SECRET/
       )
       expect(String(log.error.mock.calls[0]?.[0])).toMatch(/rejecting/)
     }
@@ -138,7 +138,7 @@ describe('createFormsCaptcha — selected provider, missing secret (#1163)', () 
   it('stays fail-closed when NODE_ENV says development but the mode is not local', async () => {
     const captcha = createFormsCaptcha(
       missing,
-      { NODE_ENV: 'development', SETU_MODE: 'self-hosted' },
+      { NODE_ENV: 'development', QUDITO_MODE: 'self-hosted' },
       quietLog()
     )
     expect(await captcha.verify('any-token')).toBe(false)
@@ -146,7 +146,7 @@ describe('createFormsCaptcha — selected provider, missing secret (#1163)', () 
 
   it('passes through only in local mode, with a warning that says so', async () => {
     const log = quietLog()
-    const captcha = createFormsCaptcha(missing, { SETU_MODE: 'local' }, log)
+    const captcha = createFormsCaptcha(missing, { QUDITO_MODE: 'local' }, log)
     expect(await captcha.verify('any-token')).toBe(true)
     expect(log.warn).toHaveBeenCalledOnce()
     expect(String(log.warn.mock.calls[0]?.[0])).toMatch(/local/)
@@ -161,7 +161,7 @@ describe('createFormsCaptcha — selected provider, missing secret (#1163)', () 
       log
     )
     expect(String(log.error.mock.calls[0]?.[0])).toMatch(
-      /SETU_RECAPTCHA_SECRET/
+      /QUDITO_RECAPTCHA_SECRET/
     )
   })
 
@@ -209,15 +209,15 @@ describe('auth + capabilities read the same mapping (#1163)', () => {
   it('give better-auth the selected provider’s own secret', () => {
     expect(
       authCaptchaFromEnv({
-        SETU_CAPTCHA_PROVIDER: 'recaptcha',
-        SETU_RECAPTCHA_SECRET: 'rs',
-        SETU_TURNSTILE_SECRET: 'ts'
+        QUDITO_CAPTCHA_PROVIDER: 'recaptcha',
+        QUDITO_RECAPTCHA_SECRET: 'rs',
+        QUDITO_TURNSTILE_SECRET: 'ts'
       })
     ).toEqual({ provider: 'google-recaptcha', secretKey: 'rs' })
     expect(
       authCaptchaFromEnv({
-        SETU_CAPTCHA_PROVIDER: 'turnstile',
-        SETU_TURNSTILE_SECRET: 'ts'
+        QUDITO_CAPTCHA_PROVIDER: 'turnstile',
+        QUDITO_TURNSTILE_SECRET: 'ts'
       })
     ).toEqual({ provider: 'cloudflare-turnstile', secretKey: 'ts' })
   })
@@ -225,15 +225,15 @@ describe('auth + capabilities read the same mapping (#1163)', () => {
   it('advertise a site key only when the secret is also configured', () => {
     expect(
       captchaCapabilityFromEnv({
-        SETU_CAPTCHA_PROVIDER: 'turnstile',
-        SETU_TURNSTILE_SITE_KEY: 'tk'
+        QUDITO_CAPTCHA_PROVIDER: 'turnstile',
+        QUDITO_TURNSTILE_SITE_KEY: 'tk'
       })
     ).toBeNull()
     expect(
       captchaCapabilityFromEnv({
-        SETU_CAPTCHA_PROVIDER: 'turnstile',
-        SETU_TURNSTILE_SITE_KEY: 'tk',
-        SETU_TURNSTILE_SECRET: 'ts'
+        QUDITO_CAPTCHA_PROVIDER: 'turnstile',
+        QUDITO_TURNSTILE_SITE_KEY: 'tk',
+        QUDITO_TURNSTILE_SECRET: 'ts'
       })
     ).toEqual({ provider: 'turnstile', siteKey: 'tk' })
   })

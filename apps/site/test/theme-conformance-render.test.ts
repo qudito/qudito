@@ -19,7 +19,7 @@ import { CONTRACT_REF, discoverWorkspaceThemes } from './lib/theme-conformance'
 // theme-conformance.test.ts.
 //
 // Each theme builds into its own temp outDir, so this suite never disturbs the shared dist/ the
-// other suites read. SETU_TEST_THEME selects the theme for one build (apps/site/astro.config.mjs).
+// other suites read. QUDITO_TEST_THEME selects the theme for one build (apps/site/astro.config.mjs).
 
 const appDir = fileURLToPath(new URL('..', import.meta.url))
 const repoRoot = fileURLToPath(new URL('../../..', import.meta.url))
@@ -57,7 +57,7 @@ afterAll(() => {
 })
 
 function buildThrough(theme: string): string {
-  const root = mkdtempSync(join(tmpdir(), 'setu-theme-render-'))
+  const root = mkdtempSync(join(tmpdir(), 'qudito-theme-render-'))
   roots.push(root)
   for (const [rel, body] of Object.entries(FIXTURE)) {
     mkdirSync(join(root, rel, '..'), { recursive: true })
@@ -70,10 +70,10 @@ function buildThrough(theme: string): string {
     encoding: 'utf8',
     env: {
       ...process.env,
-      SETU_SITE_URL: SITE,
-      SETU_CONTENT_DIR: join(root, 'content'),
+      QUDITO_SITE_URL: SITE,
+      QUDITO_CONTENT_DIR: join(root, 'content'),
       // Same seam as #1294's render-smoke: honoured only when VITEST is set, which it is here.
-      SETU_TEST_THEME: theme
+      QUDITO_TEST_THEME: theme
     }
   })
   if (run.status !== 0)
@@ -116,7 +116,7 @@ describe.each(themes)('the standard pages render through $name', ({ name }) => {
     )
   })
 
-  it('every standard page carries the theme-options override Setu writes (#1294)', () => {
+  it('every standard page carries the theme-options override Qudito writes (#1294)', () => {
     for (const rel of [
       '',
       'page/about',

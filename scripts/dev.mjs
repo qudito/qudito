@@ -195,7 +195,7 @@ export function stopTargets({ lanes, force, registry, cwdLane }) {
   return { ports, unknown }
 }
 
-/** What to tell someone whose lane ports are busy. The old advice (`SETU_ADMIN_PORT=… pnpm dev`)
+/** What to tell someone whose lane ports are busy. The old advice (`QUDITO_ADMIN_PORT=… pnpm dev`)
  *  was a no-op — laneEnv derives every port from the slot and wins over the shell. Pinned in
  *  scripts/dev.test.mjs. */
 export function busyPortAdvice(lane, cwdLane) {
@@ -210,13 +210,13 @@ export function busyPortAdvice(lane, cwdLane) {
   )
 }
 
-/** SETU_DEV_CADDY_PORT through the shared port parser (#1199): `Number()` turned a typo into
+/** QUDITO_DEV_CADDY_PORT through the shared port parser (#1199): `Number()` turned a typo into
  *  `:NaN` in the generated Caddyfile. Pinned in scripts/dev.test.mjs. */
 export function frontPortFrom(fileEnv) {
   return parsePort(
-    fileEnv.SETU_DEV_CADDY_PORT,
+    fileEnv.QUDITO_DEV_CADDY_PORT,
     DEFAULT_FRONT_PORT,
-    'SETU_DEV_CADDY_PORT'
+    'QUDITO_DEV_CADDY_PORT'
   )
 }
 
@@ -365,7 +365,7 @@ export async function syncCaddy(
   if (!domain) return { hostnames: false }
   if (!have('caddy')) {
     console.warn(
-      'dev: SETU_DEV_DOMAIN is set but `caddy` is not installed — running this lane on loopback ports.\n' +
+      'dev: QUDITO_DEV_DOMAIN is set but `caddy` is not installed — running this lane on loopback ports.\n' +
         '     Install caddy to use lane hostnames.'
     )
     return { hostnames: false }
@@ -427,7 +427,7 @@ export async function syncCaddy(
     `dev: caddy did NOT start — running this lane on loopback ports instead of its hostnames.\n` +
       `     ${started.detail.split('\n').join('\n     ')}\n` +
       `     Full log: ${caddyLogPath(root)}\n` +
-      `     To use hostnames: free :${frontPort}, or set SETU_DEV_CADDY_PORT in .env and point the tunnel at it.`
+      `     To use hostnames: free :${frontPort}, or set QUDITO_DEV_CADDY_PORT in .env and point the tunnel at it.`
   )
   return { hostnames: false }
 }
@@ -440,9 +440,9 @@ export function laneDomain(domain, caddy) {
 }
 
 const ROLES = [
-  { name: 'api', filter: '@setu/api', colour: '\u001b[34m' },
-  { name: 'admin', filter: '@setu/admin', colour: '\u001b[35m' },
-  { name: 'site', filter: '@setu/site', colour: '\u001b[32m' }
+  { name: 'api', filter: '@qudito/api', colour: '\u001b[34m' },
+  { name: 'admin', filter: '@qudito/admin', colour: '\u001b[35m' },
+  { name: 'site', filter: '@qudito/site', colour: '\u001b[32m' }
 ]
 
 /** Spawn every role as the leader of its OWN process group (`detached`) and supervise them (#1198).
@@ -642,7 +642,7 @@ async function main(argv) {
     )
 
   const fileEnv = readDotenvAt(root)
-  const domain = fileEnv.SETU_DEV_DOMAIN || undefined
+  const domain = fileEnv.QUDITO_DEV_DOMAIN || undefined
   const frontPort = frontPortFrom(fileEnv)
 
   const slot = allocateSlot(registry, lane)
@@ -682,7 +682,7 @@ async function main(argv) {
     domain,
     await syncCaddy(root, registry, domain, frontPort)
   )
-  // `dir` (the lane's own worktree), not `root`: setu.config.ts belongs to the checkout being
+  // `dir` (the lane's own worktree), not `root`: qudito.config.ts belongs to the checkout being
   // run, while the sandbox above is shared (#1086).
   const derived = laneEnv({
     lane,
@@ -690,10 +690,10 @@ async function main(argv) {
     slot,
     repoDir,
     checkoutDir: dir,
-    mediaDir: fileEnv.SETU_MEDIA_DIR
+    mediaDir: fileEnv.QUDITO_MEDIA_DIR
   })
   // Anything the operator set in .env that this does not derive (secrets, email transport,
-  // SETU_AUTH_SECRET) still applies; derived values win so a stale hand-written origin cannot
+  // QUDITO_AUTH_SECRET) still applies; derived values win so a stale hand-written origin cannot
   // silently override the lane's own.
   const env = preferOperatorSiteUrl(
     { ...fileEnv, ...derived },

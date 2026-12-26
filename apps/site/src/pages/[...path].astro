@@ -7,11 +7,11 @@ import { loadThemeOptions } from '../lib/site-config'
 import { loadSiteSettings } from '../lib/site-settings'
 import { memoFeedLocales, memoEntryIndex } from '../lib/build-cache'
 import { pageSeo } from '../lib/seo'
-import { parsePageSeoOverride, localeAlternates, parseFrontmatterModifiedDate } from '@setu/core'
+import { parsePageSeoOverride, localeAlternates, parseFrontmatterModifiedDate } from '@qudito/core'
 import { resolvePostDate } from '../lib/post-date'
-import relations from '../../.setu/cache/relations.json'
-import Image from '@setu/image-astro/Image.astro'
-import { resolveMediaBase } from '@setu/image-astro'
+import relations from '../../.qudito/cache/relations.json'
+import Image from '@qudito/image-astro/Image.astro'
+import { resolveMediaBase } from '@qudito/image-astro'
 import TaxonomyChips from '@theme/TaxonomyChips.astro'
 import { pageLayoutProps, postLayoutProps, taxonomyChipsProps } from '../lib/layout-props'
 
@@ -40,7 +40,7 @@ const themeOptions = loadThemeOptions()
 const siteSettings = loadSiteSettings()
 // Reuse the site's single source of truth for media resolution (same as Image.astro):
 // dev → the local media API; prod-unset → relative; trailing slash trimmed.
-const mediaBase = resolveMediaBase(import.meta.env.PUBLIC_SETU_MEDIA, import.meta.env.DEV)
+const mediaBase = resolveMediaBase(import.meta.env.PUBLIC_QUDITO_MEDIA, import.meta.env.DEV)
 const resolveImg = (s: string): string =>
   !s || /^https?:\/\//i.test(s) ? s : s.startsWith('/') ? `${mediaBase}${s}` : s
 const rp = siteSettings.reading.relatedPosts
@@ -73,7 +73,7 @@ const alternates = localeAlternates(entry.id, allEntries.map((e) => e.id))
   })
   .map((a) => ({ locale: a.locale, path: `/${permalinks.get(a.id)!}` }))
 // Meta description from frontmatter; absent → the site description (resolveSeo fallback). A
-// body-derived excerpt fallback can enrich this once @setu/core's `excerpt` lands on main (#174).
+// body-derived excerpt fallback can enrich this once @qudito/core's `excerpt` lands on main (#174).
 const d = entry.data as { description?: unknown; summary?: unknown }
 const metaDescription =
   (typeof d.description === 'string' && d.description) ||
@@ -81,7 +81,7 @@ const metaDescription =
   undefined
 // Article dates (JSON-LD, posts only): published = frontmatter date ?? pubDate → git → mtime
 // (resolvePostDate); modified = frontmatter updatedAt ?? modified, else the publish date. Both
-// rules live in @setu/core (#1121).
+// rules live in @qudito/core (#1121).
 const entryFile = (entry as { filePath?: string }).filePath
 const published = isPost ? resolvePostDate({ data: entry.data as Record<string, unknown>, filePath: entryFile }) : null
 const modifiedMs = isPost ? parseFrontmatterModifiedDate(entry.data as Record<string, unknown>) : null

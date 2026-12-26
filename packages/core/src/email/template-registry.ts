@@ -9,7 +9,7 @@ import {
 /**
  * The email TYPE registry (#499, epic #497).
  *
- * Every email Setu sends is a named type carrying its own token vocabulary and its shipped
+ * Every email Qudito sends is a named type carrying its own token vocabulary and its shipped
  * default template. Two things follow from that:
  *
  * - **One renderer.** The admin's live preview and the server's send path both call
@@ -103,7 +103,7 @@ export interface RenderedEmail {
  * default at render time even if one somehow reaches it.
  *
  * The body cap is generous enough for a rich HTML email (roughly 20 KB, several times the
- * biggest template Setu ships). The subject cap is well past the ~78-char line most clients
+ * biggest template Qudito ships). The subject cap is well past the ~78-char line most clients
  * truncate at, and is re-applied to the RENDERED subject by {@link renderEmailTemplate} (#935),
  * because a single token can expand a within-cap template without limit.
  *

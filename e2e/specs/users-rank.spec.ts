@@ -15,7 +15,7 @@ function uniqueEmail(label: string): string {
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/(^-+|-+$)/g, '')
-  return `${token}@setu.test`
+  return `${token}@qudito.test`
 }
 
 // #364: a maintainer (rank 3) may invite/manage editor+author (below them) but never a peer
@@ -103,7 +103,7 @@ test.describe('maintainer below-rank user management + rank gate parity (#364, #
     // A maintainer never outranks an admin (or a peer maintainer) — canManageTarget hides the
     // whole row-actions surface, mirroring the server-side rank guard exactly. This is the
     // regression proof: weaken canManageTarget and this goes red (see the PR's red-proof note).
-    const adminRow = page.getByRole('row', { name: /admin-e2e@setu\.test/ })
+    const adminRow = page.getByRole('row', { name: /admin-e2e@qudito\.test/ })
     await expect(adminRow).toBeVisible()
     await expect(adminRow.getByRole('combobox')).toHaveCount(0)
     await expect(
@@ -111,7 +111,7 @@ test.describe('maintainer below-rank user management + rank gate parity (#364, #
     ).toHaveCount(0)
 
     const selfRow = page.getByRole('row', {
-      name: /maintainer-e2e@setu\.test/
+      name: /maintainer-e2e@qudito\.test/
     })
     await expect(selfRow).toBeVisible()
     await expect(selfRow.getByRole('combobox')).toHaveCount(0)
@@ -208,9 +208,9 @@ test.describe('maintainer below-rank user management + rank gate parity (#364, #
   //       Error: maintainer set-role on an admin        Expected: 403 / Received: 400
   //       Error: maintainer create-user role=admin      Expected: 403 / Received: 200
   //       Error: the rejected create-user must not have created the account
-  //         Expected value: not "chromium-users-rank-api-reject-vfstia@setu.test"
+  //         Expected value: not "chromium-users-rank-api-reject-vfstia@qudito.test"
   //         Received array: [admin-e2e@, author-e2e@, editor-e2e@, maintainer-e2e@,
-  //                          chromium-users-rank-api-reject-vfstia@setu.test]
+  //                          chromium-users-rank-api-reject-vfstia@qudito.test]
   //
   // The set-role line is the whole reason #812 was filed: with the rank guard GONE, that call
   // still came back 400 — from the separate last-admin guard, which independently refuses to
@@ -226,7 +226,7 @@ test.describe('maintainer below-rank user management + rank gate parity (#364, #
     page
   }) => {
     // The real roster, read via the maintainer's own session cookies (page.request shares the
-    // browser context's cookie jar) — Setu's own `/api/users` route, gated on `users.view`,
+    // browser context's cookie jar) — Qudito's own `/api/users` route, gated on `users.view`,
     // which a maintainer holds. Explicit `origin` header: better-auth's originCheckMiddleware
     // requires a trusted Origin whenever a cookie is present (verified against the installed
     // better-auth 1.6.23 source) — without it EVERY cookie-bearing POST 403s on
@@ -240,7 +240,7 @@ test.describe('maintainer below-rank user management + rank gate parity (#364, #
     const { users } = (await listRes.json()) as {
       users: { id: string; email: string; role: string | null }[]
     }
-    const admin = users.find((u) => u.email === 'admin-e2e@setu.test')
+    const admin = users.find((u) => u.email === 'admin-e2e@qudito.test')
     expect(admin).toBeTruthy()
     expect(admin!.role).toBe('admin')
 
@@ -303,7 +303,7 @@ test.describe('maintainer below-rank user management + rank gate parity (#364, #
     }
     // The demotion never happened: the admin is still an admin.
     expect(
-      after.find((u) => u.email === 'admin-e2e@setu.test')?.role,
+      after.find((u) => u.email === 'admin-e2e@qudito.test')?.role,
       'the rejected set-role must not have demoted the admin'
     ).toBe('admin')
     // The peer-rank account was never created. `rejectedEmail` is uniqueTitle-derived, so its

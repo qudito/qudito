@@ -1,7 +1,7 @@
 import { execFileSync } from 'node:child_process'
 import { realpathSync, statSync } from 'node:fs'
 import { dirname, relative, resolve, sep } from 'node:path'
-import { parseFrontmatterDate } from '@setu/core'
+import { parseFrontmatterDate } from '@qudito/core'
 
 /** Parse a frontmatter date (string|number|Date) to a valid Date, or null. */
 export function parseDate(value: unknown): Date | null {

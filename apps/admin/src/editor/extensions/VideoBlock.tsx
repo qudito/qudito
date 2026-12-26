@@ -1,5 +1,5 @@
-import { Video } from '@setu/blocks'
-import type { VideoProps } from '@setu/blocks'
+import { Video } from '@qudito/blocks'
+import type { VideoProps } from '@qudito/blocks'
 import { resolveMediaSrc } from '../media-src'
 import { attrStringOrUndefined } from '../attr-string'
 import { createAtomBlock, atomCoreView } from './atom-block'
@@ -31,6 +31,6 @@ function videoProps(md: Record<string, unknown>, apiBase: string): VideoProps {
  *  Node.create boilerplate + the shared canvas view come from the atom-block factory (#562). */
 export const VideoBlock = createAtomBlock({
   name: 'videoBlock',
-  dataAttr: 'data-setu-video-block',
+  dataAttr: 'data-qudito-video-block',
   view: atomCoreView('video', Video, videoProps)
 })

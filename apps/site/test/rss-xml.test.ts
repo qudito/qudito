@@ -32,7 +32,7 @@ describe('channelExtras', () => {
       lastBuild: null
     })
     expect(out).toContain('<language>en</language>')
-    expect(out).toContain('<generator>https://setu.build/?v=1.0</generator>')
+    expect(out).toContain('<generator>https://qudito.com/?v=1.0</generator>')
     expect(out).toContain(
       '<atom:link href="https://x.dev/rss.xml" rel="self" type="application/rss+xml" />'
     )

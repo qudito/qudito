@@ -11,7 +11,7 @@ const migrationsFolder = join(
 
 /** Open (and migrate) a drizzle handle over `file` (a path or ':memory:'),
  *  running the same migrations `createSqliteAdapter`/`createSqliteSubmissionPort`
- *  use. This is the shared seam for callers (e.g. `@setu/auth`'s `createAuth`)
+ *  use. This is the shared seam for callers (e.g. `@qudito/auth`'s `createAuth`)
  *  that need a raw drizzle handle over the same sqlite file as a DataPort/
  *  SubmissionPort adapter, without duplicating adapter construction. */
 export function openSqliteDb(file: string): BetterSQLite3Database {

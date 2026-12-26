@@ -8,7 +8,7 @@ import { createSmtpEmailAdapter } from '../src/index'
  *
  *  Two ways to get a Mailpit (#1202):
  *   - CI: the `check` job runs Mailpit as a service container mapped to the
- *     ports below and sets SETU_TEST_MAILPIT=1. With that set the suite uses the
+ *     ports below and sets QUDITO_TEST_MAILPIT=1. With that set the suite uses the
  *     running instance and FAILS (never skips) if it is unreachable, so CI cannot
  *     go green on a silently skipped live test.
  *   - Locally: if the `mailpit` binary is installed (`brew install mailpit`) the
@@ -19,7 +19,7 @@ const SMTP_PORT = 11025
 const HTTP_BASE = 'http://127.0.0.1:18025'
 
 /** A Mailpit is already listening on the ports above (CI's service container). */
-const external = process.env.SETU_TEST_MAILPIT === '1'
+const external = process.env.QUDITO_TEST_MAILPIT === '1'
 
 const hasMailpit = (() => {
   if (external) return true
@@ -63,14 +63,14 @@ describe.skipIf(!hasMailpit)('smtp adapter → live Mailpit round-trip', () => {
   })
 
   it('delivers to/from/subject/html/text intact through a real SMTP hop', async () => {
-    const subject = `setu-smtp-live-${Date.now()}`
+    const subject = `qudito-smtp-live-${Date.now()}`
     const adapter = createSmtpEmailAdapter({ host: SMTP_HOST, port: SMTP_PORT })
     await adapter.send({
-      to: 'recipient@setu.test',
-      from: 'site@setu.test',
+      to: 'recipient@qudito.test',
+      from: 'site@qudito.test',
       subject,
-      html: '<p>setu-live-body-marker</p>',
-      text: 'setu-live-body-marker'
+      html: '<p>qudito-live-body-marker</p>',
+      text: 'qudito-live-body-marker'
     })
 
     const list = (await (
@@ -94,9 +94,9 @@ describe.skipIf(!hasMailpit)('smtp adapter → live Mailpit round-trip', () => {
       Text: string
     }
     expect(full.Subject).toBe(subject)
-    expect(full.From.Address).toBe('site@setu.test')
-    expect(full.To.map((t) => t.Address)).toContain('recipient@setu.test')
-    expect(full.HTML).toContain('<p>setu-live-body-marker</p>')
-    expect(full.Text).toContain('setu-live-body-marker')
+    expect(full.From.Address).toBe('site@qudito.test')
+    expect(full.To.map((t) => t.Address)).toContain('recipient@qudito.test')
+    expect(full.HTML).toContain('<p>qudito-live-body-marker</p>')
+    expect(full.Text).toContain('qudito-live-body-marker')
   })
 })

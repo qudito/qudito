@@ -1,7 +1,7 @@
 import { describe, it, expect, vi } from 'vitest'
 import { render, screen, fireEvent } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
-import type { ContentRow } from '@setu/core'
+import type { ContentRow } from '@qudito/core'
 import { ContentTable } from '../src/screens/content-list/ContentTable'
 
 const allCols = {

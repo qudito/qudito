@@ -4,7 +4,7 @@ import {
   resetEmailEnabled,
   resetEmailRefusal
 } from '../src/reset-email-gate'
-import type { ResetEmailRequest } from '@setu/auth'
+import type { ResetEmailRequest } from '@qudito/auth'
 import type { UsableEmailTransport } from '../src/capabilities'
 import type { EmailConfig } from '../src/email-config'
 
@@ -40,17 +40,17 @@ const config = (
   },
   transport: reading(effective),
   templates: undefined,
-  siteTitle: 'Setu'
+  siteTitle: 'Qudito'
 })
 
-/** What @setu/auth hands `sendReset` (#958). `defaultContent` is its shipped body, which a gate
+/** What @qudito/auth hands `sendReset` (#958). `defaultContent` is its shipped body, which a gate
  *  built without a `render` of its own sends verbatim. */
 const request = (): ResetEmailRequest => ({
   to: 'someone@example.test',
   url: 'https://api.example.test/api/auth/reset-password/tok?callbackURL=x',
   userName: 'Someone',
   defaultContent: () => ({
-    subject: 'Reset your Setu password',
+    subject: 'Reset your Qudito password',
     html: '<p>x</p>',
     text: 'x'
   })
@@ -152,7 +152,7 @@ describe('resetEmailRefusal', () => {
   })
 })
 
-/** #944: `sendReset` (@setu/auth's hook) and `refusal()` (POST /api/users/send-reset) were assembled
+/** #944: `sendReset` (@qudito/auth's hook) and `refusal()` (POST /api/users/send-reset) were assembled
  *  separately and fell back differently on the from-address — the sender to better-auth's
  *  boot-time `msg.from`, the route to nothing. Clearing `email.fromAddress` in Settings → Email
  *  after boot therefore made the admin route answer 409 "no email was sent" while the PUBLIC
@@ -180,7 +180,7 @@ describe('the route and the sender must agree on the from-address (#944)', () =>
   }
 
   it('both send when the live from-address was cleared after boot', async () => {
-    // settings.json's `email.fromAddress` cleared, SETU_FORMS_NOTIFY_FROM unset — the boot address
+    // settings.json's `email.fromAddress` cleared, QUDITO_FORMS_NOTIFY_FROM unset — the boot address
     // the gate was built with (`bootFrom`) is what both halves fall back to.
     const { gate: g, sendVia, onRefused } = gate(undefined, 'boot@example.test')
 
@@ -352,7 +352,7 @@ describe('createResetEmailGate', () => {
 
   // #958: the gate owns the BODY as well as the dispatch. server.ts injects `render` (the admin's
   // stored override, off the very reading the gate judged); with none injected the message is
-  // @setu/auth's shipped default, which is what keeps `resetPasswordEmailContent` reachable now
+  // @qudito/auth's shipped default, which is what keeps `resetPasswordEmailContent` reachable now
   // that the separate `content` callback is gone.
   it('renders the body from the gated reading, and falls back to the shipped default without a renderer', async () => {
     const withRender = vi.fn()
@@ -368,7 +368,7 @@ describe('createResetEmailGate', () => {
       onRefused: vi.fn()
     }).sendReset(request())
     expect(withRender.mock.calls[0]![1]).toMatchObject({
-      subject: 'Setu — Someone',
+      subject: 'Qudito — Someone',
       html: `<p>${request().url}</p>`
     })
 

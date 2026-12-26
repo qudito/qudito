@@ -77,7 +77,7 @@ const permalinksSchema = groupObject({
 })
 
 // #498/#890: for BOTH fields the empty string is a valid stored value meaning "not set here —
-// fall back to the env var, resolved server-side" (SETU_FORMS_NOTIFY_FROM / SETU_EMAIL_ADAPTER);
+// fall back to the env var, resolved server-side" (QUDITO_FORMS_NOTIFY_FROM / QUDITO_EMAIL_ADAPTER);
 // anything else must be a well-formed address / a known transport. Neither field is ever a
 // credential — Resend and SMTP secrets stay env-only, because this file is Git-committed.
 // Lenient-parse behavior (invalid value → warning + default, sibling fields and other groups
@@ -89,8 +89,8 @@ const permalinksSchema = groupObject({
 //
 // #957: `fromAddress` shares `sendableFromAddress` with the env branch and the admin field instead
 // of re-stating the rule as `z.string().email()`. Two consequences, both deliberate:
-//   - the display-name form (`Setu <hello@example.com>`) is now accepted here, as it already was in
-//     `SETU_FORMS_NOTIFY_FROM` — both transports document it as the way to configure a friendly
+//   - the display-name form (`Qudito <hello@example.com>`) is now accepted here, as it already was in
+//     `QUDITO_FORMS_NOTIFY_FROM` — both transports document it as the way to configure a friendly
 //     sender, and the settings side used to call the operator's working value invalid;
 //   - a control character anywhere in the value is rejected, which is the header-injection guard.
 //     `z.string().email()` refused those values incidentally; now it is the same explicit check the
@@ -103,7 +103,7 @@ const emailSchema = groupObject({
     .string()
     .refine((v) => v === '' || sendableFromAddress(v) === v, {
       message:
-        'expected an email address like hello@example.com, or Setu <hello@example.com>'
+        'expected an email address like hello@example.com, or Qudito <hello@example.com>'
     }),
   provider: z.enum(['', 'console', 'resend', 'smtp']),
   templates: z.unknown()
@@ -137,16 +137,16 @@ const isPlainObject = (v: unknown): v is Rec =>
 
 /** Peel ZodOptional/ZodNullable/ZodDefault wrappers off a field to reach its ZodObject,
  *  so a nested group (`reading.feed`) can be salvaged field-by-field like a top-level one. */
-function innerObject(schema: z.ZodTypeAny): z.ZodObject<z.ZodRawShape> | null {
-  let cur: z.ZodTypeAny = schema
+function innerObject(schema: z.ZodType): z.ZodObject<z.ZodRawShape> | null {
+  let cur: z.ZodType = schema
   for (let i = 0; i < 5; i += 1) {
-    if (cur instanceof z.ZodObject) return cur as z.ZodObject<z.ZodRawShape>
+    if (cur instanceof z.ZodObject) return cur
     if (
       cur instanceof z.ZodOptional ||
       cur instanceof z.ZodNullable ||
       cur instanceof z.ZodDefault
     ) {
-      cur = (cur._def as { innerType: z.ZodTypeAny }).innerType
+      cur = cur.unwrap() as z.ZodType
       continue
     }
     return null
@@ -179,7 +179,7 @@ function salvageGroup(
   const shape = schema.shape
   const out: Rec = {}
   for (const [key, value] of Object.entries(raw)) {
-    const field = shape[key]
+    const field = shape[key] as z.ZodType | undefined
     if (field === undefined) {
       out[key] = value // unknown future key — passthrough
       continue

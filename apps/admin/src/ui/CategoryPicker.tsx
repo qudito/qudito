@@ -1,6 +1,6 @@
 import { useMemo } from 'react'
-import type { CategoryNode } from '@setu/core'
-import { buildTree } from '@setu/core'
+import type { CategoryNode } from '@qudito/core'
+import { buildTree } from '@qudito/core'
 import { useTaxonomy } from '../data/taxonomy-store'
 import { Combobox } from './Combobox'
 

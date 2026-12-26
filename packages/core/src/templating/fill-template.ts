@@ -1,7 +1,7 @@
 /**
  * The shared `{{token}}` engine (#499, epic #497).
  *
- * Setu has exactly two mini-DSLs: `:colon` path tokens (permalinks — strict and
+ * Qudito has exactly two mini-DSLs: `:colon` path tokens (permalinks — strict and
  * traversal-hardened, unrelated to this file) and `{{mustache}}` CONTENT tokens. Everything
  * content-shaped — SEO titles, email subjects and bodies, and whatever comes next —
  * standardizes on `{{token}}` and goes through this module, so there is one syntax, one

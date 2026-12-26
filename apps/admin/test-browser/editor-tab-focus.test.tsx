@@ -61,8 +61,8 @@ function Harness({
 }) {
   const editor = useEditor({ immediatelyRender: false, extensions, content })
   ;(
-    window as unknown as { __setuTestEditor?: Editor | null }
-  ).__setuTestEditor = editor
+    window as unknown as { __quditoTestEditor?: Editor | null }
+  ).__quditoTestEditor = editor
   return (
     <div>
       <input className="ed-title" aria-label="Title" />
@@ -76,8 +76,8 @@ function Harness({
 
 const editorEl = () => document.querySelector('.ProseMirror') as HTMLElement
 const testEditor = () => {
-  const editor = (window as unknown as { __setuTestEditor?: Editor })
-    .__setuTestEditor
+  const editor = (window as unknown as { __quditoTestEditor?: Editor })
+    .__quditoTestEditor
   if (!editor) throw new Error('test editor was not exposed on window')
   return editor
 }
@@ -279,11 +279,11 @@ describe('#783 Shift-Tab falls through in the first table cell', () => {
 })
 
 // ---------------------------------------------------------------------------------
-// #799 — Tab inside a table. Setu's Tab handler used to re-implement
+// #799 — Tab inside a table. Qudito's Tab handler used to re-implement
 // @tiptap/extension-table's own keymap, minus its `if (!can().addRowAfter()) return
 // false` guard: it hard-returned true, so wherever a row could not be appended Tab was
 // consumed for a no-op — the #757 focus trap, rebuilt. Those branches are deleted; the
-// only Setu behaviour left in a table is DECLINING (`tabActionFor` still classifies a
+// only Qudito behaviour left in a table is DECLINING (`tabActionFor` still classifies a
 // table caret as 'cell' so the format-bubble branch cannot claim Tab first), after
 // which the table extension acts. The old test for this could not fail: it asserted
 // only that the caret moved forward, which the library does on its own.

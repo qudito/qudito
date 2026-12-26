@@ -23,7 +23,7 @@ export interface PageLayoutProps {
   title: string
   /** BCP 47 locale of the page (`<html lang>`). */
   lang: string
-  /** The site's chosen theme-option values (Customizer / setu.config), keyed by option `key`. */
+  /** The site's chosen theme-option values (Customizer / qudito.config), keyed by option `key`. */
   themeOptions: Record<string, string>
   /** Absent only in the editor preview. */
   siteSettings?: SiteSettings

@@ -94,7 +94,7 @@ describe('tiptapToMarkdoc', () => {
 
   // #665: unrecognized nodes serialized to an empty paragraph and unrecognized marks
   // were silently ignored, so a schema/serializer drift lost content with no signal.
-  // The module already takes the right posture for setuBlock (throws on a missing tag).
+  // The module already takes the right posture for quditoBlock (throws on a missing tag).
   describe('unknown nodes and marks fail loudly (#665)', () => {
     it('throws on an unrecognized block node type', () => {
       expect(() =>

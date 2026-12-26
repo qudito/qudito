@@ -7,7 +7,7 @@ import { drizzle } from 'drizzle-orm/better-sqlite3'
 import { migrate } from 'drizzle-orm/better-sqlite3/migrator'
 import { Hono } from 'hono'
 import { cors } from 'hono/cors'
-import { createAuth } from '@setu/auth'
+import { createAuth } from '@qudito/auth'
 import { originGuard, originMatches } from '../src/auth/origin-guard'
 import { allowedOrigins } from '../src/auth/allowed-origins'
 import { buildLocalTokenOptions } from '../src/local-token'
@@ -18,7 +18,7 @@ const TRUSTED_ORIGIN = 'http://localhost:5173'
 /** Builds a Hono app mirroring server.ts's mode=local wiring — through the REAL
  *  `buildLocalTokenOptions` (apps/api/src/local-token.ts), not a test-local stub: the same
  *  boot-token mint, synchronous `consume()` rotation (#386 contract: a valid unused token always
- *  exists), `.setu/handshake-url` persistence, and `localUserId` → `ensureLocalOwner` (#248
+ *  exists), `.qudito/handshake-url` persistence, and `localUserId` → `ensureLocalOwner` (#248
  *  Task 7) that server.ts hands to createAuth, including the forward-referenced `getAuth`.
  *  `persist` is injectable exactly as in the real builder so the persist-failure path can be
  *  driven end-to-end through better-auth's handler. */
@@ -51,7 +51,10 @@ function makeLocalModeApp(persist?: (dir: string, url: string) => void) {
   authRef = auth
 
   const allowed = () =>
-    allowedOrigins({ SETU_ADMIN_ORIGIN: TRUSTED_ORIGIN, SETU_API_PORT: '4444' })
+    allowedOrigins({
+      QUDITO_ADMIN_ORIGIN: TRUSTED_ORIGIN,
+      QUDITO_API_PORT: '4444'
+    })
 
   const app = new Hono()
   app.use(
@@ -81,7 +84,7 @@ function makeLocalModeApp(persist?: (dir: string, url: string) => void) {
     getConsumed: () => localToken.getToken() !== bootToken,
     getCurrentToken: () => localToken.getToken(),
     readHandshakeFile: () =>
-      readFileSync(join(dir, '.setu', 'handshake-url'), 'utf8').trim(),
+      readFileSync(join(dir, '.qudito', 'handshake-url'), 'utf8').trim(),
     cleanup: () => {
       sqlite.close()
       rmSync(dir, { recursive: true, force: true })
@@ -135,7 +138,7 @@ describe('mode=local wiring exposes /api/auth/local/exchange (server.ts composit
     const { app, bootToken, getCurrentToken, readHandshakeFile } = build()
 
     expect(readHandshakeFile()).toBe(
-      `${TRUSTED_ORIGIN}/#setu-token=${bootToken}`
+      `${TRUSTED_ORIGIN}/#qudito-token=${bootToken}`
     )
 
     const first = await exchangeWith(app, bootToken)
@@ -144,7 +147,9 @@ describe('mode=local wiring exposes /api/auth/local/exchange (server.ts composit
     const rotated = getCurrentToken()
     expect(rotated).not.toBe(bootToken)
     // The on-disk recovery link followed the rotation — it never holds the dead token.
-    expect(readHandshakeFile()).toBe(`${TRUSTED_ORIGIN}/#setu-token=${rotated}`)
+    expect(readHandshakeFile()).toBe(
+      `${TRUSTED_ORIGIN}/#qudito-token=${rotated}`
+    )
 
     // The consumed boot token must never work again.
     const replay = await exchangeWith(app, bootToken)
@@ -176,7 +181,7 @@ describe('mode=local wiring exposes /api/auth/local/exchange (server.ts composit
     expect(first.status).toBe(200)
     // The file is now STALE: it still holds the consumed boot token.
     expect(readHandshakeFile()).toBe(
-      `${TRUSTED_ORIGIN}/#setu-token=${bootToken}`
+      `${TRUSTED_ORIGIN}/#qudito-token=${bootToken}`
     )
 
     // A locked-out owner reads that stale file and tries the dead token: the attempt 401s, but
@@ -184,7 +189,9 @@ describe('mode=local wiring exposes /api/auth/local/exchange (server.ts composit
     const staleAttempt = await exchangeWith(app, bootToken)
     expect(staleAttempt.status).toBe(401)
     const current = getCurrentToken()
-    expect(readHandshakeFile()).toBe(`${TRUSTED_ORIGIN}/#setu-token=${current}`)
+    expect(readHandshakeFile()).toBe(
+      `${TRUSTED_ORIGIN}/#qudito-token=${current}`
+    )
 
     // Reading the healed file now recovers access for real.
     const recovered = await exchangeWith(app, current)

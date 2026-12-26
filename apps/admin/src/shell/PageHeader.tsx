@@ -13,9 +13,9 @@ export function PageHeader({
   actions?: ReactNode
 }) {
   const siteTitle = useSiteTitle()
-  // Document title: "<Screen> - <Site Title> - Setu" (deduped when no site title is set).
+  // Document title: "<Screen> - <Site Title> - Qudito" (deduped when no site title is set).
   useEffect(() => {
-    const product = 'Setu'
+    const product = 'Qudito'
     document.title =
       siteTitle && siteTitle !== product
         ? `${title} - ${siteTitle} - ${product}`

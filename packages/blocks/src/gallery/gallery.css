@@ -110,9 +110,9 @@
 .blk-gallery.gap-none .blk-gallery-item img {
   border-radius: 0;
 }
-/* The blur-up wrapper (@setu/image-astro) is inline-block by default; make it fill
+/* The blur-up wrapper (@qudito/image-astro) is inline-block by default; make it fill
    the grid cell so LQIP-enabled images lay out identically to plain ones. */
-.blk-gallery-item .setu-img {
+.blk-gallery-item .qudito-img {
   display: block;
   width: 100%;
 }

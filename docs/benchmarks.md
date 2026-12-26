@@ -8,7 +8,7 @@ steps (the site build) are single runs.
 
 - **Hardware:** Apple M4 Max, 16 cores, 48 GB RAM, macOS 26.2, Node 22.18, local SSD.
   Expect meaningfully slower numbers on CI runners or small VPSes.
-- **API mode:** `tsx src/server.ts` with `SETU_MODE=local` — the TypeScript sources run
+- **API mode:** `tsx src/server.ts` with `QUDITO_MODE=local` — the TypeScript sources run
   through tsx exactly like `pnpm dev` (minus the file watcher). No build/minify step, so
   per-request numbers carry tsx/dev overhead; treat them as upper bounds.
 - **Machine was not idle:** other dev servers from concurrent worktree sessions were
@@ -35,7 +35,7 @@ Seeded by the runbook below (recipe seeder cycling the 684-meal TheMealDB cache)
 
 ### Cold server reindex (boot warm-up)
 
-Fresh `.setu/` (index + auth db deleted), api spawned, first authenticated
+Fresh `.qudito/` (index + auth db deleted), api spawned, first authenticated
 `GET /api/index/query?collection=post&limit=25` issued ~2 s after spawn — it latches onto
 the in-flight boot build and resolves when the index is ready. 4 runs.
 
@@ -45,7 +45,7 @@ the in-flight boot build and resolves when the index is ready. 4 runs.
 | Process spawn → first successful query (index built) | **68.7 s median** (runs: 71.6 / 67.0 / 70.3 / 62.2) |
 | The first query request itself (blocked on the boot build) | 60–69 s |
 | Second (warm) query | 20 ms median (18–29) |
-| sqlite db size after build (`.setu/submissions.db`) | 7.0 MB |
+| sqlite db size after build (`.qudito/submissions.db`) | 7.0 MB |
 | API worker peak RSS during the cold build | 539 MB |
 | API worker RSS, warm after build | ~186 MB |
 
@@ -150,19 +150,19 @@ node scripts/seed-recipes.mjs --count=10000 bench
 
 # 2. Make the sandbox a git repo (the api's git-local + the index walk HEAD)
 cd $BENCH
-git -c user.name=Bench -c user.email=bench@setu.local init -q
-git -c user.name=Bench -c user.email=bench@setu.local add -A
-git -c user.name=Bench -c user.email=bench@setu.local commit -q -m 'seed 10k bench posts'
+git -c user.name=Bench -c user.email=bench@qudito.local init -q
+git -c user.name=Bench -c user.email=bench@qudito.local add -A
+git -c user.name=Bench -c user.email=bench@qudito.local commit -q -m 'seed 10k bench posts'
 cd $WT
 
-# 3. Cold-start measurement: fresh .setu, spawn the api, time to first query
-rm -rf $BENCH/.setu
-SETU_MODE=local SETU_API_PORT=$PORT SETU_REPO_DIR=$BENCH \
-  SETU_MEDIA_DIR=$BENCH/.setu/uploads SETU_AUTH_RATELIMIT_ENABLED=false \
-  pnpm --filter @setu/api start &        # note the spawn timestamp
+# 3. Cold-start measurement: fresh .qudito, spawn the api, time to first query
+rm -rf $BENCH/.qudito
+QUDITO_MODE=local QUDITO_API_PORT=$PORT QUDITO_REPO_DIR=$BENCH \
+  QUDITO_MEDIA_DIR=$BENCH/.qudito/uploads QUDITO_AUTH_RATELIMIT_ENABLED=false \
+  pnpm --filter @qudito/api start &        # note the spawn timestamp
 
 # 4. Seed an admin user the way e2e does (call e2e/lib/seed-users.ts `seedUsers` on
-#    $BENCH/.setu/submissions.db — via jiti with the workspace TS aliases), then sign in
+#    $BENCH/.qudito/submissions.db — via jiti with the workspace TS aliases), then sign in
 #    and keep the cookie:
 #    POST :$PORT/api/auth/sign-in/email {email,password}  with Origin: http://localhost:5173
 # 5. GET /api/index/query?collection=post&limit=25 with the session cookie. It blocks on
@@ -170,12 +170,12 @@ SETU_MODE=local SETU_API_PORT=$PORT SETU_REPO_DIR=$BENCH \
 # 6. Latencies: repeat each endpoint in the results table 20x, record p50/p95.
 # 7. Incremental: POST /git/commit-files
 #      {changes:[{path:'content/post/en/probe.mdoc', content:'---\ntitle: Probe\n---\n\nx'}],
-#       message:'probe', author:{name:'Bench',email:'bench@setu.local'}}
+#       message:'probe', author:{name:'Bench',email:'bench@qudito.local'}}
 #    then poll ?q=Probe until total >= 1.
 
 # 8. Site build (expect ~30 min at 10k on fast hardware — see analysis #2)
-SETU_CONTENT_DIR=$BENCH/content SETU_SITE_URL=https://example.com \
-  pnpm --filter @setu/site build
+QUDITO_CONTENT_DIR=$BENCH/content QUDITO_SITE_URL=https://example.com \
+  pnpm --filter @qudito/site build
 find apps/site/dist -type f | wc -l
 du -sh apps/site/dist
 

@@ -1,4 +1,4 @@
-import type { StoragePort, StoredObject } from '@setu/core'
+import type { StoragePort, StoredObject } from '@qudito/core'
 import { runStoragePortContract } from '../src/index'
 
 /** Minimal Map-backed StoragePort — the reference the contract self-tests against.

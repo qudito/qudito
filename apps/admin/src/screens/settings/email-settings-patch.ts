@@ -1,4 +1,4 @@
-import type { EmailSettings as EmailValues } from '@setu/core'
+import type { EmailSettings as EmailValues } from '@qudito/core'
 import { patchSettingsGroup } from './settings-group-patch'
 
 /**

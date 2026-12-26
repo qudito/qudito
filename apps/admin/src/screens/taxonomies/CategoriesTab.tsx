@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
-import type { CategoryNode } from '@setu/core'
-import { buildTree, TaxonomyError } from '@setu/core'
+import type { CategoryNode } from '@qudito/core'
+import { buildTree, TaxonomyError } from '@qudito/core'
 import { Button } from '@/components/ui/button'
 import { useTaxonomy } from '../../data/taxonomy-store'
 import { useNotify } from '../../ui/notify'

@@ -1,5 +1,5 @@
 // This schema uses only drizzle-orm/sqlite-core primitives. It is intentionally
-// dialect-agnostic so that @setu/db-d1 can import it unchanged.
+// dialect-agnostic so that @qudito/db-d1 can import it unchanged.
 import { sqliteTable, text, integer, primaryKey } from 'drizzle-orm/sqlite-core'
 
 export const submissions = sqliteTable('submissions', {
@@ -56,7 +56,7 @@ export const user = sqliteTable('user', {
     .notNull()
     .default(false),
   image: text('image'),
-  // Added by the admin plugin. Setu staff roles: admin|maintainer|editor|author.
+  // Added by the admin plugin. Qudito staff roles: admin|maintainer|editor|author.
   role: text('role').notNull().default('author'),
   banned: integer('banned', { mode: 'boolean' }).notNull().default(false),
   banReason: text('ban_reason'),

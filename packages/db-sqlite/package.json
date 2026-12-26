@@ -1,5 +1,5 @@
 {
-  "name": "@setu/db-sqlite",
+  "name": "@qudito/db-sqlite",
   "version": "0.0.0",
   "type": "module",
   "license": "AGPL-3.0-only",
@@ -16,12 +16,12 @@
     "db:generate": "drizzle-kit generate"
   },
   "dependencies": {
-    "@setu/core": "workspace:*",
+    "@qudito/core": "workspace:*",
     "better-sqlite3": "^13.0.3",
     "drizzle-orm": "^0.45.4"
   },
   "devDependencies": {
-    "@setu/db-testing": "workspace:*",
+    "@qudito/db-testing": "workspace:*",
     "@types/better-sqlite3": "^7.6.13",
     "@types/node": "^22.10.2",
     "drizzle-kit": "^0.31.11",

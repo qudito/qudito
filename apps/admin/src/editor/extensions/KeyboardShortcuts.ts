@@ -72,7 +72,7 @@ export function tabActionFor(
  *  shortcuts live in StarterKit/BlockActions). Mod-k opens the link editor for a
  *  non-empty selection; Mod-/ opens the shortcuts cheat sheet. */
 export const KeyboardShortcuts = Extension.create({
-  name: 'setuKeyboardShortcuts',
+  name: 'quditoKeyboardShortcuts',
   addKeyboardShortcuts() {
     return {
       'Mod-k': () => {

@@ -3,7 +3,7 @@ import Database from 'better-sqlite3'
 import { drizzle, type BetterSQLite3Database } from 'drizzle-orm/better-sqlite3'
 import { migrate } from 'drizzle-orm/better-sqlite3/migrator'
 import { eq } from 'drizzle-orm'
-import { user as userTable } from '@setu/db-sqlite/schema'
+import { user as userTable } from '@qudito/db-sqlite/schema'
 import { createAuth, PROVISIONING } from '../src'
 import {
   lastAdminGuardHook,
@@ -134,8 +134,8 @@ describe('server-side last-owner enforcement (databaseHooks.user.update.before)'
 
   it('rejects banning the last (sole) owner via admin banUser', async () => {
     const { db, auth } = makeAuth()
-    // Note: in Setu, ONLY the 'admin' role carries admin-plugin ban permission (see
-    // packages/auth/src/index.ts's setuAdminRoles) and better-auth itself rejects self-ban
+    // Note: in Qudito, ONLY the 'admin' role carries admin-plugin ban permission (see
+    // packages/auth/src/index.ts's quditoAdminRoles) and better-auth itself rejects self-ban
     // (YOU_CANNOT_BAN_YOURSELF) — so with an honest permission model, a caller banning "the last
     // owner" always implies at least one other owner (the caller) survives. All three owners are
     // created UP FRONT (not minted mid-scenario, which would silently inflate the "other owners"
@@ -193,7 +193,7 @@ describe('server-side last-owner enforcement (databaseHooks.user.update.before)'
 
   it('rejects a concurrent race where two owners ban each other simultaneously, leaving zero', async () => {
     const { db, auth } = makeAuth()
-    // The genuine "last owner" ban risk given Setu's permission model (only owners can ban; self-
+    // The genuine "last owner" ban risk given Qudito's permission model (only owners can ban; self-
     // ban is blocked by better-auth) is a RACE: with exactly two active owners, both sessions call
     // banUser against each other at the same time. Each request's guard check ("is there at least
     // one OTHER active owner besides the target") reads a live count — if both checks run before
@@ -595,7 +595,7 @@ describe('server-side last-owner enforcement (databaseHooks.user.update.before)'
   //
   // Same reachability shape as the existing ban-user tests above: `removeUser` blocks self-removal
   // (`YOU_CANNOT_REMOVE_YOURSELF`), and only the 'admin' role carries admin `user:delete`
-  // permission in Setu's model — so a DISTINCT acting session capable of calling remove-user is
+  // permission in Qudito's model — so a DISTINCT acting session capable of calling remove-user is
   // itself always an active owner. That means the true "target is the last active owner AND zero
   // others exist" state is only reachable via the same live-read-then-write race the ban-user race
   // test documents, not via two sequential, non-racing owner sessions. So: assert the always-
@@ -718,7 +718,7 @@ describe('last-admin guard is comma-role aware (#625)', () => {
   // layers currently answer BEFORE the last-admin guard for this shape:
   //   - /admin/ban-user and /admin/remove-user: better-auth refuses a self-targeted ban/removal
   //     outright ('You cannot ban yourself' / 'You cannot remove yourself').
-  //   - /admin/set-role and /admin/update-user: Setu's own rank-guard 403s, because it exempts
+  //   - /admin/set-role and /admin/update-user: Qudito's own rank-guard 403s, because it exempts
   //     only the exact role `'admin'` and `rankOf('admin,maintainer')` is 0 → 'unrecognized role'.
   //     That fail-closed is safe here but it also means a legitimate multi-role admin cannot use
   //     the admin routes at all — a separate defect from #625, worth its own issue.

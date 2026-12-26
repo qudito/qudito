@@ -7,7 +7,7 @@ import { ContentList } from './screens/ContentList'
 import { CollectionList } from './screens/CollectionList'
 import { Dashboard } from './screens/Dashboard'
 import { useCan } from './auth/actor'
-import type { Action } from '@setu/core'
+import type { Action } from '@qudito/core'
 
 // Route-level code splitting (#597). The admin shipped as ONE 622 kB-gzipped chunk:
 // the whole Tiptap + Markdoc + day-picker editor stack downloaded before the
@@ -101,7 +101,7 @@ export function App() {
             path="/content"
             element={<ContentList title="All content" />}
           />
-          {/* Every collection declared in setu.config (#253). post/page keep the
+          {/* Every collection declared in qudito.config (#253). post/page keep the
               two routes above so existing links keep resolving. */}
           <Route path="/content/:collection" element={<CollectionList />} />
           <Route path="/taxonomies" element={<Taxonomies />} />

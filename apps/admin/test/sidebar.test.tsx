@@ -60,7 +60,7 @@ describe('AppSidebar (nav coverage)', () => {
     renderSidebar()
     fireEvent.click(screen.getByRole('button', { name: /theme/i }))
     expect(document.documentElement.getAttribute('data-theme')).toBe('dark')
-    expect(setSpy).toHaveBeenCalledWith('setu-theme', 'dark')
+    expect(setSpy).toHaveBeenCalledWith('qudito-theme', 'dark')
     fireEvent.click(screen.getByRole('button', { name: /theme/i }))
     expect(document.documentElement.getAttribute('data-theme')).toBe('light')
   })
@@ -83,7 +83,7 @@ describe('AppSidebar (nav coverage)', () => {
 
   it('shows the workspace name', () => {
     renderSidebar()
-    expect(screen.getByText('Setu')).toBeInTheDocument()
+    expect(screen.getByText('Qudito')).toBeInTheDocument()
   })
 
   it('has a "View site" link to the site base, opening in a new tab', () => {

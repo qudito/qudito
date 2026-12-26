@@ -1,7 +1,7 @@
 import { describe, it, expect, vi } from 'vitest'
 import { render, screen, fireEvent, waitFor } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
-import type { Actor, DeployStatus } from '@setu/core'
+import type { Actor, DeployStatus } from '@qudito/core'
 import { ActorProvider } from '../src/auth/actor'
 import { NotificationProvider } from '../src/ui/notify'
 import { SidebarProvider } from '@/components/ui/sidebar'

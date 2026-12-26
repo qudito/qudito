@@ -5,7 +5,7 @@ import {
   type HealthState,
   type AttestationRecord,
   type GitPort
-} from '@setu/core'
+} from '@qudito/core'
 import { OWNER_AUTHOR } from '../data/store'
 
 const HEALTH_PATH = HEALTH_STATE_PATH

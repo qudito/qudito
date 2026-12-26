@@ -70,12 +70,12 @@ export function resolveCollection(
   // Shape-spread, NOT `BASE_ENTRY_FIELDS.merge(declared)`. `.merge()` copies the ARGUMENT's
   // `catchall`, and zod decides whether a catchall is active with `catchall instanceof
   // ZodNever` — an instanceof that FAILS when the two schemas come from different zod
-  // copies. setu.config is jiti-loaded from the site app, so its `z.object(...)` routinely
+  // copies. qudito.config is jiti-loaded from the site app, so its `z.object(...)` routinely
   // is a different copy: the merged schema then applied a foreign ZodNever catchall and
   // rejected every undeclared key with "Expected never, received string", killing
   // passthrough exactly where it matters. Rebuilding the shape with core's own `z` keeps
   // the catchall ours. (Same dual-instance hazard `schema.ts`'s isZodSchema documents.)
-  // Regression: the loadSetuConfig cases in apps/api/test/setu-config.test.ts, which go
+  // Regression: the loadQuditoConfig cases in apps/api/test/qudito-config.test.ts, which go
   // through jiti like the real thing.
   const shape = declared
     ? {
@@ -94,7 +94,7 @@ export function resolveCollection(
   }
 }
 
-/** The collections Setu ships with. They are ordinary declared collections, not special
+/** The collections Qudito ships with. They are ordinary declared collections, not special
  *  cases — an author may override either by declaring one of the same name (#253). */
 export const DEFAULT_COLLECTIONS: CollectionDefinition[] = [
   {
@@ -138,7 +138,14 @@ export function validateEntryMetadata(
       errors: [{ path: '', message: `Unknown collection "${collection}"` }]
     }
   }
-  const parsed = resolved.schema.safeParse(metadata)
+  // zod 4 words a missing required field as "Invalid input: expected string, received
+  // undefined"; the editor shows these messages to authors, so keep zod 3's plain "Required".
+  const parsed = resolved.schema.safeParse(metadata, {
+    error: (iss) =>
+      iss.code === 'invalid_type' && iss.input === undefined
+        ? 'Required'
+        : undefined
+  })
   if (parsed.success) {
     return { ok: true, value: parsed.data as Record<string, unknown> }
   }

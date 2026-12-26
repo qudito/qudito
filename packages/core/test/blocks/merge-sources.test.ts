@@ -7,18 +7,18 @@ import type { StandardBlock } from '../../src/blocks/standard/types'
 const std: StandardBlock[] = [
   {
     tag: 'button',
-    renderer: '@setu/blocks/button.astro',
+    renderer: '@qudito/blocks/button.astro',
     contract: defineBlock({ props: z.object({ href: z.string() }) })
   }
 ]
 
 describe('mergeBlockSources', () => {
-  it('carries a standard block in with its @setu/blocks renderer as component', () => {
+  it('carries a standard block in with its @qudito/blocks renderer as component', () => {
     const out = mergeBlockSources({ standard: std, local: [] })
     expect(out).toHaveLength(1)
     expect(out[0]!).toMatchObject({
       tag: 'button',
-      component: '@setu/blocks/button.astro'
+      component: '@qudito/blocks/button.astro'
     })
     expect(out[0]!.contract).toBe(std[0]!.contract)
   })

@@ -5,7 +5,7 @@ import { findCollection } from '@/data/collections'
 
 /** Route element for `/content/:collection` — the zero-config list screen every DECLARED
  *  collection gets without hand-written routing (#253 increment C). `post` and `page` keep
- *  their own routes for URL stability; everything from setu.config lands here.
+ *  their own routes for URL stability; everything from qudito.config lands here.
  *
  *  An unknown `:collection` redirects to the cross-collection list rather than rendering an
  *  empty table under a made-up heading. While the collection set is still loading we render

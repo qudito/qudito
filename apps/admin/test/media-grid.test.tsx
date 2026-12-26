@@ -1,11 +1,11 @@
 import { describe, it, expect, vi, afterEach } from 'vitest'
 import { render, screen, fireEvent, waitFor } from '@testing-library/react'
-import { createMediaIndexService } from '@setu/core'
-import { createMemoryMediaIndexPort } from '@setu/db-memory'
+import { createMediaIndexService } from '@qudito/core'
+import { createMemoryMediaIndexPort } from '@qudito/db-memory'
 import { MediaIndexProvider } from '../src/data/media-index-store'
 import { NotificationProvider } from '../src/ui/notify'
 import { MediaGrid, MEDIA_PAGE_SIZE } from '../src/media/MediaGrid'
-import type { MediaIndexService, MediaRecord } from '@setu/core'
+import type { MediaIndexService, MediaRecord } from '@qudito/core'
 
 const rec = (mediaKey: string, filename: string): MediaRecord => ({
   mediaKey,

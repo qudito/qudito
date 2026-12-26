@@ -48,7 +48,7 @@ function LatestPostsView({ node, editor, selected }: ReactNodeViewProps) {
   return (
     <NodeViewWrapper>
       <div
-        className={`setu-block${selected ? ' is-selected' : ''}`}
+        className={`qudito-block${selected ? ' is-selected' : ''}`}
         data-tag="latest-posts"
         contentEditable={false}
       >
@@ -77,7 +77,7 @@ export const LatestPostsBlock = createAtomBlock<
   { runQuery?: RunQuery }
 >({
   name: 'latestPostsBlock',
-  dataAttr: 'data-setu-latest-posts-block',
+  dataAttr: 'data-qudito-latest-posts-block',
   view: LatestPostsView,
   addOptions() {
     return { runQuery: undefined }

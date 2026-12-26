@@ -18,7 +18,7 @@ import { spawn } from 'node:child_process'
 import { lookup } from 'node:dns/promises'
 import { mkdir, stat, writeFile } from 'node:fs/promises'
 import path from 'node:path'
-import { safeFetch } from '@setu/core'
+import { safeFetch } from '@qudito/core'
 
 export const AIC_DUMP_URL =
   'https://artic-api-data.s3.amazonaws.com/artic-api-data.tar.bz2'

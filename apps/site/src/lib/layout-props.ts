@@ -1,5 +1,5 @@
 // The props this site passes to the active theme's four route components, built against the
-// theme contract's types in @setu/core (packages/core/src/theme/layout-props.ts, #1297).
+// theme contract's types in @qudito/core (packages/core/src/theme/layout-props.ts, #1297).
 //
 // Each builder writes its result as an object literal typed as the contract type, field by
 // field, in a .ts file. That is deliberate: `pnpm typecheck` runs plain `tsc`, which reads .ts
@@ -23,7 +23,7 @@ import {
   type ResolvedSeo,
   type SiteSettings,
   type TaxonomyChipsProps
-} from '@setu/core'
+} from '@qudito/core'
 import { loadCategories } from './categories'
 import { strArr } from './post-row'
 

@@ -19,7 +19,7 @@ export function CollectionControl({ value, onChange, meta }: ControlProps) {
   const fallback = typeof meta.default === 'string' ? meta.default : ''
   const val = typeof value === 'string' && value !== '' ? value : fallback
   const known = collections.some((c) => c.name === val)
-  // A stored name the site does not declare (removed from setu.config, hand-edited file):
+  // A stored name the site does not declare (removed from qudito.config, hand-edited file):
   // keep it visible and say why the build will reject it, rather than rendering a blank
   // trigger that hides the problem. Not while loading — the list is the built-in fallback.
   const undeclared = val !== '' && !known && !loading && !failed
@@ -49,7 +49,7 @@ export function CollectionControl({ value, onChange, meta }: ControlProps) {
       </Select>
       {undeclared && (
         <p id={`${id}-note`} className="text-sm text-destructive">
-          “{val}” isn’t declared in setu.config, so the site build will reject
+          “{val}” isn’t declared in qudito.config, so the site build will reject
           this block. Pick a declared collection.
         </p>
       )}

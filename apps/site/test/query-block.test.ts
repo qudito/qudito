@@ -16,11 +16,11 @@ beforeAll(() => {
 
 describe('query block', () => {
   it('renders a grid of post cards', () => {
-    expect(html).toContain('setu-posts--grid')
+    expect(html).toContain('qudito-posts--grid')
   })
   it('honors the author-set column count via a literal-class grid', () => {
     // query-demo uses columns=4 → the grid gets a literal cols class + literal repeat() track.
-    expect(html).toContain('setu-posts--cols-4')
+    expect(html).toContain('qudito-posts--cols-4')
     // whitespace-insensitive: the production build minifies the CSS.
     expect(html).toMatch(/repeat\(\s*4\s*,\s*minmax\(\s*0\s*,\s*1fr\s*\)\s*\)/)
   })
@@ -47,12 +47,12 @@ describe('query block', () => {
   it('shows a formatted date on cards that have one (#129)', () => {
     // astro-on-the-edge.mdoc has date: 2026-06-20 → a <time> with a locale-formatted label.
     expect(html).toMatch(
-      /<time class="setu-post-card__date"[^>]*datetime="2026-06-20"/
+      /<time class="qudito-post-card__date"[^>]*datetime="2026-06-20"/
     )
     expect(html).toMatch(/Jun\s+20,\s+2026/)
   })
   it('shows a body-derived excerpt on cards (#129)', () => {
-    expect(html).toContain('setu-post-card__excerpt')
+    expect(html).toContain('qudito-post-card__excerpt')
     // astro-on-the-edge body → plain-text snippet, markdoc/markdown stripped.
     expect(html).toContain(
       'A short companion post about running Astro content at the edge.'
@@ -60,7 +60,7 @@ describe('query block', () => {
   })
   it('renders an empty state, not a bare empty list, when no posts match (#421)', () => {
     // query-demo has a second block filtered to a nonexistent category → zero matches.
-    expect(html).toContain('setu-posts__empty')
+    expect(html).toContain('qudito-posts__empty')
     expect(html).toContain('No posts found.')
   })
   // #1126: the query block lists any declared collection. `page` is the non-post collection the
@@ -74,9 +74,9 @@ describe('query block', () => {
     }
     it('lists that collection, sorted, linking each card to its permalink', () => {
       const s = section()
-      expect(s).toContain('setu-posts--list')
+      expect(s).toContain('qudito-posts--list')
       expect(s).toMatch(
-        /href="\/page\/about\/" class="setu-post-card__title"[^>]*>About</
+        /href="\/page\/about\/" class="qudito-post-card__title"[^>]*>About</
       )
       expect(s).toContain('>Columns Demo<')
       expect(s).not.toContain('/post/')
@@ -86,7 +86,7 @@ describe('query block', () => {
       expect(s).toContain(
         'This is a standalone page, rendered with the wider Page template.'
       )
-      expect(s).not.toContain('setu-post-card__date')
+      expect(s).not.toContain('qudito-post-card__date')
       expect(s).not.toMatch(/undefined|NaN|\[object Object\]/)
     })
   })
@@ -98,14 +98,14 @@ describe('query block', () => {
     )
   })
 
-  // #424 regression guard. The shared `.setu-post-card__*` card CSS was deduped into
+  // #424 regression guard. The shared `.qudito-post-card__*` card CSS was deduped into
   // theme-default/site.css (a global import), removing three inline copies. The exact failure this
   // catches: the card class renders in the page markup while NO served CSS actually DEFINES the
   // rule — which is what happens if the shared CSS is wired via a folder-block frontmatter import
   // (Astro's markdoc pipeline collects a component's scoped <style> but not that import side-effect,
   // so the rule silently never loads). Asserting the class is in the HTML is NOT enough. We follow
   // the page's own <style>/<link> to the CSS the browser actually receives and require a rule BODY.
-  it('serves a real .setu-post-card__title rule body on the page, not just the class in markup (#424)', () => {
+  it('serves a real .qudito-post-card__title rule body on the page, not just the class in markup (#424)', () => {
     const inlineCss = [...html.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g)]
       .map((m) => m[1])
       .join('\n')
@@ -114,20 +114,20 @@ describe('query block', () => {
       .join('\n')
     const servedCss = `${inlineCss}\n${linkedCss}`
     // The class MUST also render in the markup (sanity: the guard would be vacuous otherwise).
-    expect(html).toContain('class="setu-post-card__title"')
-    // …and the served CSS must DEFINE it, SCOPED under `.setu-posts`. The `.setu-posts ` prefix is
+    expect(html).toContain('class="qudito-post-card__title"')
+    // …and the served CSS must DEFINE it, SCOPED under `.qudito-posts`. The `.qudito-posts ` prefix is
     // load-bearing, NOT cosmetic: the block renders inside `.prose measure-*`, and the theme's
-    // `.prose a` (specificity 0,1,1) would out-specify a bare `.setu-post-card__title` (0,1,0) →
+    // `.prose a` (specificity 0,1,1) would out-specify a bare `.qudito-post-card__title` (0,1,0) →
     // titles fall back to underlined accent links (caught in live UAT). The two-class selector
     // (0,2,0) wins. Match the scoped form so a regression to the losing selector fails here.
     // The build minifies but keeps the descendant combinator; allow flexible whitespace.
     expect(servedCss).toMatch(
-      /\.setu-posts\s+\.setu-post-card__title\s*\{[^}]+\}/
+      /\.qudito-posts\s+\.qudito-post-card__title\s*\{[^}]+\}/
     )
     // The deduped rule reads the contract token, not a hardcoded brand color (#424 also fixed the
     // archive copy's non-contract vars). Prove the token, not a hex literal, reaches the page.
     expect(servedCss).toMatch(
-      /\.setu-posts\s+\.setu-post-card__title\s*\{[^}]*var\(--font-ui\)/
+      /\.qudito-posts\s+\.qudito-post-card__title\s*\{[^}]*var\(--font-ui\)/
     )
   })
 })

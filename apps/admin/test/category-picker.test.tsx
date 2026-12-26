@@ -7,9 +7,9 @@ import {
   fireEvent
 } from '@testing-library/react'
 import type { ReactNode } from 'react'
-import { createMemoryDataPort, createMemoryIndexPort } from '@setu/db-memory'
-import { createMemoryGitPort } from '@setu/git-memory'
-import { serializeCategories } from '@setu/core'
+import { createMemoryDataPort, createMemoryIndexPort } from '@qudito/db-memory'
+import { createMemoryGitPort } from '@qudito/git-memory'
+import { serializeCategories } from '@qudito/core'
 import { ServicesProvider, servicesFor } from '../src/data/store'
 import { DeployProvider } from '../src/deploy/deploy'
 import { IndexProvider } from '../src/data/index-store'

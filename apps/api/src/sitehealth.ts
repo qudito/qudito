@@ -6,8 +6,8 @@ import {
   evaluateProbe,
   safeFetch,
   SafeFetchError
-} from '@setu/core'
-import type { Action, Actor, ProbeResponse } from '@setu/core'
+} from '@qudito/core'
+import type { Action, Actor, ProbeResponse } from '@qudito/core'
 import { authMiddleware } from './auth/middleware'
 import { apiOnError } from './errors'
 import { nodeResolveHost } from './net'

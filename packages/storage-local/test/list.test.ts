@@ -5,7 +5,7 @@ import { join } from 'node:path'
 import { createLocalStorage } from '../src/index'
 
 async function tmp() {
-  return mkdtemp(join(tmpdir(), 'setu-list-'))
+  return mkdtemp(join(tmpdir(), 'qudito-list-'))
 }
 
 describe('StoragePort.list (local)', () => {

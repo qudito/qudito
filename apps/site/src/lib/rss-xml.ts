@@ -1,6 +1,6 @@
 import type { RSSFeedItem, RSSOptions } from '@astrojs/rss'
-import { GENERATOR_URL } from '@setu/core'
-import { resolveMediaBase } from '@setu/image-astro'
+import { GENERATOR_URL } from '@qudito/core'
+import { resolveMediaBase } from '@qudito/image-astro'
 import type { FeedItem } from './feed'
 import { absoluteMediaUrl } from './url'
 
@@ -115,7 +115,7 @@ export function buildFeed(opts: {
   const base = (opts.site ?? 'http://localhost:4321').toString()
   const site = base.endsWith('/') ? base : `${base}/`
   const mediaBase = resolveMediaBase(
-    import.meta.env.PUBLIC_SETU_MEDIA,
+    import.meta.env.PUBLIC_QUDITO_MEDIA,
     import.meta.env.DEV
   )
   const selfUrl = new URL(opts.feedPath, site).href

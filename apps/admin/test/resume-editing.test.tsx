@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import { render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
-import type { ContentRow } from '@setu/core'
+import type { ContentRow } from '@qudito/core'
 import { ResumeEditing } from '../src/dashboard/widgets/ResumeEditing'
 
 function row(over: Partial<ContentRow> = {}): ContentRow {

@@ -8,7 +8,7 @@ import {
   formNotificationValues,
   type EmailTemplateOverrides,
   type SiteSettings
-} from '@setu/core'
+} from '@qudito/core'
 import { createLiveEmailTemplates } from '../src/email-templates'
 
 // #499 (epic #497): template resolution is LIVE and server-side — the same live-getter pattern
@@ -35,7 +35,7 @@ describe('createLiveEmailTemplates — live resolution', () => {
   it('renders the shipped default when nothing is stored', () => {
     const live = createLiveEmailTemplates({ settings: () => settingsWith({}) })
     const out = live.render(EMAIL_TYPE_PASSWORD_RESET, resetValues())
-    expect(out.subject).toBe('Reset your Setu password')
+    expect(out.subject).toBe('Reset your Qudito password')
     expect(out.html).toContain(`href="${RESET_URL}"`)
   })
 
@@ -45,7 +45,7 @@ describe('createLiveEmailTemplates — live resolution', () => {
     const live = createLiveEmailTemplates({ settings })
 
     expect(live.render(EMAIL_TYPE_PASSWORD_RESET, resetValues()).subject).toBe(
-      'Reset your Setu password'
+      'Reset your Qudito password'
     )
     stored = { 'password-reset': { subject: 'Saved after boot' } }
     expect(live.render(EMAIL_TYPE_PASSWORD_RESET, resetValues()).subject).toBe(
@@ -72,7 +72,7 @@ describe('createLiveEmailTemplates — live resolution', () => {
       }
     })
     const out = live.render(EMAIL_TYPE_PASSWORD_RESET, resetValues())
-    expect(out.subject).toBe('Reset your Setu password')
+    expect(out.subject).toBe('Reset your Qudito password')
   })
 
   it('a malformed override falls back to the shipped default rather than sending garbage', () => {
@@ -86,7 +86,7 @@ describe('createLiveEmailTemplates — live resolution', () => {
         })
     })
     const out = live.render(EMAIL_TYPE_PASSWORD_RESET, resetValues())
-    expect(out.subject).toBe('Reset your Setu password')
+    expect(out.subject).toBe('Reset your Qudito password')
     expect(out.html).toContain('We received a request')
   })
 
@@ -106,7 +106,7 @@ describe('createLiveEmailTemplates — live resolution', () => {
         createLiveEmailTemplates({
           settings: () => settingsWith({ 'password-reset': { subject } })
         }).render(EMAIL_TYPE_PASSWORD_RESET, resetValues()).subject
-      ).toBe('Reset your Setu password')
+      ).toBe('Reset your Qudito password')
   })
 
   it('never emits an empty body, whatever the stored override renders to', () => {
@@ -133,10 +133,10 @@ describe('createLiveEmailTemplates — live resolution', () => {
     )
   })
 
-  // #907 review F6. resolve-seo.ts's `general.title || 'Setu'` means an empty General title still
+  // #907 review F6. resolve-seo.ts's `general.title || 'Qudito'` means an empty General title still
   // renders a page title; without the same fallback here the token would vanish from an email
-  // while SEO kept saying "Setu" — two answers to one question.
-  it('falls back to "Setu" for an empty site title, exactly as the SEO title does', () => {
+  // while SEO kept saying "Qudito" — two answers to one question.
+  it('falls back to "Qudito" for an empty site title, exactly as the SEO title does', () => {
     const live = createLiveEmailTemplates({
       settings: () =>
         settingsWith(
@@ -145,7 +145,7 @@ describe('createLiveEmailTemplates — live resolution', () => {
         )
     })
     expect(live.render(EMAIL_TYPE_PASSWORD_RESET, resetValues()).subject).toBe(
-      'Reset · Setu'
+      'Reset · Qudito'
     )
   })
 

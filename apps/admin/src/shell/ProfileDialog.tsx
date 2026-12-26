@@ -34,7 +34,7 @@ interface ProfileDialogProps {
  *  role (it only checks for a session, not a permission), so this dialog hangs off it instead —
  *  one home, reachable by all four roles, no new route/nav gating to invent.
  *
- *  Uses better-auth's SELF `updateUser` (see `SetuAuthClient.updateUser`'s citation in
+ *  Uses better-auth's SELF `updateUser` (see `QuditoAuthClient.updateUser`'s citation in
  *  auth-client.ts for the verified request/response shape and why the session updates itself
  *  without a manual `refetch()`). */
 export function ProfileDialog({

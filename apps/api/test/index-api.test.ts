@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest'
-import { createMemoryGitPort } from '@setu/git-memory'
+import { createMemoryGitPort } from '@qudito/git-memory'
 import {
   createMemoryDataPort,
   createMemoryIndexPort,
   createMemoryMediaIndexPort
-} from '@setu/db-memory'
-import { createIndexService, createMediaIndexService } from '@setu/core'
+} from '@qudito/db-memory'
+import { createIndexService, createMediaIndexService } from '@qudito/core'
 import type {
   Actor,
   ContentRow,
@@ -13,7 +13,7 @@ import type {
   EntryRef,
   MediaRecord,
   MediaUsage
-} from '@setu/core'
+} from '@qudito/core'
 import { createIndexApi, latchInFlight } from '../src/index-api'
 
 const admin: Actor = { id: 'a', role: 'admin' }

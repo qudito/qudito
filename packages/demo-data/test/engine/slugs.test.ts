@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { entrySlugify } from '@setu/core'
+import { entrySlugify } from '@qudito/core'
 import { MAX_SLUG_BASE, uniqueEntrySlug } from '../../src/engine/slugs'
 
 describe('uniqueEntrySlug', () => {

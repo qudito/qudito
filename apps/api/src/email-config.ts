@@ -1,4 +1,4 @@
-import type { EmailTemplateOverrides, SiteSettings } from '@setu/core'
+import type { EmailTemplateOverrides, SiteSettings } from '@qudito/core'
 import {
   resolveFromAddress,
   usableEmailTransport,
@@ -25,7 +25,7 @@ import {
  * settings reads per send path AND drives a save between two sends on each of them.
  */
 export interface EmailConfig {
-  /** #498: settings.json's `email.fromAddress` wins, `SETU_FORMS_NOTIFY_FROM` is the fallback. */
+  /** #498: settings.json's `email.fromAddress` wins, `QUDITO_FORMS_NOTIFY_FROM` is the fallback. */
   from: FromAddressResolution
   /** #890: the transport the NEXT send would use, already fail-safed to console when the
    *  selection is unusable. This is the whole reading, not just `effective`, because callers hand
@@ -34,7 +34,7 @@ export interface EmailConfig {
   /** #499: the admin's stored template overrides, or undefined when settings could not be read
    *  at all (which renders the shipped defaults). */
   templates: EmailTemplateOverrides | undefined
-  /** `{{site_title}}`, with the same `|| 'Setu'` fallback resolve-seo.ts applies to
+  /** `{{site_title}}`, with the same `|| 'Qudito'` fallback resolve-seo.ts applies to
    *  `general.title` — undefined only when settings could not be read. */
   siteTitle: string | undefined
 }
@@ -52,7 +52,7 @@ export function resolveEmailConfig(
     transport: usableEmailTransport(env, settings?.email.provider),
     templates: settings?.email.templates,
     siteTitle:
-      settings === undefined ? undefined : settings.general.title || 'Setu'
+      settings === undefined ? undefined : settings.general.title || 'Qudito'
   }
 }
 

@@ -1,5 +1,5 @@
 /** Shared by `apps/admin/vite.config.ts` and `apps/site/astro.config.mjs` to turn the
- *  `SETU_DEV_ALLOWED_HOSTS` env var into a Vite `server.allowedHosts` value.
+ *  `QUDITO_DEV_ALLOWED_HOSTS` env var into a Vite `server.allowedHosts` value.
  *
  *  Vite refuses requests whose `Host` header it does not recognise. That check is a real
  *  control — it is what stops a DNS-rebinding attack from pointing an attacker-controlled
@@ -19,7 +19,7 @@
 const UNBOUNDED = new Set(['true', '*'])
 
 /**
- * @param {string | undefined | null} raw the raw `SETU_DEV_ALLOWED_HOSTS` value
+ * @param {string | undefined | null} raw the raw `QUDITO_DEV_ALLOWED_HOSTS` value
  * @returns {string[] | undefined} an explicit host list, or `undefined` to leave the dev
  *   server on its own loopback-only default
  * @throws {Error} when any entry would disable the host check instead of widening it
@@ -40,7 +40,7 @@ export function parseAllowedHosts(raw) {
   for (const host of hosts) {
     if (UNBOUNDED.has(host.toLowerCase())) {
       throw new Error(
-        `SETU_DEV_ALLOWED_HOSTS: refusing ${JSON.stringify(host)} — it disables Vite's ` +
+        `QUDITO_DEV_ALLOWED_HOSTS: refusing ${JSON.stringify(host)} — it disables Vite's ` +
           'host check rather than widening it, which exposes the dev server to DNS ' +
           'rebinding. List the hostnames explicitly instead, comma-separated ' +
           '(e.g. "admin.example.com,site.example.com").'

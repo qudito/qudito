@@ -4,7 +4,7 @@ import nodeFs from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import * as git from 'isomorphic-git'
-import { runGitPortContract } from '@setu/git-testing'
+import { runGitPortContract } from '@qudito/git-testing'
 import { createLocalGitAdapter } from '../src/index'
 
 const dirs: string[] = []
@@ -16,7 +16,7 @@ afterEach(() => {
 
 runGitPortContract(
   async () => {
-    const dir = mkdtempSync(join(tmpdir(), 'setu-git-'))
+    const dir = mkdtempSync(join(tmpdir(), 'qudito-git-'))
     dirs.push(dir)
     await git.init({ fs: nodeFs, dir, defaultBranch: 'main' })
     return createLocalGitAdapter({ dir })

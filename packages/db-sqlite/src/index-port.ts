@@ -4,7 +4,7 @@ import Database from 'better-sqlite3'
 import { eq } from 'drizzle-orm'
 import { drizzle } from 'drizzle-orm/better-sqlite3'
 import { migrate } from 'drizzle-orm/better-sqlite3/migrator'
-import type { EntryIndexRow, IndexMeta, IndexPort } from '@setu/core'
+import type { EntryIndexRow, IndexMeta, IndexPort } from '@qudito/core'
 import {
   runQuery,
   selectIndexStats,
@@ -16,7 +16,7 @@ import {
   selectEntriesByCategory,
   selectEntriesByTag,
   selectAuditSummary
-} from '@setu/core'
+} from '@qudito/core'
 import { entryIndex, indexMeta } from './schema'
 
 const migrationsFolder = join(

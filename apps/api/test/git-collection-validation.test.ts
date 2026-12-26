@@ -1,9 +1,9 @@
 import { describe, it, expect } from 'vitest'
 import { z } from 'zod'
 import { createGitApi } from '../src/app'
-import { createMemoryGitPort } from '@setu/git-memory'
-import { resolveConfig } from '@setu/core'
-import type { GitPort, CommitInput, CommitFilesInput } from '@setu/core'
+import { createMemoryGitPort } from '@qudito/git-memory'
+import { resolveConfig } from '@qudito/core'
+import type { GitPort, CommitInput, CommitFilesInput } from '@qudito/core'
 import type { ResolvedActor } from '../src/auth/resolve-actor'
 
 const author = { name: 'T', email: 't@x.com' }

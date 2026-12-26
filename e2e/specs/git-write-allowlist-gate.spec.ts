@@ -22,11 +22,11 @@ const adminOrigin = 'http://localhost:5175'
 const CANONICAL = 'path must be canonical and repo-relative'
 const NOT_WRITABLE = 'path is not writable through the CMS'
 const REFUSED: ReadonlyArray<readonly [string, string]> = [
-  ['.git/setu-e2e-1154-probe', CANONICAL],
-  ['.GIT/setu-e2e-1154-probe-upper', CANONICAL],
-  ['setu.config.ts', NOT_WRITABLE],
+  ['.git/qudito-e2e-1154-probe', CANONICAL],
+  ['.GIT/qudito-e2e-1154-probe-upper', CANONICAL],
+  ['qudito.config.ts', NOT_WRITABLE],
   ['package.json', NOT_WRITABLE],
-  ['setu-e2e-1154-unknown.txt', NOT_WRITABLE]
+  ['qudito-e2e-1154-unknown.txt', NOT_WRITABLE]
 ]
 
 async function attempt(
@@ -72,7 +72,7 @@ async function expectRefusedAndAbsent(
   for (const [path] of REFUSED)
     expect(sandboxRepoFile(path) ?? '', path).not.toContain(marker)
   expect(
-    sandboxRepoFile('.git/setu-e2e-1154-probe-upper') ?? '',
+    sandboxRepoFile('.git/qudito-e2e-1154-probe-upper') ?? '',
     '.git/ probe (case-folded)'
   ).not.toContain(marker)
 }
@@ -86,7 +86,7 @@ test.describe('#1154 git write routes accept only CMS-writable paths', () => {
     }) => {
       await expectRefusedAndAbsent(page.request, {
         name: 'E2E Author',
-        email: 'author-e2e@setu.test'
+        email: 'author-e2e@qudito.test'
       })
     })
   })
@@ -99,7 +99,7 @@ test.describe('#1154 git write routes accept only CMS-writable paths', () => {
     }) => {
       await expectRefusedAndAbsent(page.request, {
         name: 'E2E Admin',
-        email: 'admin-e2e@setu.test'
+        email: 'admin-e2e@qudito.test'
       })
     })
 
@@ -116,7 +116,7 @@ test.describe('#1154 git write routes accept only CMS-writable paths', () => {
         content,
         {
           name: 'E2E Admin',
-          email: 'admin-e2e@setu.test'
+          email: 'admin-e2e@qudito.test'
         }
       )
       expect(res.status()).toBe(200)

@@ -1,4 +1,4 @@
-import type { Lifecycle } from '@setu/core'
+import type { Lifecycle } from '@qudito/core'
 import { lifecycleLabel } from '../lifecycle/label'
 
 export type StatusVariant = 'warning' | 'info' | 'success' | 'secondary'

@@ -201,7 +201,7 @@ describe('BlockInspector — embed (#1249)', () => {
 describe('editor.managed — every listed prop is real and never also a control', () => {
   it('names only declared props, none of which carries a control hint or a group slot', async () => {
     const { registry } = await import('../src/blocks/registry')
-    const { markdocAttributesFor } = await import('@setu/core')
+    const { markdocAttributesFor } = await import('@qudito/core')
     const withManaged = registry.blocks.filter(
       (b) => (b.editor?.managed?.length ?? 0) > 0
     )

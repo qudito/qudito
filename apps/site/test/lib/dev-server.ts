@@ -51,7 +51,7 @@ export interface DevServer {
 }
 
 /** Spawn `astro dev` on an OS-chosen port and resolve once it reports one.
- *  `extraEnv` is merged over the cleaned environment (e.g. SETU_CONTENT_DIR). */
+ *  `extraEnv` is merged over the cleaned environment (e.g. QUDITO_CONTENT_DIR). */
 export async function startDevServer(
   extraEnv: NodeJS.ProcessEnv = {}
 ): Promise<DevServer> {

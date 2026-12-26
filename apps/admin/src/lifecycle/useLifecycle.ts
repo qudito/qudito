@@ -4,7 +4,7 @@ import type {
   EntryRef,
   GitPort,
   Lifecycle
-} from '@setu/core'
+} from '@qudito/core'
 import {
   contentPath,
   deployedSnapshotFor,
@@ -12,7 +12,7 @@ import {
   rawFrontmatterOf,
   serializeMdoc,
   tiptapToMarkdoc
-} from '@setu/core'
+} from '@qudito/core'
 
 /** Compose an entry's lifecycle from the draft (memory) + Git HEAD + the server's
  *  deploy truth (#208 — deployed sha + changed-path set). */

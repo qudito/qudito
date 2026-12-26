@@ -1,4 +1,4 @@
-import { defineBlock } from '@setu/core'
+import { defineBlock } from '@qudito/core'
 import { z } from 'zod'
 
 /** Embed block (#187): an oEmbed-backed embed (YouTube, Vimeo, X, …). Shape A — the resolved

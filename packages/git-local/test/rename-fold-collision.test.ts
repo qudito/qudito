@@ -4,9 +4,9 @@ import nodeFs from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import * as git from 'isomorphic-git'
-import { createMemoryDataPort } from '@setu/db-memory'
-import { contentPath, createRenameService } from '@setu/core'
-import type { EntryRef } from '@setu/core'
+import { createMemoryDataPort } from '@qudito/db-memory'
+import { contentPath, createRenameService } from '@qudito/core'
+import type { EntryRef } from '@qudito/core'
 import { createLocalGitAdapter } from '../src/index'
 
 // #654 — the rename service's `target-exists` guard is `git.readFile(newPath)`, a BYTE-EXACT
@@ -39,7 +39,7 @@ const VICTIM = mdoc('Victim', 'VICTIM BODY')
 const OTHER = mdoc('Other', 'OTHER BODY')
 
 async function setup() {
-  const dir = mkdtempSync(join(tmpdir(), 'setu-rename-fold-'))
+  const dir = mkdtempSync(join(tmpdir(), 'qudito-rename-fold-'))
   dirs.push(dir)
   await git.init({ fs: nodeFs, dir, defaultBranch: 'main' })
   const gitPort = createLocalGitAdapter({ dir })

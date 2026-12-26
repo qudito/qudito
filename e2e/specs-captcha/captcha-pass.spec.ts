@@ -73,7 +73,7 @@ test('forgot-password is gated until the widget issues a token, then succeeds', 
   // No account exists for this address on purpose: better-auth's /request-password-reset
   // answers its uniform enumeration-safe success without sending anything, so the spec never
   // depends on a real email transport (see the RESEND_API_KEY note in captcha.config.ts).
-  await login.emailInput.fill('captcha-nobody-e2e@setu.test')
+  await login.emailInput.fill('captcha-nobody-e2e@qudito.test')
 
   const send = page.getByRole('button', { name: 'Send reset link' })
   await expect(challengeHint(page)).toBeVisible()

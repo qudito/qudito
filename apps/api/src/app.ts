@@ -11,15 +11,15 @@ import {
   TAXONOMY_PATH,
   HEALTH_STATE_PATH,
   validateEntryMetadata
-} from '@setu/core'
-import { FALLBACK_CONFIG } from './setu-config'
+} from '@qudito/core'
+import { FALLBACK_CONFIG } from './qudito-config'
 import type {
   Action,
   GitPort,
   CommitInput,
   CommitFilesInput,
   ResolvedConfig
-} from '@setu/core'
+} from '@qudito/core'
 import { authMiddleware } from './auth/middleware'
 import { apiOnError } from './errors'
 import type { ResolveActor, ResolvedActor } from './auth/resolve-actor'
@@ -104,7 +104,7 @@ export function writablePathAction(p: string): Action | null {
  *  content half open, which #647 had to record as a KNOWN GAP: `content/blog/en/ſive.mdoc` is its
  *  own `toLowerCase` form, so it passed the canonical-path rule while still colliding on APFS.
  *
- *  It is now the SHARED fold from `@setu/core` (`unicodeCaseFold`, packages/core/src/rename/
+ *  It is now the SHARED fold from `@qudito/core` (`unicodeCaseFold`, packages/core/src/rename/
  *  slug.ts) — NFC plus an upper/lower round-trip, which collapses `ſ`→`s`, `ﬁ`→`fi`, `ß`→`ss`,
  *  `ı`→`i` and the composed/decomposed split. The SAME function backs entry-slug minting and the
  *  rename service's `target-exists` guard, so the gate, the vocabulary and the mover cannot drift
@@ -301,7 +301,7 @@ export interface WriteChange {
   content?: string
 }
 
-/** True if committing `content` to a content post PUBLISHES it live. Setu's rule (publish-semantics):
+/** True if committing `content` to a content post PUBLISHES it live. Qudito's rule (publish-semantics):
  *  an entry is live when committed and NOT `published: false`. So a missing/true `published` = live
  *  (requires `content.publish`); `published: false` = a draft (only `content.edit`). Fail-closed:
  *  unparseable content we can't prove is a draft is treated as a publish (the stronger permission). */
@@ -619,7 +619,7 @@ export function createGitApi(
   git: GitPort,
   resolveActor: ResolveActor,
   opts: {
-    /** The site's resolved `setu.config`, for the #253 field gate. Read per request (not
+    /** The site's resolved `qudito.config`, for the #253 field gate. Read per request (not
      *  captured) so a caller that reloads config on change needs no new app instance.
      *  Omitted → the built-in `post`/`page` collections, whose fields are all optional, so
      *  the gate is a no-op for a deployment that declares nothing. */

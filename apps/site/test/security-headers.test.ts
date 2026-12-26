@@ -41,7 +41,7 @@ describe('mediaOriginFor (#289)', () => {
 describe('emitDefaultHeaders (#289)', () => {
   const tmp: string[] = []
   const dir = () => {
-    const d = mkdtempSync(join(tmpdir(), 'setu-headers-'))
+    const d = mkdtempSync(join(tmpdir(), 'qudito-headers-'))
     tmp.push(d)
     return d
   }

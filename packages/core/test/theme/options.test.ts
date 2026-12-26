@@ -10,7 +10,7 @@ import {
  * #1076: the option model moves to core so it can be applied to ANY theme's declaration.
  *
  * The Customizer used to `import { themeOptions, resolveThemeTokens } from
- * '@setu/theme-default/options'` — resolved when the ADMIN is built, so only one theme could ever
+ * '@qudito/theme-default/options'` — resolved when the ADMIN is built, so only one theme could ever
  * be customised. The logic was never theme-specific; it only ever read the declaration. Here it
  * takes the declaration as an argument, and the declaration becomes data a theme ships.
  *

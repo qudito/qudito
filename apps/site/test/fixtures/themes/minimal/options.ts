@@ -1,4 +1,4 @@
-import type { ThemeOption } from '@setu/core'
+import type { ThemeOption } from '@qudito/core'
 
 export const themeOptions: ThemeOption[] = [
   {

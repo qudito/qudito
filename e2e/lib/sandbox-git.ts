@@ -100,8 +100,8 @@ export function sandboxRepoFile(repoPath: string): string | null {
 /** The sandbox content repo's working-tree status for ONE entry's content file
  *  (`git status --porcelain -- <path>`) — empty string means this entry's change is
  *  fully committed. Scoped to the entry, not the whole tree, for two reasons: the api
- *  always creates an untracked `.setu/` (submissions.db, reprocess.db — see
- *  apps/api/src/server.ts) inside `SETU_REPO_DIR`, which is sandbox scaffolding noise;
+ *  always creates an untracked `.qudito/` (submissions.db, reprocess.db — see
+ *  apps/api/src/server.ts) inside `QUDITO_REPO_DIR`, which is sandbox scaffolding noise;
  *  and a concurrent worker's mid-commit write to ITS entry (#551) is not something
  *  this spec's publish-correctness check should fail on. */
 export function sandboxStatusPorcelain(

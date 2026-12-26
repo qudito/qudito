@@ -6,11 +6,11 @@ import { useActor } from './actor'
 import { useHasPassword } from './use-has-password'
 import { useCapabilities } from '../lib/useCapabilities'
 
-/** Deliberately NOT useDismissed's default `setu.dismissed.*` namespace (hence `raw`): #386's
+/** Deliberately NOT useDismissed's default `qudito.dismissed.*` namespace (hence `raw`): #386's
  *  agreed design names this exact key, and it reads as a standalone flag ("this machine was
  *  warned") rather than a dismissed dashboard widget. Machine-scoped on purpose — localStorage
  *  means the nudge reappears in another browser/machine, where the lockout risk is fresh again. */
-const STORAGE_KEY = 'setu.password-nudge-dismissed'
+const STORAGE_KEY = 'qudito.password-nudge-dismissed'
 
 /** #386: quiet shell-top nudge for the one actor who can actually fix the lockout hazard — the
  *  LOCAL-mode admin who has not set a password yet (local instances start with a passwordless

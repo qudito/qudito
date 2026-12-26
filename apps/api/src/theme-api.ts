@@ -5,8 +5,8 @@ import {
   DEFAULT_ROLES,
   DEFAULT_THEME,
   parseThemeOptions
-} from '@setu/core'
-import type { Action, Actor, ResolvedConfig, ThemeOption } from '@setu/core'
+} from '@qudito/core'
+import type { Action, Actor, ResolvedConfig, ThemeOption } from '@qudito/core'
 import { authMiddleware } from './auth/middleware'
 import type { ResolveActor } from './auth/resolve-actor'
 
@@ -46,7 +46,7 @@ function isMissingExport(err: unknown, specifier: string): boolean {
  * The Customizer used to import this from one named theme at admin BUILD time, which is what made
  * installable themes impossible: the admin is a browser bundle and cannot import an arbitrary
  * installed theme's module at runtime. Reading it server-side and serving it is the only shape
- * that works for a theme Setu did not ship.
+ * that works for a theme Qudito did not ship.
  *
  * Gated on `theme.manage` — the same action the Appearance screen and the `theme-options.json`
  * write path already use (#419), so this opens no surface that screen did not already have.

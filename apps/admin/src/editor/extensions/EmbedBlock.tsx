@@ -59,7 +59,7 @@ function EmbedBlockView({ node, selected }: ReactNodeViewProps) {
     <NodeViewWrapper>
       <figure className={`my-4${alignClass}`} contentEditable={false}>
         <div
-          className={`setu-canvas-card overflow-hidden rounded-lg border border-border bg-card${selected ? ' is-selected' : ''}`}
+          className={`qudito-canvas-card overflow-hidden rounded-lg border border-border bg-card${selected ? ' is-selected' : ''}`}
           data-tag="embed"
         >
           <div
@@ -121,12 +121,12 @@ export const EmbedBlock = Node.create({
     }
   },
   parseHTML() {
-    return [{ tag: 'div[data-setu-embed-block]' }]
+    return [{ tag: 'div[data-qudito-embed-block]' }]
   },
   renderHTML({ HTMLAttributes }) {
     return [
       'div',
-      mergeAttributes(HTMLAttributes, { 'data-setu-embed-block': '' })
+      mergeAttributes(HTMLAttributes, { 'data-qudito-embed-block': '' })
     ]
   },
   addNodeView() {

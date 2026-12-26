@@ -4,7 +4,7 @@ import { z } from 'zod'
 const emailAddress = z.string().email()
 
 /**
- * A From header may carry a display name — `Setu <hello@example.com>` — and that is the normal way
+ * A From header may carry a display name — `Qudito <hello@example.com>` — and that is the normal way
  * to configure one. Verified against both transports' current docs rather than from memory:
  * Resend's send-email reference ("To include a friendly name, pass the sender as
  * `Name <email@example.com>`") and nodemailer's message reference ("a plain address like

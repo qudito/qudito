@@ -52,8 +52,8 @@ beforeAll(() => {
     stdio: 'inherit',
     env: {
       ...process.env,
-      SETU_MEDIA_DIR: mediaDir,
-      PUBLIC_SETU_MEDIA: 'https://cdn.example.test'
+      QUDITO_MEDIA_DIR: mediaDir,
+      PUBLIC_QUDITO_MEDIA: 'https://cdn.example.test'
     }
   })
 })

@@ -1,5 +1,5 @@
 {
-  "name": "@setu/site",
+  "name": "@qudito/site",
   "private": true,
   "license": "AGPL-3.0-only",
   "type": "module",
@@ -19,14 +19,14 @@
     "@astrojs/markdoc": "2.0.11",
     "@astrojs/react": "7.0.1",
     "@astrojs/rss": "^4.0.19",
-    "@setu/blocks": "workspace:*",
-    "@setu/core": "workspace:*",
-    "@setu/image-astro": "workspace:*",
-    "@setu/theme-default": "workspace:*",
+    "@qudito/blocks": "workspace:*",
+    "@qudito/core": "workspace:*",
+    "@qudito/image-astro": "workspace:*",
+    "@qudito/theme-default": "workspace:*",
     "astro": "7.3.8",
     "react": "^19.3.0",
     "react-dom": "^19.3.0",
-    "zod": "^3.23.8"
+    "zod": "^4.6.6"
   },
   "devDependencies": {
     "@types/jsdom": "^30.0.0",

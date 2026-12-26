@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import type { MediaManifest } from '@setu/core'
+import type { MediaManifest } from '@qudito/core'
 
 /** mediaKey for a root-relative `/media/<y>/<m>/<slug>.<ext>` src (strip prefix + extension);
  *  null for external/absolute or non-`/media/` srcs (they have no manifest). */
@@ -11,10 +11,10 @@ export function manifestKeyFromSrc(src: string): string | null {
   return key.length > 0 ? key : null
 }
 
-/** Read + parse `${SETU_MEDIA_DIR}/<mediaKey>.manifest.json` at build time; null when the env is
+/** Read + parse `${QUDITO_MEDIA_DIR}/<mediaKey>.manifest.json` at build time; null when the env is
  *  unset, the file is absent/unreadable, or the JSON is malformed. Never throws. */
 export function loadManifest(mediaKey: string): MediaManifest | null {
-  const dir = process.env.SETU_MEDIA_DIR
+  const dir = process.env.QUDITO_MEDIA_DIR
   if (!dir) return null
   try {
     const raw = readFileSync(join(dir, `${mediaKey}.manifest.json`), 'utf8')

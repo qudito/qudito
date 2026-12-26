@@ -1,9 +1,9 @@
-/* Setu default theme — token layer. Every taste choice is a knob with a default;
+/* Qudito default theme — token layer. Every taste choice is a knob with a default;
    change a token and the site restyles. Block tokens (names + values) are shared with
-   the editor (apps/admin tokens.css) so @setu/blocks render themed + matching. The
+   the editor (apps/admin tokens.css) so @qudito/blocks render themed + matching. The
    themeless-safe defaults for all block-contract tokens come from the base layer
    imported below; this file only keeps genuine overrides. */
-@import '@setu/blocks/tokens.css';
+@import '@qudito/blocks/tokens.css';
 
 :root {
   /* ---- Identity knobs (defaults — the customization surface) ---- */

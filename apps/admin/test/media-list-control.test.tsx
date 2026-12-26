@@ -1,12 +1,12 @@
 import { describe, it, expect, vi } from 'vitest'
 import { render, screen, fireEvent, waitFor } from '@testing-library/react'
-import { createMediaIndexService } from '@setu/core'
-import { createMemoryMediaIndexPort } from '@setu/db-memory'
+import { createMediaIndexService } from '@qudito/core'
+import { createMemoryMediaIndexPort } from '@qudito/db-memory'
 import { MediaIndexProvider } from '../src/data/media-index-store'
 import { NotificationProvider } from '../src/ui/notify'
 import { MediaListControl } from '../src/editor/controls/media-list'
 import { controlRegistry } from '../src/editor/controls/registry'
-import type { MediaRecord } from '@setu/core'
+import type { MediaRecord } from '@qudito/core'
 
 // MediaListControl mounts MediaPickerModal, which calls useNotify() (#756).
 const wrapper = NotificationProvider

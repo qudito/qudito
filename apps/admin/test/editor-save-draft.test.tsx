@@ -1,10 +1,10 @@
 import { describe, it, expect, beforeAll } from 'vitest'
 import { render, screen, fireEvent, waitFor } from '@testing-library/react'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
-import type { Actor } from '@setu/core'
-import { contentPath, parseMdoc, serializeMdoc } from '@setu/core'
-import { createMemoryDataPort } from '@setu/db-memory'
-import { createMemoryGitPort } from '@setu/git-memory'
+import type { Actor } from '@qudito/core'
+import { contentPath, parseMdoc, serializeMdoc } from '@qudito/core'
+import { createMemoryDataPort } from '@qudito/db-memory'
+import { createMemoryGitPort } from '@qudito/git-memory'
 import { ActorProvider } from '../src/auth/actor'
 import {
   ServicesProvider,

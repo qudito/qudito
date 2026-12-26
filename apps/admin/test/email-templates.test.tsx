@@ -12,9 +12,9 @@ import {
   renderEmailTemplate,
   EMAIL_TEMPLATE_MAX_BODY,
   PASSWORD_RESET_EMAIL
-} from '@setu/core'
-import { createMemoryDataPort } from '@setu/db-memory'
-import { createMemoryGitPort } from '@setu/git-memory'
+} from '@qudito/core'
+import { createMemoryDataPort } from '@qudito/db-memory'
+import { createMemoryGitPort } from '@qudito/git-memory'
 import { ActorProvider } from '../src/auth/actor'
 import { ServicesProvider, servicesFor } from '../src/data/store'
 import { NotificationProvider } from '../src/ui/notify'
@@ -22,7 +22,7 @@ import { EmailSettings } from '../src/screens/settings/EmailSettings'
 import { nearMissBracesIn } from '../src/screens/settings/EmailTemplates'
 
 // #499 (epic #497): the template editor inside Settings → Email. The load-bearing property is
-// PREVIEW PARITY — the preview is rendered by @setu/core's renderEmailTemplate, the same
+// PREVIEW PARITY — the preview is rendered by @qudito/core's renderEmailTemplate, the same
 // function the server calls per send, so it cannot disagree with the mail that goes out.
 
 beforeAll(() => {
@@ -42,7 +42,7 @@ const STATUS = {
   transports: [
     { id: 'console' as const, usable: true, problem: null },
     { id: 'resend' as const, usable: false, problem: 'Add RESEND_API_KEY.' },
-    { id: 'smtp' as const, usable: false, problem: 'Add SETU_SMTP_HOST.' }
+    { id: 'smtp' as const, usable: false, problem: 'Add QUDITO_SMTP_HOST.' }
   ],
   effectiveTransport: 'console' as const,
   deliverable: false,
@@ -352,7 +352,7 @@ describe('EmailSettings — live preview', () => {
     const body = await waitFor(() => bodyFor('Password reset'))
     const region = card('Password reset')
     expect(
-      within(region).getByText(/plain-text version.*Setu ships/i)
+      within(region).getByText(/plain-text version.*Qudito ships/i)
     ).toBeTruthy()
     expect(within(region).queryByText(/generated from this HTML/i)).toBeNull()
 
@@ -390,7 +390,7 @@ describe('EmailSettings — live preview', () => {
 
     await waitFor(() =>
       expect(
-        within(card('Password reset')).getByText(/Setu ships/i)
+        within(card('Password reset')).getByText(/Qudito ships/i)
       ).toBeTruthy()
     )
     const region = card('Password reset')

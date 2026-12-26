@@ -29,7 +29,7 @@ function buildFixture(
   settings: Record<string, unknown>,
   files: Record<string, string>
 ): string {
-  const root = mkdtempSync(join(tmpdir(), 'setu-sitemap-fixture-'))
+  const root = mkdtempSync(join(tmpdir(), 'qudito-sitemap-fixture-'))
   writeFileSync(join(root, 'settings.json'), JSON.stringify(settings))
   for (const [rel, body] of Object.entries(files)) {
     const full = join(root, 'content', rel)
@@ -42,8 +42,8 @@ function buildFixture(
     stdio: 'inherit',
     env: {
       ...process.env,
-      SETU_SITE_URL: SITE,
-      SETU_CONTENT_DIR: join(root, 'content')
+      QUDITO_SITE_URL: SITE,
+      QUDITO_CONTENT_DIR: join(root, 'content')
     }
   })
   return root

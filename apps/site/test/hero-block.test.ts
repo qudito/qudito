@@ -15,7 +15,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 // exercises the split-left archetype (image + subhead + CTA) through the real
 // markdoc + theme pipeline. Follows featured.test.ts's own-build pattern (NOT the
 // embed existsSync guard) because the responsive-srcset assertion needs a variant
-// manifest present in SETU_MEDIA_DIR at build time — a dist/ left behind by a
+// manifest present in QUDITO_MEDIA_DIR at build time — a dist/ left behind by a
 // manifest-less build would render Case 1 (bare <img>, no srcset) and pass vacuously.
 
 const appDir = fileURLToPath(new URL('..', import.meta.url))
@@ -62,8 +62,8 @@ beforeAll(() => {
     stdio: 'inherit',
     env: {
       ...process.env,
-      SETU_MEDIA_DIR: mediaDir,
-      PUBLIC_SETU_MEDIA: 'https://cdn.example.test'
+      QUDITO_MEDIA_DIR: mediaDir,
+      PUBLIC_QUDITO_MEDIA: 'https://cdn.example.test'
     }
   })
   html = page('page/hero-demo')
@@ -91,7 +91,7 @@ describe('hero block render (#448)', () => {
     )
   })
 
-  it('renders the image responsively via @setu/image-astro (srcset from the manifest)', () => {
+  it('renders the image responsively via @qudito/image-astro (srcset from the manifest)', () => {
     expect(html).toContain('class="blk-hero-media"')
     expect(html).toContain(
       'https://cdn.example.test/media/2026/06/test-cat-400w.webp 400w'

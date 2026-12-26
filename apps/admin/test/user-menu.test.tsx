@@ -78,7 +78,7 @@ describe('UserMenu', () => {
         user: {
           id: 'u1',
           name: 'Ada Lovelace',
-          email: 'ada@setu.dev',
+          email: 'ada@qudito.com',
           role: 'admin'
         }
       },
@@ -107,7 +107,7 @@ describe('UserMenu', () => {
   it('falls back to email initial when name is absent', () => {
     mockUseSession.mockReturnValue({
       data: {
-        user: { id: 'u2', name: '', email: 'author@setu.dev', role: 'author' }
+        user: { id: 'u2', name: '', email: 'author@qudito.com', role: 'author' }
       },
       isPending: false,
       isRefetching: false,
@@ -116,7 +116,7 @@ describe('UserMenu', () => {
     })
 
     renderMenu()
-    expect(screen.getByText('author@setu.dev')).toBeInTheDocument()
+    expect(screen.getByText('author@qudito.com')).toBeInTheDocument()
   })
 
   describe('Your profile (#410 self-profile display name)', () => {
@@ -129,7 +129,7 @@ describe('UserMenu', () => {
       const user = {
         id: 'u3',
         name: initialName,
-        email: 'author@setu.dev',
+        email: 'author@qudito.com',
         role: 'author'
       }
       mockUseSession.mockImplementation(() => ({
@@ -227,7 +227,7 @@ describe('UserMenu', () => {
           user: {
             id: 'u1',
             name: 'Ada Lovelace',
-            email: 'ada@setu.dev',
+            email: 'ada@qudito.com',
             role: 'admin'
           }
         },

@@ -6,8 +6,8 @@ import StarterKit from '@tiptap/starter-kit'
 import { Node } from '@tiptap/core'
 import type { Editor, Extensions, JSONContent } from '@tiptap/core'
 import { NodeSelection, TextSelection } from '@tiptap/pm/state'
-import { ATOM_TAG_TO_NODE } from '@setu/core'
-import { blockCores } from '@setu/blocks'
+import { ATOM_TAG_TO_NODE } from '@qudito/core'
+import { blockCores } from '@qudito/blocks'
 import {
   buildBlockExtensions,
   insertPayloadForTag
@@ -46,20 +46,20 @@ function Harness({
 }) {
   const editor = useEditor({ immediatelyRender: false, extensions, content })
   ;(
-    window as unknown as { __setuTestEditor?: Editor | null }
-  ).__setuTestEditor = editor
+    window as unknown as { __quditoTestEditor?: Editor | null }
+  ).__quditoTestEditor = editor
   return <EditorContent editor={editor} />
 }
 
 const testEditor = () => {
-  const editor = (window as unknown as { __setuTestEditor?: Editor })
-    .__setuTestEditor
+  const editor = (window as unknown as { __quditoTestEditor?: Editor })
+    .__quditoTestEditor
   if (!editor) throw new Error('test editor was not exposed on window')
   return editor
 }
 
 const wrapperFor = (tag: string) =>
-  document.querySelector(`.setu-block[data-tag="${tag}"]`) as HTMLElement
+  document.querySelector(`.qudito-block[data-tag="${tag}"]`) as HTMLElement
 
 const selectNode = (editor: Editor, pos: number) =>
   editor.view.dispatch(
@@ -85,7 +85,7 @@ const ATOMS: Array<
 describe.each(ATOMS)(
   '#778 canvas selection state — %s',
   (tag, nodeName, extension, mdAttrs) => {
-    it(`marks the .setu-block wrapper selected for ${tag} and clears it on deselect`, async () => {
+    it(`marks the .qudito-block wrapper selected for ${tag} and clears it on deselect`, async () => {
       render(
         <Harness
           extensions={[StarterKit, extension]}
@@ -125,8 +125,8 @@ describe.each(ATOMS)(
   }
 )
 
-// The embed and contact views are bespoke cards, not `.setu-block` — they carry the
-// shared ring through `.setu-canvas-card`. Checked individually because the issue's
+// The embed and contact views are bespoke cards, not `.qudito-block` — they carry the
+// shared ring through `.qudito-canvas-card`. Checked individually because the issue's
 // "also check latest-posts / query / embed" is exactly the class of gap that produced
 // this bug: a shared factory fixed, and the hand-written siblings left behind.
 describe.each([
@@ -154,7 +154,7 @@ describe.each([
         />
       )
       const card = () =>
-        document.querySelector('.setu-canvas-card') as HTMLElement
+        document.querySelector('.qudito-canvas-card') as HTMLElement
       await expect.poll(card).toBeTruthy()
       expect(card().classList.contains('is-selected')).toBe(false)
 
@@ -180,7 +180,7 @@ describe.each([
 //
 // Two structural closures, both browser-mode (paint + real selection DOM):
 //  1. a property over the REGISTRY, so a new atom is covered on arrival;
-//  2. the fallback itself, proven on a node view that carries no Setu class at all.
+//  2. the fallback itself, proven on a node view that carries no Qudito class at all.
 // ---------------------------------------------------------------------------------
 
 /** Every style that could carry a selection affordance, for an element subtree. */
@@ -211,12 +211,12 @@ function RegistryHarness() {
     extensions: registryExtensions,
     content: { type: 'doc', content: [{ type: 'paragraph' }] },
     editorProps: {
-      attributes: { class: 'setu-prose', 'aria-label': 'Content editor' }
+      attributes: { class: 'qudito-prose', 'aria-label': 'Content editor' }
     }
   })
   ;(
-    window as unknown as { __setuTestEditor?: Editor | null }
-  ).__setuTestEditor = editor
+    window as unknown as { __quditoTestEditor?: Editor | null }
+  ).__quditoTestEditor = editor
   return (
     <>
       <PointerPark />
@@ -338,7 +338,7 @@ describe.each(Object.keys(ATOM_TAG_TO_NODE))(
   }
 )
 
-/** An atom whose view carries none of the Setu selection classes — the "next bespoke
+/** An atom whose view carries none of the Qudito selection classes — the "next bespoke
  *  view forgets" case #786 is about. */
 const BespokeAtom = Node.create({
   name: 'bespokeAtom',
@@ -350,7 +350,7 @@ const BespokeAtom = Node.create({
 })
 
 describe('#786 .ProseMirror-selectednode fallback', () => {
-  it('rings a selectable node whose view sets no Setu class at all', async () => {
+  it('rings a selectable node whose view sets no Qudito class at all', async () => {
     render(
       <Harness
         extensions={[StarterKit, BespokeAtom]}
@@ -396,13 +396,13 @@ describe('#786 .ProseMirror-selectednode fallback', () => {
     selectNode(testEditor(), 2)
     await new Promise((r) => setTimeout(r, 0))
 
-    // The inner .setu-block keeps the one ring #778 established…
+    // The inner .qudito-block keeps the one ring #778 established…
     expect(getComputedStyle(wrapperFor('hero')).outlineStyle).not.toBe('none')
     // …and the outer ProseMirror wrapper stays bare, so the look is unchanged.
     const outer = document.querySelector(
       '.ProseMirror-selectednode'
     ) as HTMLElement
-    expect(outer.classList.contains('setu-block')).toBe(false)
+    expect(outer.classList.contains('qudito-block')).toBe(false)
     expect(getComputedStyle(outer).outlineStyle).toBe('none')
   })
 })
@@ -495,7 +495,7 @@ describe('#1093 selection is distinguishable from hover', () => {
 
     // Name the mechanism as well as the property: the difference must be the shared ring,
     // not some incidental repaint, and `--ring` has to resolve in BOTH palettes — the same
-    // thing the hero dark-mode case above guards for `.setu-block`.
+    // thing the hero dark-mode case above guards for `.qudito-block`.
     const ringOf = () => {
       const st = getComputedStyle(spacer)
       return {

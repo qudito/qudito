@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import type { BlockStyleAxis as CoreAxis } from '@setu/core'
+import type { BlockStyleAxis as CoreAxis } from '@qudito/core'
 import type { BlockStyleAxis as BlocksAxis } from '../src/tokens'
 
 // Compile-time parity: each union must be assignable to the other. If the two unions

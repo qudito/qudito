@@ -16,29 +16,29 @@ describe('useDismissed', () => {
     expect(screen.getByRole('button')).toHaveTextContent('visible')
     fireEvent.click(screen.getByRole('button'))
     expect(screen.getByRole('button')).toHaveTextContent('gone')
-    expect(localStorage.getItem('setu.dismissed.tips')).toBe('1')
+    expect(localStorage.getItem('qudito.dismissed.tips')).toBe('1')
   })
 
   it('reads an existing dismissed flag', () => {
-    localStorage.setItem('setu.dismissed.tips', '1')
+    localStorage.setItem('qudito.dismissed.tips', '1')
     render(<Probe k="tips" />)
     expect(screen.getByRole('button')).toHaveTextContent('gone')
   })
 
-  it('raw: true uses the key verbatim, outside the setu.dismissed.* namespace', () => {
+  it('raw: true uses the key verbatim, outside the qudito.dismissed.* namespace', () => {
     // The escape hatch PasswordNudgeBanner needs: #386's agreed design names the exact key
-    // `setu.password-nudge-dismissed`, which the default namespacing can't express.
-    render(<Probe k="setu.password-nudge-dismissed" raw />)
+    // `qudito.password-nudge-dismissed`, which the default namespacing can't express.
+    render(<Probe k="qudito.password-nudge-dismissed" raw />)
     fireEvent.click(screen.getByRole('button'))
-    expect(localStorage.getItem('setu.password-nudge-dismissed')).toBe('1')
+    expect(localStorage.getItem('qudito.password-nudge-dismissed')).toBe('1')
     expect(
-      localStorage.getItem('setu.dismissed.setu.password-nudge-dismissed')
+      localStorage.getItem('qudito.dismissed.qudito.password-nudge-dismissed')
     ).toBeNull()
   })
 
   it('raw: true reads an existing verbatim flag', () => {
-    localStorage.setItem('setu.password-nudge-dismissed', '1')
-    render(<Probe k="setu.password-nudge-dismissed" raw />)
+    localStorage.setItem('qudito.password-nudge-dismissed', '1')
+    render(<Probe k="qudito.password-nudge-dismissed" raw />)
     expect(screen.getByRole('button')).toHaveTextContent('gone')
   })
 })

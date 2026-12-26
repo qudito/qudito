@@ -1,4 +1,4 @@
-export { SETU_VERSION, GENERATOR_URL } from './version'
+export { QUDITO_VERSION, GENERATOR_URL } from './version'
 export type {
   TiptapMark,
   TiptapNode,
@@ -10,7 +10,7 @@ export { tiptapToMarkdoc } from './markdoc/to-markdoc'
 export { ATOM_TAG_TO_NODE, ATOM_NODE_TO_TAG } from './markdoc/atom-blocks'
 
 export type {
-  SetuConfig,
+  QuditoConfig,
   BlockDefinition,
   BlockEditorMeta,
   ResolvedConfig,
@@ -18,12 +18,12 @@ export type {
   CollectionDefinition,
   ResolvedCollection
 } from './config/types'
-// Re-exported so a `setu.config.ts` can declare collection field schemas with
-// `import { defineConfig, z } from '@setu/core'` and get THE SAME zod copy core validates
+// Re-exported so a `qudito.config.ts` can declare collection field schemas with
+// `import { defineConfig, z } from '@qudito/core'` and get THE SAME zod copy core validates
 // with. Importing 'zod' directly in a config also works (apps/site depends on it), but it
 // can resolve to a second copy, and zod's internal `instanceof` checks are not copy-safe —
 // resolveCollection in ./config/collections.ts works around the one that bit
-// (apps/api/test/setu-config.test.ts). Using this export avoids the class entirely.
+// (apps/api/test/qudito-config.test.ts). Using this export avoids the class entirely.
 export { z } from 'zod'
 export { defineConfig } from './config/define-config'
 export { resolveConfig } from './config/resolve'

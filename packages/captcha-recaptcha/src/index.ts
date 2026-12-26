@@ -1,4 +1,4 @@
-import { postSiteverify, type CaptchaPort } from '@setu/core'
+import { postSiteverify, type CaptchaPort } from '@qudito/core'
 
 const SITEVERIFY = 'https://www.google.com/recaptcha/api/siteverify'
 
@@ -13,7 +13,7 @@ function siteverifyBody(
 }
 
 /** Google reCAPTCHA v2 CaptchaPort. Fail-closed, including when siteverify does not answer within
- *  `SITEVERIFY_TIMEOUT_MS` (@setu/core `postSiteverify`). `fetchImpl` injectable for tests. */
+ *  `SITEVERIFY_TIMEOUT_MS` (@qudito/core `postSiteverify`). `fetchImpl` injectable for tests. */
 export function createRecaptchaCaptcha(opts: {
   secret: string
   fetchImpl?: typeof fetch

@@ -1,4 +1,4 @@
-// @setu/core/src/image/image-port.ts — a dumb image transform engine (edge-safe types).
+// @qudito/core/src/image/image-port.ts — a dumb image transform engine (edge-safe types).
 export type ImageFormat = 'webp' | 'avif' | 'jpeg' | 'png'
 
 /** One requested output: a named variant at a target width + format (+ optional quality 1–100). */

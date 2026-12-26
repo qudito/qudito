@@ -5,10 +5,10 @@ import { page } from 'vitest/browser'
 import { useEditor, EditorContent } from '@tiptap/react'
 import StarterKit from '@tiptap/starter-kit'
 import type { Editor, JSONContent } from '@tiptap/core'
-import { createSetuBlock } from '../src/editor/extensions/SetuBlock'
+import { createQuditoBlock } from '../src/editor/extensions/QuditoBlock'
 import { selectedBlockOf } from '../src/editor/useSelectedBlock'
 import { registry } from '../src/blocks/registry'
-import { blockCores } from '@setu/blocks'
+import { blockCores } from '@qudito/blocks'
 
 // ---------------------------------------------------------------------------------
 // #1223: a click on a folder block's non-editable chrome (the generic label head, or a
@@ -18,7 +18,7 @@ import { blockCores } from '@setu/blocks'
 // prosemirror-view 1.42.6 changed `posAtDOM` for DOM positions inside a node view's
 // wrapper but outside its content element. Clicking the label stopped resolving into
 // the block and landed in the paragraph AFTER it: no selected block, no inspector.
-// SetuBlock now places that caret itself instead of relying on how the view maps a
+// QuditoBlock now places that caret itself instead of relying on how the view maps a
 // click on chrome; this file is what fails if it stops doing so.
 // ---------------------------------------------------------------------------------
 
@@ -27,7 +27,7 @@ let restoreRegistry: (() => void) | null = null
 
 beforeAll(() => {
   if (registry.blocksByTag.has(GENERIC)) return
-  // No React core for this tag, so SetuBlock renders its generic label-head chrome.
+  // No React core for this tag, so QuditoBlock renders its generic label-head chrome.
   const entry = {
     tag: GENERIC,
     props: {},
@@ -56,26 +56,26 @@ const block = (
   tag: string,
   content: JSONContent[],
   mdAttrs: Record<string, unknown> = {}
-): JSONContent => ({ type: 'setuBlock', attrs: { tag, mdAttrs }, content })
+): JSONContent => ({ type: 'quditoBlock', attrs: { tag, mdAttrs }, content })
 
 function Harness({ content }: { content: JSONContent }) {
   const editor = useEditor({
     immediatelyRender: false,
-    extensions: [StarterKit, createSetuBlock(registry.blocks, blockCores)],
+    extensions: [StarterKit, createQuditoBlock(registry.blocks, blockCores)],
     content
   })
   // Test-only escape hatch: expose the live editor after commit, not during render.
   useEffect(() => {
     ;(
-      window as unknown as { __setuChromeEditor?: Editor | null }
-    ).__setuChromeEditor = editor
+      window as unknown as { __quditoChromeEditor?: Editor | null }
+    ).__quditoChromeEditor = editor
   }, [editor])
   return <EditorContent editor={editor} />
 }
 
 function editor(): Editor {
-  const ed = (window as unknown as { __setuChromeEditor?: Editor | null })
-    .__setuChromeEditor
+  const ed = (window as unknown as { __quditoChromeEditor?: Editor | null })
+    .__quditoChromeEditor
   if (!ed) throw new Error('editor not mounted')
   return ed
 }
@@ -89,7 +89,7 @@ function caret() {
   }
 }
 
-describe('SetuBlock: clicking non-editable chrome selects that block (#1223)', () => {
+describe('QuditoBlock: clicking non-editable chrome selects that block (#1223)', () => {
   it('a click on the generic label head puts the caret in the block body', async () => {
     render(
       <Harness

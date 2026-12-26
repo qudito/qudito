@@ -2,7 +2,7 @@ import { cleanStores, type WritableAtom } from 'nanostores'
 
 /** better-auth's session store, reached through the client's public `$store` surface
  *  (`$store.atoms.session` — the installed better-auth 1.6.24 builds `$store` from
- *  `getSessionAtom()`'s atom in dist/client/config.mjs). `SetuAuthClient`
+ *  `getSessionAtom()`'s atom in dist/client/config.mjs). `QuditoAuthClient`
  *  (src/auth/auth-client.ts) deliberately narrows the client's type to what the APP calls, and
  *  `$store` is not part of that contract, so this reads it through a structural cast rather than
  *  widening the app's type for a test-only concern. Every hop is optional: when a test file has

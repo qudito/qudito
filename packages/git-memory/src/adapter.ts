@@ -7,7 +7,7 @@ import type {
   GitLogEntry,
   GitLogOptions,
   GitPort
-} from '@setu/core'
+} from '@qudito/core'
 
 /** A pre-existing file to seed into the repo at construction. */
 export interface GitSeedFile {
@@ -52,7 +52,7 @@ export function createMemoryGitPort(seed: GitSeedFile[] = []): GitPort {
   let head: string | null = null
   let counter = 0
 
-  const SEED_AUTHOR: GitAuthor = { name: 'Seed', email: 'seed@setu.local' }
+  const SEED_AUTHOR: GitAuthor = { name: 'Seed', email: 'seed@qudito.local' }
 
   const snapshot = (sha: string): void => {
     snapshots.set(sha, new Map(files))

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { Navigate, useLocation } from 'react-router-dom'
-import { canonicalRoleOf, type Role } from '@setu/core'
+import { canonicalRoleOf, type Role } from '@qudito/core'
 import { authClient } from './auth-client'
 import { ActorProvider } from './actor'
 import { useCapabilities } from '../lib/useCapabilities'
@@ -13,9 +13,9 @@ import { AuthNotConfigured } from './AuthNotConfigured'
 import { ApiUnreachable } from './ApiUnreachable'
 import { Skeleton } from '@/components/ui/skeleton'
 
-const apiBase = import.meta.env.VITE_SETU_API ?? ''
+const apiBase = import.meta.env.VITE_QUDITO_API ?? ''
 
-const HASH_TOKEN_RE = /^#setu-token=(.+)$/
+const HASH_TOKEN_RE = /^#qudito-token=(.+)$/
 
 /** Reads the one-time loopback handshake token out of `location.hash`, if present, WITHOUT
  *  scrubbing it — scrubbing happens separately (and earlier — see the invariant comment in
@@ -25,8 +25,8 @@ function readHashToken(): string | null {
   return match ? decodeURIComponent(match[1]!) : null
 }
 
-/** Mounts INSIDE the API-connected topology only. Setu also runs fully in-browser with no api
- *  (Bootstrap's no-VITE_SETU_API mode, e.g. a pure static-export preview) — in that mode there is
+/** Mounts INSIDE the API-connected topology only. Qudito also runs fully in-browser with no api
+ *  (Bootstrap's no-VITE_QUDITO_API mode, e.g. a pure static-export preview) — in that mode there is
  *  no session, no capabilities.auth to consult, and nothing to gate: the caller should render the
  *  app directly under the existing local-owner ActorProvider default, never wrapped in this gate.
  *  That decision lives in main.tsx, not here. */
@@ -138,7 +138,7 @@ export function SessionGate({ children }: { children: ReactNode }) {
   }
 
   // #1165: a capabilities read that FAILED is not "auth disabled". Only an answer from the API that
-  // says `enabled: false` may show AuthNotConfigured's "set SETU_AUTH_SECRET" advice; a network
+  // says `enabled: false` may show AuthNotConfigured's "set QUDITO_AUTH_SECRET" advice; a network
   // error, a 5xx, an unreadable body — or a body with no auth block, which the API always sends —
   // gets the can't-reach screen with Retry instead (apps/admin/test/session-gate.test.tsx).
   if (capsError || !auth) {

@@ -21,7 +21,7 @@ test('redirectsToText emits sorted `<from> <to> 301` lines', () => {
 })
 
 test('run() seeds a snapshot, then emits a 301 when a slug is renamed (cid stays)', async () => {
-  const root = mkdtempSync(path.join(tmpdir(), 'setu-redir-'))
+  const root = mkdtempSync(path.join(tmpdir(), 'qudito-redir-'))
   const post = path.join(root, 'content', 'post', 'en')
   mkdirSync(post, { recursive: true })
   const contentDir = path.join(root, 'content')
@@ -58,7 +58,7 @@ test('run() seeds a snapshot, then emits a 301 when a slug is renamed (cid stays
 })
 
 test('run() emits nothing for a cid-less entry (untracked until backfilled)', async () => {
-  const root = mkdtempSync(path.join(tmpdir(), 'setu-redir-'))
+  const root = mkdtempSync(path.join(tmpdir(), 'qudito-redir-'))
   const post = path.join(root, 'content', 'post', 'en')
   mkdirSync(post, { recursive: true })
   const contentDir = path.join(root, 'content')

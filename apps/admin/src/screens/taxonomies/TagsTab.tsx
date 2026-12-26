@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { normalizeTag } from '@setu/core'
+import { normalizeTag } from '@qudito/core'
 import { useTags } from '../../data/tags-store'
 import { useNotify } from '../../ui/notify'
 import { connectionError } from '../../ui/error-message'

@@ -9,7 +9,7 @@ import {
   originalKey,
   manifestKey,
   mediaRecordKey
-} from '@setu/core'
+} from '@qudito/core'
 import type {
   Actor,
   ImageFormat,
@@ -21,7 +21,7 @@ import type {
   ReprocessJob,
   ReprocessJobStore,
   StoragePort
-} from '@setu/core'
+} from '@qudito/core'
 import { authMiddleware } from './auth/middleware'
 import { mayDeleteVariant } from './media-ownership'
 import { apiOnError } from './errors'

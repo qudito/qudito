@@ -1,5 +1,5 @@
-import { runEmailPortContract } from '@setu/email-testing'
-import type { EmailMessage } from '@setu/core'
+import { runEmailPortContract } from '@qudito/email-testing'
+import type { EmailMessage } from '@qudito/core'
 import { createSmtpEmailAdapter } from '../src/index'
 
 /** Structural stand-in for nodemailer's `transporter.sendMail`, injected so the

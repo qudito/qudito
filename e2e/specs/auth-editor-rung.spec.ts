@@ -71,7 +71,7 @@ test.describe('#811 the editor rung, both ways', () => {
         path,
         content,
         message: `#811 e2e editor publish: ${title}`,
-        author: { name: 'E2E Editor', email: 'editor-e2e@setu.test' }
+        author: { name: 'E2E Editor', email: 'editor-e2e@qudito.test' }
       }
     })
 

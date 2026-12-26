@@ -62,7 +62,7 @@ export function formNotificationValues(
  * a visitor submits a form.
  *
  * **Why this default is a hand-written template rather than the pre-#499 bytes.** Until #499
- * this email was rendered by React Email JSX in `@setu/email-templates`, whose output is ~3 KB
+ * this email was rendered by React Email JSX in `@qudito/email-templates`, whose output is ~3 KB
  * of nested presentational tables carrying React's own `<!--$-->` hydration markers. Two
  * reasons that could not become the registry default:
  *

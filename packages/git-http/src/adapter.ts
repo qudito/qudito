@@ -4,7 +4,7 @@ import type {
   CommitFilesInput,
   CommitResult,
   DiffPathEntry
-} from '@setu/core'
+} from '@qudito/core'
 
 /** One field the server refused, from a 422 `{ error, issues }` body (apps/api's #253
  *  field gate). `path` is the repo path of the offending entry, `field` its frontmatter
@@ -20,7 +20,7 @@ export interface GitFieldIssue {
  * request never got a reply at all — offline, api down, DNS, CORS.
  *
  * Callers need that split to say something true: "check your connection" is only ever
- * accurate for the untagged case. Same shape as `SubmissionApiError` (@setu/submission-http)
+ * accurate for the untagged case. Same shape as `SubmissionApiError` (@qudito/submission-http)
  * and `MediaTransportError`; mapped to user-facing copy by `writeError` in
  * apps/admin/src/ui/error-message.ts.
  */
@@ -61,13 +61,13 @@ function parseIssues(body: string): GitFieldIssue[] {
 }
 
 export interface HttpGitOptions {
-  /** Base URL of the Setu git API (e.g. http://localhost:4444). */
+  /** Base URL of the Qudito git API (e.g. http://localhost:4444). */
   baseUrl: string
   /** Injectable fetch (tests wire this to an in-process Hono app). Defaults to global fetch. */
   fetch?: typeof fetch
 }
 
-/** A GitPort that talks to the Setu git API (apps/api) over HTTP.
+/** A GitPort that talks to the Qudito git API (apps/api) over HTTP.
  *  Browser-safe: only uses fetch. Same GitPort contract as git-local/idb/memory. */
 export function createHttpGitPort(opts: HttpGitOptions): GitPort {
   const base = opts.baseUrl.replace(/\/$/, '')

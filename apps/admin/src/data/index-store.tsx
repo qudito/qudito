@@ -1,7 +1,7 @@
 import { createContext, useContext, useEffect, useMemo, useRef } from 'react'
 import type { ReactNode } from 'react'
-import type { ContentRow, IndexQuery, IndexService } from '@setu/core'
-import { createIndexService } from '@setu/core'
+import type { ContentRow, IndexQuery, IndexService } from '@qudito/core'
+import { createIndexService } from '@qudito/core'
 import { useServices } from './store'
 import { useDeploy } from '../deploy/deploy'
 import { createHttpIndexService } from './http-index-service'
@@ -80,7 +80,7 @@ export function IndexProvider({
   useEffect(() => {
     void service.ensureBuilt().catch((err: unknown) => {
       console.error(
-        '[setu] content-index build failed — listings will be empty:',
+        '[qudito] content-index build failed — listings will be empty:',
         err
       )
     })
@@ -89,7 +89,7 @@ export function IndexProvider({
   useEffect(() => {
     if (deployedSha !== null)
       void service.reindexAfterDeploy().catch((err: unknown) => {
-        console.error('[setu] content-index deploy resync failed:', err)
+        console.error('[qudito] content-index deploy resync failed:', err)
       })
   }, [deployedSha, service])
   return (

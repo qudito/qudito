@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react'
 import type { CSSProperties } from 'react'
-import { resolveThemeTokens } from '@setu/core'
-import type { ThemeOption } from '@setu/core'
-import { Callout } from '@setu/blocks'
+import { resolveThemeTokens } from '@qudito/core'
+import type { ThemeOption } from '@qudito/core'
+import { Callout } from '@qudito/blocks'
 import { PageHeader } from '../shell/PageHeader'
 import { PageBody } from '../shell/PageBody'
 import { apiFetch } from '@/lib/api-fetch'
@@ -17,12 +17,12 @@ import {
 // apiFetch only adds credentials — it does NOT prepend the API origin, so the base is composed
 // here as every other admin->API call does (SessionGate.tsx, SetupScreen.tsx). Without it the
 // request hits the admin's own dev server and comes back as index.html.
-const apiBase = import.meta.env.VITE_SETU_API ?? ''
+const apiBase = import.meta.env.VITE_QUDITO_API ?? ''
 
-const STORAGE_KEY = 'setu-theme-options'
+const STORAGE_KEY = 'qudito-theme-options'
 // The committed file the site reads (content-repo root); see apps/site/src/lib/site-config.ts.
 const THEME_OPTIONS_PATH = 'theme-options.json'
-const AUTHOR = { name: 'Local', email: 'local@setu.dev' }
+const AUTHOR = { name: 'Local', email: 'local@qudito.com' }
 
 // #1076: the option declaration is FETCHED from the active theme rather than imported from one
 // named theme at build time, so everything derived from it takes it as an argument.

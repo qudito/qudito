@@ -10,7 +10,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { afterAll, describe, expect, it } from 'vitest'
-import { DEFAULT_THEME } from '@setu/core'
+import { DEFAULT_THEME } from '@qudito/core'
 import {
   checkThemeStatic,
   definesToken,
@@ -37,17 +37,17 @@ describe('theme discovery', () => {
   })
 
   it('every workspace theme lives at packages/theme-*, which turbo hashes for this suite', () => {
-    // turbo.json's @setu/site#test inputs list `../../packages/theme-*/**`: a theme outside that
+    // turbo.json's @qudito/site#test inputs list `../../packages/theme-*/**`: a theme outside that
     // glob could change without re-running its own conformance check from cache.
     for (const t of themes) expect(t.dir).toMatch(/^packages\/theme-[^/]+$/)
   })
 
   it('recognises theme package names by their last segment', () => {
-    expect(isThemePackageName('@setu/theme-default')).toBe(true)
+    expect(isThemePackageName('@qudito/theme-default')).toBe(true)
     expect(isThemePackageName('@acme/theme-docs')).toBe(true)
     expect(isThemePackageName('theme-plain')).toBe(true)
-    expect(isThemePackageName('@setu/core')).toBe(false)
-    expect(isThemePackageName('@setu/themes')).toBe(false)
+    expect(isThemePackageName('@qudito/core')).toBe(false)
+    expect(isThemePackageName('@qudito/themes')).toBe(false)
     expect(isThemePackageName('@theme-co/blocks')).toBe(false)
   })
 
@@ -100,7 +100,7 @@ describe('the check catches a broken theme', () => {
 
   /** A fresh copy of the minimal fixture theme, broken by `mutate`. */
   function brokenTheme(mutate: (dir: string) => void): string {
-    const dir = mkdtempSync(join(tmpdir(), 'setu-theme-conformance-'))
+    const dir = mkdtempSync(join(tmpdir(), 'qudito-theme-conformance-'))
     copies.push(dir)
     cpSync(fixture, dir, { recursive: true })
     mutate(dir)
@@ -190,13 +190,13 @@ describe('the check catches a broken theme', () => {
       editJson(d, (pkg) => (pkg.exports['./fonts'] = './fonts.ts'))
       writeFileSync(
         join(d, 'fonts.ts'),
-        "export const fontPackagesFor = (_choice: string | undefined): string[] => ['@setu-fixture/no-such-font']\n"
+        "export const fontPackagesFor = (_choice: string | undefined): string[] => ['@qudito-fixture/no-such-font']\n"
       )
     })
     const findings = await checkThemeStatic(dir)
     expect(findings).toHaveLength(1)
     expect(findings[0]).toMatch(
-      /its fonts entry names "@setu-fixture\/no-such-font", which does not resolve from the theme/
+      /its fonts entry names "@qudito-fixture\/no-such-font", which does not resolve from the theme/
     )
   })
 

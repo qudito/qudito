@@ -8,7 +8,7 @@ import {
 } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { serializeMdoc } from '@setu/core'
+import { serializeMdoc } from '@qudito/core'
 import { resolvePostDate } from '../src/lib/post-date'
 import { toPostRow } from '../src/lib/post-row'
 import { toPermalinkEntry } from '../src/lib/permalinks'

@@ -1,12 +1,12 @@
 /** Integration tests for seedDemoData/removeSeeded (#512): real temp git repo
- *  (actual @setu/git-local adapter), real disk storage, NO network (injected
+ *  (actual @qudito/git-local adapter), real disk storage, NO network (injected
  *  fetch), NO sharp (stub ImagePort), NO sqlite (in-memory user store). */
 import { readdir, readFile } from 'node:fs/promises'
 import path from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { createLocalGitAdapter } from '@setu/git-local'
-import { createLocalStorage } from '@setu/storage-local'
-import { parseMdoc, isCid } from '@setu/core'
+import { createLocalGitAdapter } from '@qudito/git-local'
+import { createLocalStorage } from '@qudito/storage-local'
+import { parseMdoc, isCid } from '@qudito/core'
 import { seedDemoData, removeSeeded, IMAGE_USER_AGENT } from '../../src/engine'
 import type { SeedDeps, SeedOptions } from '../../src/engine'
 import { loadManifest, loadCheckpoint, runKeyOf } from '../../src/engine'
@@ -140,10 +140,10 @@ describe('seedDemoData', () => {
     // Git log: chunk commits carry the OWNING user's identity; categories the
     // neutral demo-data identity; one commit per owner chunk.
     const log = git(rig.sandbox, ['log', '--format=%ae|%s'])
-    expect(log).toContain('demo-admin-1@demo.setu.test|demo-data: seed')
-    expect(log).toContain('demo-author-1@demo.setu.test|demo-data: seed')
-    expect(log).toContain('demo-author-2@demo.setu.test|demo-data: seed')
-    expect(log).toContain('demo-data@setu.local|demo-data: register')
+    expect(log).toContain('demo-admin-1@demo.qudito.test|demo-data: seed')
+    expect(log).toContain('demo-author-1@demo.qudito.test|demo-data: seed')
+    expect(log).toContain('demo-author-2@demo.qudito.test|demo-data: seed')
+    expect(log).toContain('demo-data@qudito.local|demo-data: register')
 
     // Media on disk: original, webp ladder (400 + source cap 800), manifest,
     // and the .media.json record the media library lists.
@@ -410,7 +410,7 @@ describe('removeSeeded', () => {
         }
       ],
       message: 'human post',
-      author: { name: 'Human', email: 'human@setu.local' }
+      author: { name: 'Human', email: 'human@qudito.local' }
     })
 
     const summary = await removeSeeded({

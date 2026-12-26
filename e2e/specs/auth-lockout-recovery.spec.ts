@@ -6,9 +6,9 @@ import { test, expect, type Page } from '@playwright/test'
 import { LoginPage } from '../pages/LoginPage'
 import { DashboardPage } from '../pages/DashboardPage'
 
-// #386 lockout-recovery journey. The e2e api runs in LOCAL topology (the `@setu/api` dev script
-// pins SETU_MODE=local — see playwright.config.ts's webServer command), so it persists its
-// loopback handshake URL to `<SETU_REPO_DIR>/.setu/handshake-url` at boot and rewrites it with a
+// #386 lockout-recovery journey. The e2e api runs in LOCAL topology (the `@qudito/api` dev script
+// pins QUDITO_MODE=local — see playwright.config.ts's webServer command), so it persists its
+// loopback handshake URL to `<QUDITO_REPO_DIR>/.qudito/handshake-url` at boot and rewrites it with a
 // freshly rotated token on EVERY exchange. This spec proves the whole recovery loop end-to-end:
 // sign in from the file's URL, hit the passwordless sign-out guard, sign out anyway, recover via
 // the ROTATED link, and verify the consumed link no longer grants a session.
@@ -19,12 +19,12 @@ import { DashboardPage } from '../pages/DashboardPage'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const repoRoot = path.resolve(__dirname, '..', '..')
-// SETU_REPO_DIR from playwright.config.ts's api webServer env.
+// QUDITO_REPO_DIR from playwright.config.ts's api webServer env.
 const handshakeFile = path.join(
   repoRoot,
   '.content-sandbox',
   'e2e',
-  '.setu',
+  '.qudito',
   'handshake-url'
 )
 
@@ -62,7 +62,7 @@ function localOwnerLabel(): string {
 }
 
 /** Navigate to a handshake URL with a guaranteed FULL page load. SessionGate consumes the
- *  `#setu-token` hash once per MOUNT (apps/admin/src/auth/SessionGate.tsx's exchange effect runs
+ *  `#qudito-token` hash once per MOUNT (apps/admin/src/auth/SessionGate.tsx's exchange effect runs
  *  with an exchangeStarted ref + empty deps) — a hash-only same-document navigation from the
  *  login screen would never remount it, and the token would never be exchanged. */
 async function gotoHandshakeUrl(page: Page, url: string) {
@@ -95,7 +95,7 @@ test('#386: a passwordless local owner recovers from sign-out via the rotated ha
     // Written synchronously right after the api starts listening; poll defensively anyway.
     await expect.poll(readHandshakeUrl).not.toBeNull()
     bootUrl = readHandshakeUrl()!
-    expect(bootUrl).toContain('#setu-token=')
+    expect(bootUrl).toContain('#qudito-token=')
 
     await gotoHandshakeUrl(page, bootUrl)
     // Cold context: fresh IDB + content-index rebuild before the shell renders.
@@ -137,7 +137,7 @@ test('#386: a passwordless local owner recovers from sign-out via the rotated ha
       })
       .not.toBe(bootUrl)
     rotatedUrl = readHandshakeUrl()!
-    expect(rotatedUrl).toContain('#setu-token=')
+    expect(rotatedUrl).toContain('#qudito-token=')
 
     await gotoHandshakeUrl(page, rotatedUrl)
     await expect(dashboard.heading).toBeVisible({ timeout: 20_000 })

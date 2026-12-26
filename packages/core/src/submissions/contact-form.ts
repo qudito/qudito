@@ -7,7 +7,7 @@ export interface ContactRequired {
 }
 
 /** The contact block's visitor-facing text when the author sets none. One source for the
- *  published island (`@setu/blocks` ContactForm), the block contract's renderer and the
+ *  published island (`@qudito/blocks` ContactForm), the block contract's renderer and the
  *  editor's in-canvas preview, so the three cannot drift. Pinned by
  *  packages/core/test/submissions/contact-form.test.ts. */
 export const CONTACT_DEFAULT_TEXT = {
@@ -27,7 +27,7 @@ const DEV_API_BASE = 'http://localhost:4444'
 
 /** The origin the contact island posts to (#1248). A configured value wins in every mode;
  *  unset (or blank) falls back to the local dev API ONLY in dev — mirroring
- *  `@setu/image-astro`'s resolveMediaBase — and is `null` in a production build, so static
+ *  `@qudito/image-astro`'s resolveMediaBase — and is `null` in a production build, so static
  *  HTML never carries a localhost endpoint that would post visitors' messages to their own
  *  machine. `null` means "render the form as unavailable". Pinned by
  *  packages/core/test/submissions/contact-form.test.ts. */

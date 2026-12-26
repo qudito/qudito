@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import type { MediaManifest } from '@setu/core'
+import type { MediaManifest } from '@qudito/core'
 import { imageMarkup } from '../src/lib/image-markup'
 
 const resolveUrl = (s: string) =>

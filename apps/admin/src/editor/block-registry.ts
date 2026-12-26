@@ -20,8 +20,8 @@
 // registered-but-not-wired (or wired-but-not-registered) block into a RED test.
 // ---------------------------------------------------------------------------------
 import type { Extensions, JSONContent } from '@tiptap/core'
-import type { ResolvedBlock } from '@setu/core'
-import type { BlockCore } from '@setu/blocks'
+import type { ResolvedBlock } from '@qudito/core'
+import type { BlockCore } from '@qudito/blocks'
 import type { RunQuery } from './QueryPreview'
 import {
   ensureFormId,
@@ -37,16 +37,16 @@ import { VideoBlock } from './extensions/VideoBlock'
 import { QueryBlock } from './extensions/QueryBlock'
 import { LatestPostsBlock } from './extensions/LatestPostsBlock'
 import { EmbedBlock } from './extensions/EmbedBlock'
-import { createSetuBlock } from './extensions/SetuBlock'
+import { createQuditoBlock } from './extensions/QuditoBlock'
 
 /** The generic fallback node type: any folder block WITHOUT a dedicated editor node
- *  (notice, related, section, button, …) inserts as a `setuBlock` carrying its tag. Its
+ *  (notice, related, section, button, …) inserts as a `quditoBlock` carrying its tag. Its
  *  editor tag is dynamic (from `attrs.tag`), so it is not keyed by a single Markdoc tag. */
-export const SETU_BLOCK_NODE = 'setuBlock'
+export const QUDITO_BLOCK_NODE = 'quditoBlock'
 
 /** What the Canvas passes when materialising each block's Tiptap extension(s): the live
  *  `runQuery` (bound into query/latest-posts), and the resolved block set + cores the
- *  generic `setuBlock` fallback renders folder blocks from. */
+ *  generic `quditoBlock` fallback renders folder blocks from. */
 export interface BlockExtensionCtx {
   runQuery?: RunQuery
   blocks: ResolvedBlock[]
@@ -54,7 +54,7 @@ export interface BlockExtensionCtx {
 }
 
 export interface EditorBlockDef {
-  /** Markdoc tag, e.g. `hero`. Omitted for the generic `setuBlock` fallback (dynamic tag). */
+  /** Markdoc tag, e.g. `hero`. Omitted for the generic `quditoBlock` fallback (dynamic tag). */
   tag?: string
   /** Tiptap node name, e.g. `heroBlock`. */
   node: string
@@ -63,7 +63,7 @@ export interface EditorBlockDef {
   inspectable: boolean
   /** Materialise the Tiptap extension(s) this block contributes to the editor. A builder
    *  (not a value) so query/latest-posts bind the live `runQuery`, columns adds its `Column`
-   *  child, and setuBlock is built from the resolved block set. */
+   *  child, and quditoBlock is built from the resolved block set. */
   extensions: (ctx: BlockExtensionCtx) => Extensions
   /** Build the slash-menu insert payload for a fresh block. Omitted for blocks that are not
    *  cold slash-insertable (embed = paste-driven). A builder because a fresh insert may need
@@ -205,9 +205,9 @@ export const EDITOR_BLOCKS: EditorBlockDef[] = [
   },
   {
     // The generic fallback (no `tag`): renders any folder block that lacks a dedicated node.
-    node: SETU_BLOCK_NODE,
+    node: QUDITO_BLOCK_NODE,
     inspectable: true,
-    extensions: (ctx) => [createSetuBlock(ctx.blocks, ctx.blockCores)]
+    extensions: (ctx) => [createQuditoBlock(ctx.blocks, ctx.blockCores)]
   }
 ]
 
@@ -217,7 +217,7 @@ export function buildBlockExtensions(ctx: BlockExtensionCtx): Extensions {
   return EDITOR_BLOCKS.flatMap((def) => def.extensions(ctx))
 }
 
-/** Registry entries keyed by Markdoc tag (excludes the tag-less `setuBlock` fallback). */
+/** Registry entries keyed by Markdoc tag (excludes the tag-less `quditoBlock` fallback). */
 const byTag = new Map<string, EditorBlockDef>(
   EDITOR_BLOCKS.filter(
     (d): d is EditorBlockDef & { tag: string } => d.tag !== undefined
@@ -225,7 +225,7 @@ const byTag = new Map<string, EditorBlockDef>(
 )
 
 /** Tiptap node name → Markdoc tag, for every registered node with a fixed tag (all but the
- *  dynamic `setuBlock`). Drives `tagForNode`. */
+ *  dynamic `quditoBlock`). Drives `tagForNode`. */
 const nodeToTag = new Map<string, string>(
   EDITOR_BLOCKS.filter(
     (d): d is EditorBlockDef & { tag: string } => d.tag !== undefined
@@ -233,12 +233,12 @@ const nodeToTag = new Map<string, string>(
 )
 
 /** The set of node types whose props are inspector-editable — the INSPECTABLE Set,
- *  derived. Includes the generic `setuBlock`. */
+ *  derived. Includes the generic `quditoBlock`. */
 export const INSPECTABLE_NODES: ReadonlySet<string> = new Set(
   EDITOR_BLOCKS.filter((d) => d.inspectable).map((d) => d.node)
 )
 
-/** The Markdoc tag a selected node maps to. `setuBlock` carries its tag in `attrs.tag`
+/** The Markdoc tag a selected node maps to. `quditoBlock` carries its tag in `attrs.tag`
  *  (one node, many folder tags); every other node has a fixed registry tag. Replaces the
  *  hand-written `tagOf` ternary chain. */
 export function tagForNode(
@@ -246,24 +246,24 @@ export function tagForNode(
   attrs: Record<string, unknown>,
   attrString: (v: unknown) => string
 ): string {
-  if (name === SETU_BLOCK_NODE) return attrString(attrs.tag)
+  if (name === QUDITO_BLOCK_NODE) return attrString(attrs.tag)
   return nodeToTag.get(name) ?? ''
 }
 
 /** The slash-menu insert payload for a Markdoc tag: a registered block's own payload, or
- *  the generic `setuBlock` fallback (an empty body-bearing node carrying the tag) for any
+ *  the generic `quditoBlock` fallback (an empty body-bearing node carrying the tag) for any
  *  folder block without a dedicated editor node. Replaces the blocks.ts else-if chain. */
 export function insertPayloadForTag(tag: string): JSONContent {
   const def = byTag.get(tag)
   if (def?.slashInsert) return def.slashInsert()
   return {
-    type: SETU_BLOCK_NODE,
+    type: QUDITO_BLOCK_NODE,
     attrs: { tag, mdAttrs: {} },
     content: [{ type: 'paragraph' }]
   }
 }
 
-/** Whether a Markdoc tag has a dedicated slash-insert payload (vs. the setuBlock fallback).
+/** Whether a Markdoc tag has a dedicated slash-insert payload (vs. the quditoBlock fallback).
  *  `embed` is registered but paste-driven, so it has none. */
 export function hasSlashInsert(tag: string): boolean {
   return byTag.get(tag)?.slashInsert !== undefined

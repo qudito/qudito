@@ -5,9 +5,9 @@ import { join } from 'node:path'
 import { randomBytes } from 'node:crypto'
 import { Hono, type Context } from 'hono'
 import { serve } from '@hono/node-server'
-import { createLocalGitAdapter } from '@setu/git-local'
-import { createLocalStorage, resolveMediaDir } from '@setu/storage-local'
-import { createSharpImageAdapter } from '@setu/image-sharp'
+import { createLocalGitAdapter } from '@qudito/git-local'
+import { createLocalStorage, resolveMediaDir } from '@qudito/storage-local'
+import { createSharpImageAdapter } from '@qudito/image-sharp'
 import {
   createSqliteAdapter,
   createSqliteSubmissionPort,
@@ -17,7 +17,7 @@ import {
   createSqliteMediaIndexPort,
   openSqliteDb,
   countUsers
-} from '@setu/db-sqlite'
+} from '@qudito/db-sqlite'
 import {
   createSubmissionService,
   createIndexService,
@@ -26,15 +26,15 @@ import {
   passwordResetValues,
   EMAIL_TYPE_FORM_NOTIFICATION,
   EMAIL_TYPE_PASSWORD_RESET
-} from '@setu/core'
-import type { DeployInfo } from '@setu/core'
-import { createConsoleEmailAdapter } from '@setu/email-console'
-import { createResendEmailAdapter } from '@setu/email-resend'
-import { createSmtpEmailAdapter } from '@setu/email-smtp'
-import { createAuth, type AuthEvent } from '@setu/auth'
+} from '@qudito/core'
+import type { DeployInfo } from '@qudito/core'
+import { createConsoleEmailAdapter } from '@qudito/email-console'
+import { createResendEmailAdapter } from '@qudito/email-resend'
+import { createSmtpEmailAdapter } from '@qudito/email-smtp'
+import { createAuth, type AuthEvent } from '@qudito/auth'
 import { createMiddleware } from 'hono/factory'
 import { createGitApi } from './app'
-import { loadSetuConfig, resolveSetuConfigPath } from './setu-config'
+import { loadQuditoConfig, resolveQuditoConfigPath } from './qudito-config'
 import { createCollectionsApi } from './collections-api'
 import { createThemeApi } from './theme-api'
 import { createHistoryApi } from './history-api'
@@ -85,7 +85,7 @@ import { createLiveEmailTemplates } from './email-templates'
 import { runReprocessJob } from './reprocess-runner'
 import { failInterruptedDeployJobs, resumeActiveJob } from './server-resume'
 import {
-  resolveSetuMode,
+  resolveQuditoMode,
   resolveAuthSecret,
   resolveRateLimitOverrides,
   resolvePreviewEnabled
@@ -120,7 +120,7 @@ function logAuthEvent(event: AuthEvent): void {
 
 // #1163: captcha config is validated FIRST, before anything opens a database or binds a port. An
 // unsupported provider (including recaptcha-v3, not wired end to end yet) or an invalid
-// SETU_RECAPTCHA_MIN_SCORE refuses the boot with one actionable line instead of running with a
+// QUDITO_RECAPTCHA_MIN_SCORE refuses the boot with one actionable line instead of running with a
 // captcha that silently checks against the wrong provider or a threshold of 0. Every consumer
 // below — forms, better-auth, capabilities, captcha-status — reads this ONE mapping
 // (captcha-config.ts; apps/api/test/captcha-config.test.ts).
@@ -133,12 +133,12 @@ try {
   process.exit(1)
 }
 
-const dir = process.env.SETU_REPO_DIR ?? process.cwd()
-const port = Number(process.env.SETU_API_PORT ?? 4444)
+const dir = process.env.QUDITO_REPO_DIR ?? process.cwd()
+const port = Number(process.env.QUDITO_API_PORT ?? 4444)
 // #1161: the one media-dir rule, shared with the Rebuild child env and the demo-data CLI.
 const mediaDir = resolveMediaDir(process.env, dir)
 const mediaPublicUrl =
-  process.env.SETU_MEDIA_PUBLIC_URL ?? `http://localhost:${port}/media`
+  process.env.QUDITO_MEDIA_PUBLIC_URL ?? `http://localhost:${port}/media`
 
 // #937: reads settings.json WITH the salvage warnings and prints them (the #656 decision, which
 // the api had opted out of by using the warnings-free `parseSettings`) — but only when the
@@ -148,16 +148,16 @@ const mediaPublicUrl =
 const loadSiteSettings = createSettingsLoader({
   read: () => readFileSync(join(dir, 'settings.json'), 'utf-8'),
   onWarnings: (warnings) => {
-    for (const w of warnings) console.warn(`[setu] settings.json: ${w}`)
+    for (const w of warnings) console.warn(`[qudito] settings.json: ${w}`)
   }
 })
 const siteSettings = loadSiteSettings()
 
 const submissionsDb =
-  process.env.SETU_SUBMISSIONS_DB ?? `${dir}/.setu/submissions.db`
-const notifyTo = process.env.SETU_FORMS_NOTIFY_TO
+  process.env.QUDITO_SUBMISSIONS_DB ?? `${dir}/.qudito/submissions.db`
+const notifyTo = process.env.QUDITO_FORMS_NOTIFY_TO
 // #498: THE place the two from-address sources meet — capabilities.ts's resolveFromAddress
-// (settings.json's email.fromAddress WINS; SETU_FORMS_NOTIFY_FROM is the fallback, precedence
+// (settings.json's email.fromAddress WINS; QUDITO_FORMS_NOTIFY_FROM is the fallback, precedence
 // pinned order-sensitively by apps/api/test/capabilities.test.ts).
 // #939: ONE live reading for every email path below — the from-address (#498), the transport
 // (#890) and the stored templates + site title (#499) resolved from a SINGLE settings.json parse
@@ -175,7 +175,7 @@ const liveEmailConfig = createLiveEmailConfig({
 })
 const bootFrom = liveEmailConfig().from
 const notifyFrom = bootFrom.effective ?? undefined
-// #942: SETU_FORMS_NOTIFY_FROM was never format-checked, so a whitespace-only value satisfied
+// #942: QUDITO_FORMS_NOTIFY_FROM was never format-checked, so a whitespace-only value satisfied
 // resolveFromAddress's truthiness and then every gate downstream. It is now run through
 // `sendableFromAddress` — since #957 the SAME rule the settings field and `emailSchema` use, which
 // is deliberately NOT a bare z.string().email() over the whole value: that would reject the
@@ -189,8 +189,8 @@ if (bootFrom.problem !== null)
     `[email] ${bootFrom.problem}. Set a valid address there, or one in Settings → Email.`
   )
 // Admin SPA origin, from allowed-origins.ts's mode-aware resolver — the SAME derivation that
-// builds the CORS/origin allowlist, not a second reading of SETU_ADMIN_ORIGIN (#642). It is
-// `undefined` on a self-hosted boot with SETU_ADMIN_ORIGIN unset: outside local mode there is no
+// builds the CORS/origin allowlist, not a second reading of QUDITO_ADMIN_ORIGIN (#642). It is
+// `undefined` on a self-hosted boot with QUDITO_ADMIN_ORIGIN unset: outside local mode there is no
 // localhost default, because the allowlist has none either (#628) and a callback built on an
 // origin the allowlist rejects is worse than no callback. Shared by the reset-email default
 // callback (below) and the local-handshake log line (bottom of this file).
@@ -203,18 +203,18 @@ const adminOrigin = resolveAdminOrigin(process.env)
 const originAllowlist = allowedOrigins(process.env)
 // Honest degradation, once at boot (#642): an operator who configured an outbound sender but no
 // admin origin would otherwise see password reset silently answer RESET_PASSWORD_DISABLED with no
-// clue why. allowed-origins.ts already logged that SETU_ADMIN_ORIGIN is missing; this names the
+// clue why. allowed-origins.ts already logged that QUDITO_ADMIN_ORIGIN is missing; this names the
 // specific feature that is off as a result.
 if (notifyFrom && adminOrigin === undefined) {
   console.error(
-    '[auth] password reset is DISABLED: SETU_ADMIN_ORIGIN is unset outside local mode, so there is ' +
-      'no admin origin to send the reset link to. Set SETU_ADMIN_ORIGIN to the admin SPA origin.'
+    '[auth] password reset is DISABLED: QUDITO_ADMIN_ORIGIN is unset outside local mode, so there is ' +
+      'no admin origin to send the reset link to. Set QUDITO_ADMIN_ORIGIN to the admin SPA origin.'
   )
 }
 
 // Email transport (#248 forms notifications; #364 password-reset emails share it; #256 smtp;
 // #890 the admin picks the provider). Selected by settings.json's `email.provider` with
-// SETU_EMAIL_ADAPTER as the fallback, defaulting to the zero-config console adapter (dev: logs
+// QUDITO_EMAIL_ADAPTER as the fallback, defaulting to the zero-config console adapter (dev: logs
 // instead of sending). usableEmailTransport is the ONE usability predicate the live sender,
 // emailCapabilityFromEnv and the /api/email/status thunk all share (#885 review Finding 2 —
 // resend without RESEND_API_KEY falls back to console, like a partial smtp config), so the
@@ -246,15 +246,15 @@ if (emailTransport.problem !== null) {
 if (emailTransport.effective === 'console') {
   console.error(
     '[email] no deliverable transport: messages are WRITTEN TO THIS LOG instead of being ' +
-      'delivered (the console adapter redacts credential-shaped URL parts — @setu/email-console). ' +
+      'delivered (the console adapter redacts credential-shaped URL parts — @qudito/email-console). ' +
       'Password reset is DISABLED. Pick a provider in Settings → Email, or set ' +
-      'SETU_EMAIL_ADAPTER=resend|smtp.'
+      'QUDITO_EMAIL_ADAPTER=resend|smtp.'
   )
 }
 if (emailTransport.effective !== 'console' && !notifyFrom) {
   console.error(
     `[email] the ${emailTransport.effective} transport is configured but no from-address is set — ` +
-      'email stays disabled until one exists. Set it in Settings → Email or via SETU_FORMS_NOTIFY_FROM.'
+      'email stays disabled until one exists. Set it in Settings → Email or via QUDITO_FORMS_NOTIFY_FROM.'
   )
 }
 // #894: THE reset-enablement predicate, derived once and shared by createAuth's `email:` option,
@@ -323,23 +323,23 @@ const emailTemplates = createLiveEmailTemplates({
   settings: loadSiteSettings
 })
 
-// Ensure .setu/ parent dir exists before better-sqlite3 opens the DB file
-mkdirSync(`${dir}/.setu`, { recursive: true })
+// Ensure .qudito/ parent dir exists before better-sqlite3 opens the DB file
+mkdirSync(`${dir}/.qudito`, { recursive: true })
 
 const submissions = createSqliteSubmissionPort(submissionsDb)
 
-// Better Auth's tables live in the SAME sqlite file as submissions (SETU_SUBMISSIONS_DB) — one
+// Better Auth's tables live in the SAME sqlite file as submissions (QUDITO_SUBMISSIONS_DB) — one
 // drizzle handle, shared migrations folder (see packages/db-sqlite/src/open-db.ts).
 const authDb = openSqliteDb(submissionsDb)
-const baseURL = process.env.SETU_BASE_URL ?? `http://localhost:${port}`
+const baseURL = process.env.QUDITO_BASE_URL ?? `http://localhost:${port}`
 
-const mode = resolveSetuMode(process.env)
+const mode = resolveQuditoMode(process.env)
 // Forward reference: `authRef` is read inside the localToken closure (built just below) but only
 // assigned once `auth` exists further down — a deliberate `let`, not a reassign-once const case.
 // eslint-disable-next-line prefer-const
 let authRef: ReturnType<typeof createAuth> | undefined
 // Loopback token handshake provider (local topology only, #248 Task 4; rotation + self-healing
-// persistence #386) — the full contract (synchronous rotation, `.setu/handshake-url` persistence,
+// persistence #386) — the full contract (synchronous rotation, `.qudito/handshake-url` persistence,
 // getToken-retries-failed-persist) lives on buildLocalTokenOptions in ./local-token. `identity`
 // is resolved once here via `resolveGitIdentity`, matching "read git config once at boot" from
 // the task brief, not on every exchange attempt.
@@ -354,12 +354,12 @@ const localToken =
         getAuth: () => authRef!,
         identity: resolveGitIdentity(),
         // Set by `pnpm dev` (scripts/dev-lanes.mjs laneEnv): this lane's own link file (#1213).
-        lane: process.env.SETU_DEV_LANE || undefined
+        lane: process.env.QUDITO_DEV_LANE || undefined
       })
     : undefined
 
 // Fail-closed boot degradation (#248 Task 5). resolveAuthSecret returns null in non-local mode
-// with no SETU_AUTH_SECRET set — NOT a thrown boot error (that was Task 3's behavior; see the
+// with no QUDITO_AUTH_SECRET set — NOT a thrown boot error (that was Task 3's behavior; see the
 // comment on resolveAuthSecret in ./config for why it changed). When it's null we do not
 // construct `auth` at all: there is no secret to sign sessions with, so there is no safe partial
 // instance to build — "auth disabled" must mean "no auth object exists", not "an auth object
@@ -383,7 +383,7 @@ const setupToken =
     ? randomBytes(32).toString('base64url')
     : null
 
-// #944: ONE gate, TWO entry points — `resetEmailGate.sendReset` is @setu/auth's send hook below
+// #944: ONE gate, TWO entry points — `resetEmailGate.sendReset` is @qudito/auth's send hook below
 // and `resetEmailGate.refusal` is what POST /api/users/send-reset reports (the users-api block further
 // down). They used to be assembled separately here and fell back differently on the from-address:
 // the sender to better-auth's boot-time `from`, the route to nothing, so clearing
@@ -397,7 +397,7 @@ const resetEmailGate = createResetEmailGate({
   resolveConfig: liveEmailConfig,
   // #958: the BODY renders off the very reading the gate judged, through the same live template
   // resolver every other send path uses — so an admin's stored override applies with no restart
-  // AND the reset costs one settings parse instead of two. @setu/auth hands over the reset link it
+  // AND the reset costs one settings parse instead of two. @qudito/auth hands over the reset link it
   // already built and callback-defaulted: a template can PLACE `{{reset_url}}` but has no syntax
   // with which to supply or alter one (kill-shot tested in apps/api/test/email-templates.test.ts,
   // 'a stored template cannot supply or override the reset url').
@@ -408,7 +408,7 @@ const resetEmailGate = createResetEmailGate({
       passwordResetValues({
         url: request.url,
         userName: request.userName,
-        // The recipient IS the `{{user_email}}` token — one field at the @setu/auth boundary
+        // The recipient IS the `{{user_email}}` token — one field at the @qudito/auth boundary
         // since #958, where it used to be two independently-supplied values.
         userEmail: request.to
       })
@@ -466,7 +466,7 @@ const auth = authConfigured
       onAuthEvent: logAuthEvent,
       rateLimit: resolveRateLimitOverrides(process.env),
       // #364: wire password-reset emails through the same transport as forms notifications, sent
-      // FROM the same instance-wide sender address (SETU_FORMS_NOTIFY_FROM) — see the `email`
+      // FROM the same instance-wide sender address (QUDITO_FORMS_NOTIFY_FROM) — see the `email`
       // option's doc in packages/auth/src/options.ts for why this reuses that env rather than
       // inventing an auth-specific one. `resetWiredAtBoot` is false when no from-address is
       // configured at all, so reset stays disabled rather than sending a message with nothing in
@@ -480,10 +480,10 @@ const auth = authConfigured
       // /error?error=INVALID_TOKEN (see the option's doc). It is built from `adminOrigin`, which
       // comes from the same resolver as `trustedOrigins` above, so the callback origin is on that
       // allowlist BY CONSTRUCTION and better-auth's originCheck accepts it (#642 — previously the
-      // two were derived separately and a self-hosted boot with SETU_ADMIN_ORIGIN unset emailed a
+      // two were derived separately and a self-hosted boot with QUDITO_ADMIN_ORIGIN unset emailed a
       // http://localhost:5173 link that the server's own originCheck then rejected).
       // The whole `email` option is omitted when `adminOrigin` is undefined — i.e. self-hosted
-      // with SETU_ADMIN_ORIGIN unset — for the same reason it is omitted without `notifyFrom`:
+      // with QUDITO_ADMIN_ORIGIN unset — for the same reason it is omitted without `notifyFrom`:
       // there is no honest value for a required field, so reset stays DISABLED (better-auth
       // answers RESET_PASSWORD_DISABLED) rather than sending a link that cannot work. The boot
       // log already names the missing variable; see the warning below.
@@ -542,24 +542,24 @@ const captchaStatus = {
 // packages/core/src/submissions/submission-service.ts for why the check sits AFTER the persist.
 const notifyBound = boundFromEnv({
   raw: {
-    max: process.env.SETU_FORMS_NOTIFY_MAX_PER_WINDOW,
-    windowMs: process.env.SETU_FORMS_NOTIFY_WINDOW_MS
+    max: process.env.QUDITO_FORMS_NOTIFY_MAX_PER_WINDOW,
+    windowMs: process.env.QUDITO_FORMS_NOTIFY_WINDOW_MS
   },
   defaults: { max: 20, windowMs: 10 * 60_000 },
   names: {
-    max: 'SETU_FORMS_NOTIFY_MAX_PER_WINDOW',
-    windowMs: 'SETU_FORMS_NOTIFY_WINDOW_MS'
+    max: 'QUDITO_FORMS_NOTIFY_MAX_PER_WINDOW',
+    windowMs: 'QUDITO_FORMS_NOTIFY_WINDOW_MS'
   }
 })
 const submitBound = boundFromEnv({
   raw: {
-    max: process.env.SETU_FORMS_SUBMIT_MAX_PER_WINDOW,
-    windowMs: process.env.SETU_FORMS_SUBMIT_WINDOW_MS
+    max: process.env.QUDITO_FORMS_SUBMIT_MAX_PER_WINDOW,
+    windowMs: process.env.QUDITO_FORMS_SUBMIT_WINDOW_MS
   },
   defaults: DEFAULT_SUBMIT_RATE,
   names: {
-    max: 'SETU_FORMS_SUBMIT_MAX_PER_WINDOW',
-    windowMs: 'SETU_FORMS_SUBMIT_WINDOW_MS'
+    max: 'QUDITO_FORMS_SUBMIT_MAX_PER_WINDOW',
+    windowMs: 'QUDITO_FORMS_SUBMIT_WINDOW_MS'
   }
 })
 // An override that could not be parsed fell back to the default rather than to "unlimited"
@@ -578,24 +578,24 @@ const notifyCeiling = createNotifyCeiling({
   }
 })
 // The proxy declaration, in two deliberately separate parts (see client-ip.ts):
-//  - SETU_TRUSTED_PROXIES makes `x-forwarded-for` readable from those peers. Its right-walk is
+//  - QUDITO_TRUSTED_PROXIES makes `x-forwarded-for` readable from those peers. Its right-walk is
 //    safe by construction because every mainstream proxy APPENDS to that header.
-//  - SETU_TRUSTED_PROXY_HEADER additionally believes ONE single-valued header (cf-connecting-ip,
+//  - QUDITO_TRUSTED_PROXY_HEADER additionally believes ONE single-valued header (cf-connecting-ip,
 //    x-real-ip, …). It is a separate opt-in because a generic reverse proxy forwards unknown
 //    headers verbatim, so the address declaration alone must never make one believable — that
 //    was a real bypass, caught reviewing PR #933.
 // Both unset is the header-blind default: the per-IP bound keys on the socket peer, so a
 // deployment behind an undeclared CDN collapses to ONE bucket (over-limiting, never unlimited).
 const proxyTrust = {
-  proxies: parseTrustedProxies(process.env.SETU_TRUSTED_PROXIES),
-  header: parseTrustedProxyHeader(process.env.SETU_TRUSTED_PROXY_HEADER)
+  proxies: parseTrustedProxies(process.env.QUDITO_TRUSTED_PROXIES),
+  header: parseTrustedProxyHeader(process.env.QUDITO_TRUSTED_PROXY_HEADER)
 }
 if (proxyTrust.header !== undefined && proxyTrust.proxies.length === 0) {
   // Declaring a header without declaring who may send it would be meaningless — and dangerous if
   // it were ever honoured — so say why it is being ignored rather than let it look configured.
   console.error(
-    `[forms] SETU_TRUSTED_PROXY_HEADER=${proxyTrust.header} is IGNORED because ` +
-      'SETU_TRUSTED_PROXIES is unset: a forwarded header is only believable from a declared ' +
+    `[forms] QUDITO_TRUSTED_PROXY_HEADER=${proxyTrust.header} is IGNORED because ` +
+      'QUDITO_TRUSTED_PROXIES is unset: a forwarded header is only believable from a declared ' +
       'proxy address. Set both, or neither.'
   )
 }
@@ -634,7 +634,7 @@ const submit = createSubmissionService({
   // still parses nothing at all.
   // #499: the body is the `form-notification` registry type with the admin's stored override
   // applied — see packages/core/src/email/templates/form-notification.ts for why the default
-  // markup is a hand-written table rather than @setu/email-templates' renderer output.
+  // markup is a hand-written table rather than @qudito/email-templates' renderer output.
   resolveNotification: () => {
     const config = liveEmailConfig()
     return {
@@ -674,7 +674,7 @@ const localStorage = createLocalStorage({
   baseUrl: mediaPublicUrl
 })
 const reprocessStore = createSqliteReprocessJobStore(
-  `${dir}/.setu/reprocess.db`
+  `${dir}/.qudito/reprocess.db`
 )
 const runReprocess = (jobId: string) => {
   const media = loadSiteSettings().media
@@ -699,7 +699,7 @@ const git = createLocalGitAdapter({ dir })
 
 // Deploy truth for lifecycle derivation (live vs staged vs pending), refreshed
 // before every latched index build from the same seams the deploy API reads
-// (.setu/deploy.json + git diff). A missing deploy state honestly derives
+// (.qudito/deploy.json + git diff). A missing deploy state honestly derives
 // "never deployed" — identical to what the admin's client-side index does.
 let deployInfo: DeployInfo = { deployedSha: null, changed: [] }
 async function refreshDeployInfo(): Promise<void> {
@@ -722,7 +722,7 @@ async function refreshDeployInfo(): Promise<void> {
 }
 
 // Drafts + index rows live in the SAME sqlite file as the other long-lived
-// stores (submissions/auth) — one .setu/submissions.db, several adapters, the
+// stores (submissions/auth) — one .qudito/submissions.db, several adapters, the
 // established pattern (see openSqliteDb's comment).
 const contentIndexService = createIndexService({
   data: createSqliteAdapter(submissionsDb),
@@ -807,7 +807,7 @@ if (auth) {
   mountAuthWithFailureEvents(app, auth, {
     onAuthEvent: logAuthEvent,
     // #1274: better-auth's limiter keys on the SAME resolution the forms submit limiter uses —
-    // socket peer by default, forwarding headers only from SETU_TRUSTED_PROXIES.
+    // socket peer by default, forwarding headers only from QUDITO_TRUSTED_PROXIES.
     clientIp: (c) =>
       resolveClientIp(
         { header: (n) => c.req.header(n), socketIp: socketIpOf(c) },
@@ -833,31 +833,34 @@ app.use('/git/commit-files', refreshIndexAfterCommit)
 app.use('/api/history/restore', refreshIndexAfterCommit)
 // #253: the site's declared collections + field schemas, for the write-path field gate.
 // Loaded once at boot; never throws (a missing/broken config degrades loudly to the
-// built-in post/page collections — see loadSetuConfig).
-const setuConfigPath = resolveSetuConfigPath(process.env, dir)
-const setuConfig = await loadSetuConfig(setuConfigPath)
-app.route('/', createGitApi(git, resolveActor, { getConfig: () => setuConfig }))
+// built-in post/page collections — see loadQuditoConfig).
+const quditoConfigPath = resolveQuditoConfigPath(process.env, dir)
+const quditoConfig = await loadQuditoConfig(quditoConfigPath)
+app.route(
+  '/',
+  createGitApi(git, resolveActor, { getConfig: () => quditoConfig })
+)
 // #253 increment C: the admin reads the declared collections from here.
 app.route(
   '/',
-  createCollectionsApi({ resolveActor, getConfig: () => setuConfig })
+  createCollectionsApi({ resolveActor, getConfig: () => quditoConfig })
 )
 // #1076: the ACTIVE theme's option declaration, read server-side. The admin is a browser bundle
 // and cannot import an installed theme's module, so this is what makes the Customizer work for a
-// theme Setu did not ship. The dynamic import is the one place that resolves a theme package.
+// theme Qudito did not ship. The dynamic import is the one place that resolves a theme package.
 app.route(
   '/',
   createThemeApi({
     resolveActor,
-    getConfig: () => setuConfig,
-    // Resolve the theme from the SETU.CONFIG's own project, not from apps/api. The config is what
+    getConfig: () => quditoConfig,
+    // Resolve the theme from the QUDITO.CONFIG's own project, not from apps/api. The config is what
     // names the theme, and a theme is installed alongside the site that uses it — in a real
     // self-hosted install that is the user's project; in this monorepo it is apps/site. Resolving
     // from apps/api instead would require the API to depend on a theme package, which is the exact
     // coupling #1076 removes. Falls back to this module's own context when there is no config
     // file, where the built-in theme is a workspace sibling.
     loadDeclaration: async (theme) => {
-      const from = setuConfigPath ?? fileURLToPath(import.meta.url)
+      const from = quditoConfigPath ?? fileURLToPath(import.meta.url)
       const resolved = createRequire(from).resolve(`${theme}/options`)
       const mod = (await import(
         /* @vite-ignore */ pathToFileURL(resolved).href
@@ -1009,7 +1012,7 @@ app.route(
 // Demo Data control plane (#513, epic #509) — dev tooling: mounted ONLY in the
 // local topology outside production (the createPreviewApi gating precedent);
 // everywhere else the routes are physically absent and /api/demo/* 404s. The
-// engine (and @setu/demo-data's whole module graph) loads lazily on the first
+// engine (and @qudito/demo-data's whole module graph) loads lazily on the first
 // demo request, so a self-hosted boot never touches it even when this file is
 // bundled. Uses the api's OWN git/storage/image adapters and auth DB — one
 // git writer per process, and demo users land in the same sqlite the running
@@ -1047,7 +1050,7 @@ app.route(
 // rebuild capability: present on the monorepo dev stack and scaffolded sites, absent on
 // a bare content-repo deployment → the API 409s honestly and only the indicator runs.
 const siteDir = resolveSiteDir(process.env, process.cwd())
-const deployJobs = createSqliteDeployJobStore(`${dir}/.setu/deploy-jobs.db`)
+const deployJobs = createSqliteDeployJobStore(`${dir}/.qudito/deploy-jobs.db`)
 // Before the routes mount: a `running` row at boot is a build this process never started, so
 // nothing would ever finish it and every rebuild would 409 (#1157).
 failInterruptedDeployJobs(deployJobs)
@@ -1165,9 +1168,11 @@ if (localToken && adminOrigin !== undefined) {
   // The ONE place the token is ever logged — this is the intended handoff channel to the admin.
   // Never log the token (or this URL) anywhere else. (adminOrigin is the shared const near the
   // top of this file.) `localToken.token` is the boot-initial token; after any exchange the
-  // CURRENT URL lives in `.setu/handshake-url` (#386), persisted here at boot and rewritten on
+  // CURRENT URL lives in `.qudito/handshake-url` (#386), persisted here at boot and rewritten on
   // every rotation — local mode only (localToken is undefined in every other mode).
-  console.log(`Admin handshake: ${adminOrigin}/#setu-token=${localToken.token}`)
+  console.log(
+    `Admin handshake: ${adminOrigin}/#qudito-token=${localToken.token}`
+  )
   localToken.persistUrl()
 }
 if (setupToken !== null) {

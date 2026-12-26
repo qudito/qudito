@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import type { EmailMessage } from '@setu/core'
+import type { EmailMessage } from '@qudito/core'
 import { usableEmailTransport } from '../src/capabilities'
 import {
   createEmailDispatcher,
@@ -18,7 +18,7 @@ import {
 // function `resolveEmailConfig` calls — rather than asking this module to resolve one. The
 // properties that moved with the resolver are pinned where the resolver is
 // (apps/api/test/email-config.test.ts: 'keeps the #890 precedence: a stored provider beats
-// SETU_EMAIL_ADAPTER', 'keeps the #890 fail-safe: an unusable stored provider degrades to console,
+// QUDITO_EMAIL_ADAPTER', 'keeps the #890 fail-safe: an unusable stored provider degrades to console,
 // it does not throw', 'a throwing settings getter degrades to env-only rather than failing the
 // send', 're-reads on EVERY call, so a save applies to the next email with no restart').
 
@@ -29,7 +29,7 @@ const MSG: EmailMessage = {
   html: '<p>hi</p>'
 }
 
-const SMTP_ENV = { SETU_SMTP_HOST: '127.0.0.1', SETU_SMTP_PORT: '11025' }
+const SMTP_ENV = { QUDITO_SMTP_HOST: '127.0.0.1', QUDITO_SMTP_PORT: '11025' }
 
 /** Spy factories in place of the real console/resend/smtp adapters — the module under test
  *  never imports a concrete adapter (server.ts injects them), so these ARE the seam, not a
@@ -71,9 +71,9 @@ function spyAdapters() {
 }
 
 describe('createEmailDispatcher — the resolution names the adapter', () => {
-  it('a settings provider beats SETU_EMAIL_ADAPTER for the actual send', async () => {
+  it('a settings provider beats QUDITO_EMAIL_ADAPTER for the actual send', async () => {
     const { sent, adapters } = spyAdapters()
-    const env = { SETU_EMAIL_ADAPTER: 'console', ...SMTP_ENV }
+    const env = { QUDITO_EMAIL_ADAPTER: 'console', ...SMTP_ENV }
     const t = createEmailDispatcher({ env, adapters })
 
     await t.sendVia(usableEmailTransport(env, 'smtp'), MSG)
@@ -84,7 +84,7 @@ describe('createEmailDispatcher — the resolution names the adapter', () => {
 
   it('no settings provider -> the env var still decides (existing deployments unchanged)', async () => {
     const { sent, adapters } = spyAdapters()
-    const env = { SETU_EMAIL_ADAPTER: 'smtp', ...SMTP_ENV }
+    const env = { QUDITO_EMAIL_ADAPTER: 'smtp', ...SMTP_ENV }
     const t = createEmailDispatcher({ env, adapters })
 
     await t.sendVia(usableEmailTransport(env, ''), MSG)
@@ -150,7 +150,7 @@ describe('createEmailDispatcher — fail-safe on an unusable stored provider (#8
     expect(problems[0]).toContain('RESEND_API_KEY is unset')
   })
 
-  it('smtp chosen in settings with no SETU_SMTP_HOST: falls back to console with the reason', async () => {
+  it('smtp chosen in settings with no QUDITO_SMTP_HOST: falls back to console with the reason', async () => {
     const { sent, built, adapters } = spyAdapters()
     const problems: string[] = []
     const t = createEmailDispatcher({
@@ -163,7 +163,7 @@ describe('createEmailDispatcher — fail-safe on an unusable stored provider (#8
 
     expect(sent.console).toHaveLength(1)
     expect(built.smtp).toBe(0)
-    expect(problems[0]).toContain('SETU_SMTP_HOST is unset')
+    expect(problems[0]).toContain('QUDITO_SMTP_HOST is unset')
   })
 
   it('an unrecognized stored provider falls back to console', async () => {
@@ -186,7 +186,7 @@ describe('createEmailDispatcher — sendVia binds a caller-resolved reading (#91
     // The env alone would select console; the caller's reading says smtp. Only the reading it was
     // handed can produce an smtp send here.
     const t = createEmailDispatcher({
-      env: { SETU_EMAIL_ADAPTER: 'console', ...SMTP_ENV },
+      env: { QUDITO_EMAIL_ADAPTER: 'console', ...SMTP_ENV },
       adapters
     })
 
@@ -223,7 +223,7 @@ describe('createEmailDispatcher — the warning is named, and not per-send spam'
 
     await t.sendVia(usableEmailTransport({}, 'smtp'), MSG)
     expect(onProblem).toHaveBeenCalledTimes(2)
-    expect(onProblem.mock.calls[1]?.[0]).toContain('SETU_SMTP_HOST is unset')
+    expect(onProblem.mock.calls[1]?.[0]).toContain('QUDITO_SMTP_HOST is unset')
   })
 
   it('says nothing when the selected transport is usable', async () => {
@@ -258,9 +258,9 @@ describe('createEmailDispatcher — the resend request bound reaches the adapter
   it('hands the resend factory the api key and the parsed timeout override', async () => {
     const { resendConfigs, adapters } = spyAdapters()
     const env = {
-      SETU_EMAIL_ADAPTER: 'resend',
+      QUDITO_EMAIL_ADAPTER: 'resend',
       ...RESEND_ENV,
-      SETU_RESEND_TIMEOUT_MS: '2500'
+      QUDITO_RESEND_TIMEOUT_MS: '2500'
     }
     const t = createEmailDispatcher({ env, adapters })
 
@@ -273,7 +273,7 @@ describe('createEmailDispatcher — the resend request bound reaches the adapter
 
   it('omits the override when unset, leaving the adapter its own bounded default', async () => {
     const { resendConfigs, adapters } = spyAdapters()
-    const env = { SETU_EMAIL_ADAPTER: 'resend', ...RESEND_ENV }
+    const env = { QUDITO_EMAIL_ADAPTER: 'resend', ...RESEND_ENV }
     const t = createEmailDispatcher({ env, adapters })
 
     await t.sendVia(usableEmailTransport(env, ''), MSG)
@@ -285,9 +285,9 @@ describe('createEmailDispatcher — the resend request bound reaches the adapter
     const { sent, built, adapters } = spyAdapters()
     const onProblem = vi.fn()
     const env = {
-      SETU_EMAIL_ADAPTER: 'resend',
+      QUDITO_EMAIL_ADAPTER: 'resend',
       ...RESEND_ENV,
-      SETU_RESEND_TIMEOUT_MS: 'whenever'
+      QUDITO_RESEND_TIMEOUT_MS: 'whenever'
     }
     const t = createEmailDispatcher({ env, adapters, onProblem })
 
@@ -296,7 +296,7 @@ describe('createEmailDispatcher — the resend request bound reaches the adapter
     expect(built.resend).toBe(0)
     expect(sent.console).toHaveLength(1)
     expect(onProblem).toHaveBeenCalledWith(
-      expect.stringContaining('SETU_RESEND_TIMEOUT_MS'),
+      expect.stringContaining('QUDITO_RESEND_TIMEOUT_MS'),
       'resend'
     )
   })

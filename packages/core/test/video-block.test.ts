@@ -12,7 +12,7 @@ describe('video block (#178)', () => {
   it('is registered as a standard block with media group + keywords', () => {
     const video = STANDARD_BLOCKS.find((b) => b.tag === 'video')
     expect(video).toBeDefined()
-    expect(video!.renderer).toBe('@setu/blocks/video.astro')
+    expect(video!.renderer).toBe('@qudito/blocks/video.astro')
     expect(video!.contract.editor?.group).toBe('media')
     expect(video!.contract.editor?.keywords).toEqual(
       expect.arrayContaining(['mp4', 'movie', 'player', 'clip'])

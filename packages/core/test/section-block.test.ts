@@ -3,7 +3,7 @@ import { STANDARD_BLOCKS } from '../src/blocks/standard'
 import { resolveControls } from '../src/blocks/resolve-controls'
 import { markdocToTiptap, tiptapToMarkdoc } from '../src/index'
 
-// The section block (#182): a body-bearing layout wrapper riding the generic setuBlock
+// The section block (#182): a body-bearing layout wrapper riding the generic quditoBlock
 // nesting machinery — no bespoke editor node. The registry injects `section` into
 // knownBlockTags, mirrored here per the hero/query test pattern.
 const KNOWN = { knownBlockTags: new Set(['section', 'callout']) }
@@ -11,9 +11,9 @@ const KNOWN = { knownBlockTags: new Set(['section', 'callout']) }
 describe('section block contract', () => {
   const section = STANDARD_BLOCKS.find((b) => b.tag === 'section')
 
-  it('is registered as a standard block rendered by @setu/blocks', () => {
+  it('is registered as a standard block rendered by @qudito/blocks', () => {
     expect(section).toBeDefined()
-    expect(section!.renderer).toBe('@setu/blocks/section.astro')
+    expect(section!.renderer).toBe('@qudito/blocks/section.astro')
   })
 
   it('slots into the slash menu layout group with the agreed keywords', () => {
@@ -53,13 +53,13 @@ describe('section block contract', () => {
 })
 
 describe('section block round-trip', () => {
-  it('maps {% section %} to a body-bearing setuBlock node', () => {
+  it('maps {% section %} to a body-bearing quditoBlock node', () => {
     const src = `{% section background="soft" padding="lg" width="full" %}
 Inside the band.
 {% /section %}
 `
     const doc = markdocToTiptap(src, KNOWN)
-    const node = doc.content.find((n) => n.type === 'setuBlock')
+    const node = doc.content.find((n) => n.type === 'quditoBlock')
     expect(node).toBeDefined()
     expect(node!.attrs!.tag).toBe('section')
     expect(node!.attrs!.mdAttrs).toEqual({

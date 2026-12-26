@@ -11,7 +11,7 @@ import {
 import { useTaxonomy } from '../../data/taxonomy-store'
 import { useNotify } from '../../ui/notify'
 import { connectionError } from '../../ui/error-message'
-import { buildTree, TaxonomyError } from '@setu/core'
+import { buildTree, TaxonomyError } from '@qudito/core'
 import { flatten } from './CategoryTree'
 
 export function NewCategoryForm() {

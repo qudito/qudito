@@ -1,5 +1,5 @@
 {
-  "name": "@setu/captcha-recaptcha",
+  "name": "@qudito/captcha-recaptcha",
   "version": "0.0.0",
   "type": "module",
   "license": "AGPL-3.0-only",
@@ -14,10 +14,10 @@
     "lint": "eslint ."
   },
   "dependencies": {
-    "@setu/core": "workspace:*"
+    "@qudito/core": "workspace:*"
   },
   "devDependencies": {
-    "@setu/captcha-testing": "workspace:*",
+    "@qudito/captcha-testing": "workspace:*",
     "typescript": "^5.6.3",
     "vitest": "^5.0.4"
   }

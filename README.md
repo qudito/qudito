@@ -1,4 +1,4 @@
-# Setu
+# Qudito
 
 An open-source, Git-backed CMS that runs as a local app, a self-hosted Node server, or on the edge
 (Cloudflare Workers/Pages). Content lives in Git as Markdoc; the admin is a React SPA; the site is
@@ -35,27 +35,27 @@ pnpm staging        # seed sandbox → build admin+site for production → api +
 pnpm staging:stop   # stops only the processes `pnpm staging` recorded (pid-verified, no port kills)
 ```
 
-Four HTTPS origins come up (subdomains on `*.setu.localhost`, which resolves to loopback natively
+Four HTTPS origins come up (subdomains on `*.qudito.localhost`, which resolves to loopback natively
 in every modern browser — no hosts-file setup). Distinct origins are deliberate: they force the
-honest cross-origin problems (`Secure`/`SameSite` cookies, CORS allowlist, `SETU_ADMIN_ORIGIN`)
+honest cross-origin problems (`Secure`/`SameSite` cookies, CORS allowlist, `QUDITO_ADMIN_ORIGIN`)
 that otherwise only surface on real deployments:
 
 | Origin | What it serves |
 | --- | --- |
-| `https://setu.localhost` | the production-built Astro site |
-| `https://admin.setu.localhost` | the production-built admin SPA |
-| `https://api.setu.localhost` | the api, booted in self-hosted posture |
-| `https://mailpit.setu.localhost` | Mailpit's web UI (captured email) |
+| `https://qudito.localhost` | the production-built Astro site |
+| `https://admin.qudito.localhost` | the production-built admin SPA |
+| `https://api.qudito.localhost` | the api, booted in self-hosted posture |
+| `https://mailpit.qudito.localhost` | Mailpit's web UI (captured email) |
 
 Caddy fronts `:443`/`:80` by default (macOS allows unprivileged low-port binding). If another
 stack on your machine permanently owns those ports (Docker Desktop, DDEV, a local nginx), set
-`SETU_STAGING_HTTPS_PORT`/`SETU_STAGING_HTTP_PORT` in `.env` — every staging origin then carries
-the explicit suffix (e.g. `https://admin.setu.localhost:8443`); the preflight error tells you
+`QUDITO_STAGING_HTTPS_PORT`/`QUDITO_STAGING_HTTP_PORT` in `.env` — every staging origin then carries
+the explicit suffix (e.g. `https://admin.qudito.localhost:8443`); the preflight error tells you
 exactly this when it detects the collision.
 
 **Signing in (first run):** the api boots in self-hosted posture with an empty user table, so it
 mints a one-time **setup token** — `pnpm staging` prints it once the stack is ready. Open
-`https://admin.setu.localhost`, and the setup screen asks for that token to create the owner
+`https://admin.qudito.localhost`, and the setup screen asks for that token to create the owner
 account. Users, content, drafts, and uploads persist in the gitignored
 `.content-sandbox/staging/`; `pnpm content:reset staging` (while staging is stopped) is a full
 factory reset. Password-reset emails, forms notifications, and any other outbound mail land in
@@ -84,7 +84,7 @@ stop-safety rules live in [`scripts/staging.mjs`](scripts/staging.mjs).
 
 Copyright (C) 2026 Mayank Gupta.
 
-Setu is free software: you can redistribute it and/or modify it under the terms of the
+Qudito is free software: you can redistribute it and/or modify it under the terms of the
 **GNU Affero General Public License, version 3** as published by the Free Software Foundation.
 It is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the
 implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the

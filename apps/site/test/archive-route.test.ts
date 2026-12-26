@@ -15,7 +15,7 @@ beforeAll(() => {
   execSync('pnpm build', {
     cwd: appDir,
     stdio: 'inherit',
-    env: { ...process.env, SETU_ARCHIVE_PER_PAGE: '2' }
+    env: { ...process.env, QUDITO_ARCHIVE_PER_PAGE: '2' }
   })
   p1 = page('posts')
   p2 = page('posts/2')
@@ -23,7 +23,7 @@ beforeAll(() => {
 
 describe('static archive route', () => {
   it('page 1 lives at /posts and lists the first page of posts', () => {
-    expect(p1).toContain('setu-posts--grid')
+    expect(p1).toContain('qudito-posts--grid')
     expect(p1).toContain('>Astro on the Edge<')
     expect(p1).toContain('>Featured Demo<')
     // page size is 2 → the third post is NOT on page 1

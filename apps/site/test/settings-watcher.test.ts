@@ -4,11 +4,11 @@ import { join } from 'node:path'
 
 describe('settingsWatchPath', () => {
   it('resolves settings.json as a sibling of the content dir', () => {
-    expect(settingsWatchPath({ SETU_CONTENT_DIR: '/repo/root/content' })).toBe(
-      join('/repo/root', 'settings.json')
-    )
+    expect(
+      settingsWatchPath({ QUDITO_CONTENT_DIR: '/repo/root/content' })
+    ).toBe(join('/repo/root', 'settings.json'))
   })
-  it('returns null when SETU_CONTENT_DIR is not set (nothing sensible to watch)', () => {
+  it('returns null when QUDITO_CONTENT_DIR is not set (nothing sensible to watch)', () => {
     expect(settingsWatchPath({})).toBeNull()
   })
 })

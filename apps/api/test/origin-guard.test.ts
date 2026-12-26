@@ -193,31 +193,31 @@ describe('originGuard publicPaths', () => {
 
 describe('allowedOrigins', () => {
   const local = (extra: NodeJS.ProcessEnv = {}) =>
-    allowedOrigins({ SETU_MODE: 'local', ...extra })
+    allowedOrigins({ QUDITO_MODE: 'local', ...extra })
 
-  it('local mode defaults: admin origin (localhost:5173) + loopback API origins (localhost/127.0.0.1 on SETU_API_PORT default 4444)', () => {
+  it('local mode defaults: admin origin (localhost:5173) + loopback API origins (localhost/127.0.0.1 on QUDITO_API_PORT default 4444)', () => {
     const origins = local()
     expect(origins).toContain('http://localhost:5173')
     expect(origins).toContain('http://localhost:4444')
     expect(origins).toContain('http://127.0.0.1:4444')
   })
 
-  it('SETU_ADMIN_ORIGIN overrides the default admin origin', () => {
-    const origins = local({ SETU_ADMIN_ORIGIN: 'https://admin.example.com' })
+  it('QUDITO_ADMIN_ORIGIN overrides the default admin origin', () => {
+    const origins = local({ QUDITO_ADMIN_ORIGIN: 'https://admin.example.com' })
     expect(origins).toContain('https://admin.example.com')
     expect(origins).not.toContain('http://localhost:5173')
   })
 
-  it('SETU_API_PORT changes the loopback API origins', () => {
-    const origins = local({ SETU_API_PORT: '9999' })
+  it('QUDITO_API_PORT changes the loopback API origins', () => {
+    const origins = local({ QUDITO_API_PORT: '9999' })
     expect(origins).toContain('http://localhost:9999')
     expect(origins).toContain('http://127.0.0.1:9999')
     expect(origins).not.toContain('http://localhost:4444')
   })
 
-  it('SETU_TRUSTED_ORIGINS is comma-separated, trimmed, empties dropped, wildcard preserved', () => {
+  it('QUDITO_TRUSTED_ORIGINS is comma-separated, trimmed, empties dropped, wildcard preserved', () => {
     const origins = allowedOrigins({
-      SETU_TRUSTED_ORIGINS:
+      QUDITO_TRUSTED_ORIGINS:
         ' https://example.com , https://*.trycloudflare.com ,, https://other.com '
     })
     expect(origins).toContain('https://example.com')
@@ -227,7 +227,7 @@ describe('allowedOrigins', () => {
     expect(origins.every((o) => o.length > 0)).toBe(true)
   })
 
-  it('omits SETU_TRUSTED_ORIGINS entirely when unset', () => {
+  it('omits QUDITO_TRUSTED_ORIGINS entirely when unset', () => {
     const origins = local()
     // Should just be admin + loopback, nothing else
     expect(origins.sort()).toEqual(
@@ -247,10 +247,10 @@ describe('allowedOrigins', () => {
 describe('allowedOrigins — loopback is local-only (#628)', () => {
   const noop = () => undefined
 
-  it('omits loopback origins when SETU_MODE is unset (fail closed to self-hosted)', () => {
+  it('omits loopback origins when QUDITO_MODE is unset (fail closed to self-hosted)', () => {
     vi.spyOn(console, 'error').mockImplementation(noop)
     const origins = allowedOrigins({
-      SETU_ADMIN_ORIGIN: 'https://admin.example.com'
+      QUDITO_ADMIN_ORIGIN: 'https://admin.example.com'
     })
     expect(origins).not.toContain('http://localhost:4444')
     expect(origins).not.toContain('http://127.0.0.1:4444')
@@ -259,9 +259,9 @@ describe('allowedOrigins — loopback is local-only (#628)', () => {
 
   it('omits loopback origins in explicit self-hosted mode, on any port', () => {
     const origins = allowedOrigins({
-      SETU_MODE: 'self-hosted',
-      SETU_API_PORT: '9999',
-      SETU_ADMIN_ORIGIN: 'https://admin.example.com'
+      QUDITO_MODE: 'self-hosted',
+      QUDITO_API_PORT: '9999',
+      QUDITO_ADMIN_ORIGIN: 'https://admin.example.com'
     })
     expect(origins.some((o) => o.includes('localhost'))).toBe(false)
     expect(origins.some((o) => o.includes('127.0.0.1'))).toBe(false)
@@ -269,19 +269,19 @@ describe('allowedOrigins — loopback is local-only (#628)', () => {
 
   it('does NOT silently default the admin origin to localhost outside local mode — it fails loudly', () => {
     const err = vi.spyOn(console, 'error').mockImplementation(noop)
-    const origins = allowedOrigins({ SETU_MODE: 'self-hosted' })
+    const origins = allowedOrigins({ QUDITO_MODE: 'self-hosted' })
     expect(origins).not.toContain('http://localhost:5173')
     expect(origins).toEqual([])
     expect(err).toHaveBeenCalledWith(
-      expect.stringContaining('SETU_ADMIN_ORIGIN')
+      expect.stringContaining('QUDITO_ADMIN_ORIGIN')
     )
   })
 
-  it('still honours SETU_TRUSTED_ORIGINS in self-hosted mode', () => {
+  it('still honours QUDITO_TRUSTED_ORIGINS in self-hosted mode', () => {
     const origins = allowedOrigins({
-      SETU_MODE: 'self-hosted',
-      SETU_ADMIN_ORIGIN: 'https://admin.example.com',
-      SETU_TRUSTED_ORIGINS: 'https://*.example.com'
+      QUDITO_MODE: 'self-hosted',
+      QUDITO_ADMIN_ORIGIN: 'https://admin.example.com',
+      QUDITO_TRUSTED_ORIGINS: 'https://*.example.com'
     })
     expect(origins).toEqual([
       'https://admin.example.com',
@@ -291,23 +291,23 @@ describe('allowedOrigins — loopback is local-only (#628)', () => {
 })
 
 // #642(a) — #628 mode-gated the allowlist but server.ts kept its OWN
-// `process.env.SETU_ADMIN_ORIGIN ?? 'http://localhost:5173'`, so the admin origin that feeds the
+// `process.env.QUDITO_ADMIN_ORIGIN ?? 'http://localhost:5173'`, so the admin origin that feeds the
 // password-reset callback disagreed with the allowlist that has to accept it. One resolver now
 // governs both; these tests pin the agreement, not just the values.
 describe('resolveAdminOrigin — one mode-aware source (#642)', () => {
   const noop = () => undefined
 
   it('local mode defaults to the admin dev server', () => {
-    expect(resolveAdminOrigin({ SETU_MODE: 'local' })).toBe(
+    expect(resolveAdminOrigin({ QUDITO_MODE: 'local' })).toBe(
       'http://localhost:5173'
     )
   })
 
-  it('SETU_ADMIN_ORIGIN wins in local mode', () => {
+  it('QUDITO_ADMIN_ORIGIN wins in local mode', () => {
     expect(
       resolveAdminOrigin({
-        SETU_MODE: 'local',
-        SETU_ADMIN_ORIGIN: 'https://admin.example.com'
+        QUDITO_MODE: 'local',
+        QUDITO_ADMIN_ORIGIN: 'https://admin.example.com'
       })
     ).toBe('https://admin.example.com')
   })
@@ -315,26 +315,29 @@ describe('resolveAdminOrigin — one mode-aware source (#642)', () => {
   it('returns the configured origin in self-hosted mode', () => {
     expect(
       resolveAdminOrigin({
-        SETU_MODE: 'self-hosted',
-        SETU_ADMIN_ORIGIN: 'https://admin.example.com'
+        QUDITO_MODE: 'self-hosted',
+        QUDITO_ADMIN_ORIGIN: 'https://admin.example.com'
       })
     ).toBe('https://admin.example.com')
   })
 
-  it('does NOT default to localhost when SETU_MODE is unset (fail closed)', () => {
+  it('does NOT default to localhost when QUDITO_MODE is unset (fail closed)', () => {
     expect(resolveAdminOrigin({})).toBeUndefined()
   })
 
   it('does NOT default to localhost in explicit self-hosted mode', () => {
-    expect(resolveAdminOrigin({ SETU_MODE: 'self-hosted' })).toBeUndefined()
+    expect(resolveAdminOrigin({ QUDITO_MODE: 'self-hosted' })).toBeUndefined()
   })
 
-  it('treats an empty SETU_ADMIN_ORIGIN as unset, exactly like the allowlist does', () => {
+  it('treats an empty QUDITO_ADMIN_ORIGIN as unset, exactly like the allowlist does', () => {
     expect(
-      resolveAdminOrigin({ SETU_MODE: 'local', SETU_ADMIN_ORIGIN: '' })
+      resolveAdminOrigin({ QUDITO_MODE: 'local', QUDITO_ADMIN_ORIGIN: '' })
     ).toBe('http://localhost:5173')
     expect(
-      resolveAdminOrigin({ SETU_MODE: 'self-hosted', SETU_ADMIN_ORIGIN: '' })
+      resolveAdminOrigin({
+        QUDITO_MODE: 'self-hosted',
+        QUDITO_ADMIN_ORIGIN: ''
+      })
     ).toBeUndefined()
   })
 
@@ -342,14 +345,14 @@ describe('resolveAdminOrigin — one mode-aware source (#642)', () => {
   // on the credentialed allowlist better-auth's originCheck consults. If these two can disagree,
   // the server emails a link its own origin check rejects — the #642 defect.
   it.each([
-    { SETU_MODE: 'local' },
-    { SETU_MODE: 'local', SETU_ADMIN_ORIGIN: 'https://admin.example.com' },
+    { QUDITO_MODE: 'local' },
+    { QUDITO_MODE: 'local', QUDITO_ADMIN_ORIGIN: 'https://admin.example.com' },
     {
-      SETU_MODE: 'self-hosted',
-      SETU_ADMIN_ORIGIN: 'https://admin.example.com'
+      QUDITO_MODE: 'self-hosted',
+      QUDITO_ADMIN_ORIGIN: 'https://admin.example.com'
     },
-    { SETU_ADMIN_ORIGIN: 'https://admin.example.com' },
-    { SETU_MODE: 'self-hosted' },
+    { QUDITO_ADMIN_ORIGIN: 'https://admin.example.com' },
+    { QUDITO_MODE: 'self-hosted' },
     {}
   ])('a resolved admin origin is always on the allowlist (%o)', (env) => {
     vi.spyOn(console, 'error').mockImplementation(noop)
@@ -369,16 +372,16 @@ describe('allowedOrigins — derived once per env, not per request (#642)', () =
 
   it('logs the misconfiguration error ONCE across many calls with the same env', () => {
     const err = vi.spyOn(console, 'error').mockImplementation(noop)
-    const env: NodeJS.ProcessEnv = { SETU_MODE: 'self-hosted' }
+    const env: NodeJS.ProcessEnv = { QUDITO_MODE: 'self-hosted' }
     for (let i = 0; i < 50; i++) allowedOrigins(env)
     expect(err).toHaveBeenCalledTimes(1)
   })
 
   it('returns the same allowlist on every call (memoised, semantics unchanged)', () => {
     const env: NodeJS.ProcessEnv = {
-      SETU_MODE: 'self-hosted',
-      SETU_ADMIN_ORIGIN: 'https://admin.example.com',
-      SETU_TRUSTED_ORIGINS: 'https://*.example.com'
+      QUDITO_MODE: 'self-hosted',
+      QUDITO_ADMIN_ORIGIN: 'https://admin.example.com',
+      QUDITO_TRUSTED_ORIGINS: 'https://*.example.com'
     }
     const first = allowedOrigins(env)
     const second = allowedOrigins(env)
@@ -391,8 +394,8 @@ describe('allowedOrigins — derived once per env, not per request (#642)', () =
 
   it('a caller mutating the returned array cannot poison the next caller', () => {
     const env: NodeJS.ProcessEnv = {
-      SETU_MODE: 'local',
-      SETU_ADMIN_ORIGIN: 'https://admin.example.com'
+      QUDITO_MODE: 'local',
+      QUDITO_ADMIN_ORIGIN: 'https://admin.example.com'
     }
     allowedOrigins(env).push('https://evil.example')
     expect(allowedOrigins(env)).not.toContain('https://evil.example')
@@ -401,12 +404,12 @@ describe('allowedOrigins — derived once per env, not per request (#642)', () =
   it('still derives independently for a different env object', () => {
     vi.spyOn(console, 'error').mockImplementation(noop)
     const a = allowedOrigins({
-      SETU_MODE: 'local',
-      SETU_ADMIN_ORIGIN: 'https://a.example'
+      QUDITO_MODE: 'local',
+      QUDITO_ADMIN_ORIGIN: 'https://a.example'
     })
     const b = allowedOrigins({
-      SETU_MODE: 'local',
-      SETU_ADMIN_ORIGIN: 'https://b.example'
+      QUDITO_MODE: 'local',
+      QUDITO_ADMIN_ORIGIN: 'https://b.example'
     })
     expect(a).toContain('https://a.example')
     expect(b).toContain('https://b.example')

@@ -1,4 +1,4 @@
-/** SSRF-hardened fetch for every server-side URL Setu touches (#288, OWASP A01:2025).
+/** SSRF-hardened fetch for every server-side URL Qudito touches (#288, OWASP A01:2025).
  *
  *  Any URL that is attacker-influenceable or config-driven (oEmbed, live-site probes,
  *  deploy hooks, form webhooks, remote importers) MUST go through this helper — a raw

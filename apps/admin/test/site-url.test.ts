@@ -28,8 +28,8 @@ describe('siteUrl', () => {
     )
   })
 
-  it('uses VITE_SETU_SITE when set, trimming a trailing slash', () => {
-    vi.stubEnv('VITE_SETU_SITE', 'https://example.com/')
+  it('uses VITE_QUDITO_SITE when set, trimming a trailing slash', () => {
+    vi.stubEnv('VITE_QUDITO_SITE', 'https://example.com/')
     expect(siteBaseUrl()).toBe('https://example.com/')
     expect(siteUrl({ collection: 'page', locale: 'en', slug: 'about' })).toBe(
       'https://example.com/page/about'

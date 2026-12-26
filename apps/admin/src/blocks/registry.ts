@@ -3,8 +3,8 @@
 // folder name to build the registry. Path is relative to THIS file: blocks -> src ->
 // admin -> apps -> repo root. blocks/ is outside the admin root, so the dev server must
 // allow it (see vite.config.ts server.fs.allow).
-import { buildRegistry, mergeBlockSources, STANDARD_BLOCKS } from '@setu/core'
-import type { BlockContract, BlockRegistry } from '@setu/core'
+import { buildRegistry, mergeBlockSources, STANDARD_BLOCKS } from '@qudito/core'
+import type { BlockContract, BlockRegistry } from '@qudito/core'
 
 // Explicit type argument instead of an `as Record<…>` cast: with a cast, the assertion
 // contextually drives the generic's inference, which makes no-unnecessary-type-assertion

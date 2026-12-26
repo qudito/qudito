@@ -1,4 +1,4 @@
-import { runIndexPortContract } from '@setu/db-testing'
+import { runIndexPortContract } from '@qudito/db-testing'
 import { createSqliteIndexPort } from '../src/index'
 
 // ':memory:' gives every contract run a fresh, empty database (each

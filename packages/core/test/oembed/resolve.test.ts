@@ -60,7 +60,7 @@ describe('resolveOembed', () => {
     await resolveOembed('https://videopress.com/v/abc12345', { fetchImpl })
     const called = new URL(calledWith)
     expect(called.host).toBe('public-api.wordpress.com')
-    expect(called.searchParams.get('for')).toBe('setu')
+    expect(called.searchParams.get('for')).toBe('qudito')
   })
 
   it('normalizes a successful video oEmbed response', async () => {

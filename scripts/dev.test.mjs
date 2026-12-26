@@ -67,7 +67,7 @@ test('mainCheckout resolves the shared checkout from inside a real worktree', ()
   // this suite happens to run: the first version of this test asserted `root !== cwd`, which is
   // only true when the runner sits inside a worktree. It passed locally and failed on CI, which
   // runs from a plain checkout where returning the cwd is the CORRECT answer.
-  const base = realpathSync(mkdtempSync(path.join(tmpdir(), 'setu-mainco-')))
+  const base = realpathSync(mkdtempSync(path.join(tmpdir(), 'qudito-mainco-')))
   const repo = path.join(base, 'repo')
   const linked = path.join(base, 'linked')
   const git = (cwd, args) =>
@@ -263,30 +263,30 @@ test('pruneRegistry drops lanes whose worktree is gone, and never the main lane'
   assert.deepEqual(pruned.sort(), ['../x', 'gone'])
 })
 
-test('the busy-port advice names this lane and the force flag, and no longer suggests SETU_ADMIN_PORT', () => {
+test('the busy-port advice names this lane and the force flag, and no longer suggests QUDITO_ADMIN_PORT', () => {
   const text = busyPortAdvice('feature-x', 'dev')
   assert.match(text, /pnpm dev:stop feature-x/)
   assert.match(text, /pnpm dev:stop --force feature-x/)
-  assert.doesNotMatch(text, /SETU_ADMIN_PORT/)
+  assert.doesNotMatch(text, /QUDITO_ADMIN_PORT/)
   assert.match(busyPortAdvice('dev', 'dev'), /pnpm dev:stop --force(\s|$)/)
 })
 
 // --- lane Caddy (#1199) -------------------------------------------------------------------------
 
-test('SETU_DEV_CADDY_PORT is validated, never Number()-ed into :NaN', () => {
+test('QUDITO_DEV_CADDY_PORT is validated, never Number()-ed into :NaN', () => {
   assert.equal(frontPortFrom({}), 8080)
-  assert.equal(frontPortFrom({ SETU_DEV_CADDY_PORT: '9090' }), 9090)
+  assert.equal(frontPortFrom({ QUDITO_DEV_CADDY_PORT: '9090' }), 9090)
   assert.throws(
-    () => frontPortFrom({ SETU_DEV_CADDY_PORT: 'eighty' }),
-    /SETU_DEV_CADDY_PORT/
+    () => frontPortFrom({ QUDITO_DEV_CADDY_PORT: 'eighty' }),
+    /QUDITO_DEV_CADDY_PORT/
   )
   assert.throws(
-    () => frontPortFrom({ SETU_DEV_CADDY_PORT: '8080 }' }),
-    /SETU_DEV_CADDY_PORT/
+    () => frontPortFrom({ QUDITO_DEV_CADDY_PORT: '8080 }' }),
+    /QUDITO_DEV_CADDY_PORT/
   )
   assert.throws(
-    () => frontPortFrom({ SETU_DEV_CADDY_PORT: '70000' }),
-    /SETU_DEV_CADDY_PORT/
+    () => frontPortFrom({ QUDITO_DEV_CADDY_PORT: '70000' }),
+    /QUDITO_DEV_CADDY_PORT/
   )
 })
 
@@ -566,7 +566,7 @@ test('the "admin endpoint held" refusal tells you how to recover', () => {
 
 // A fake `caddy` on PATH: `run` stays alive without listening; `reload` records its argv.
 function fakeCaddyDir() {
-  const bin = mkdtempSync(path.join(tmpdir(), 'setu-fakecaddy-'))
+  const bin = mkdtempSync(path.join(tmpdir(), 'qudito-fakecaddy-'))
   writeFileSync(
     path.join(bin, 'caddy'),
     '#!/bin/sh\nif [ "$1" = run ]; then sleep 30; exit 0; fi\necho "$@" >> "$(dirname "$0")/reload.args"\n',
@@ -577,7 +577,7 @@ function fakeCaddyDir() {
 
 async function withFakeCaddy(fn) {
   const bin = fakeCaddyDir()
-  const root = mkdtempSync(path.join(tmpdir(), 'setu-caddyroot-'))
+  const root = mkdtempSync(path.join(tmpdir(), 'qudito-caddyroot-'))
   mkdirSync(path.join(root, '.claude'))
   const PATH = process.env.PATH
   process.env.PATH = `${bin}${path.delimiter}${PATH}`
@@ -649,8 +649,8 @@ test('a lane on the loopback fallback gets loopback origins, not https hostnames
     repoDir: '/repo',
     checkoutDir: '/wt'
   })
-  assert.equal(env.VITE_SETU_API, 'http://localhost:4644')
-  assert.equal(env.SETU_ADMIN_ORIGIN, 'http://localhost:5373')
+  assert.equal(env.VITE_QUDITO_API, 'http://localhost:4644')
+  assert.equal(env.QUDITO_ADMIN_ORIGIN, 'http://localhost:5373')
   assert.ok(!Object.values(env).some((v) => /^https:\/\//.test(String(v))))
 })
 

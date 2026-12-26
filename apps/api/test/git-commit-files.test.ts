@@ -1,17 +1,17 @@
 import { describe, it, expect } from 'vitest'
 import { createGitApi } from '../src/app'
-import { createMemoryGitPort } from '@setu/git-memory'
+import { createMemoryGitPort } from '@qudito/git-memory'
 import type {
   GitPort,
   CommitInput,
   CommitFilesInput,
   GitAuthor
-} from '@setu/core'
+} from '@qudito/core'
 
 const author = { name: 'T', email: 't@x.com' }
 
 /** Wraps a real GitPort, recording every `author` actually handed to commitFile/commitFiles.
- *  @setu/git-memory doesn't retain commit authorship for later inspection (its commit sha is a
+ *  @qudito/git-memory doesn't retain commit authorship for later inspection (its commit sha is a
  *  content hash with no author field), so this spy is how #382's server-stamping is observed: it
  *  proves what the ROUTE passed to the port, not what the client's request body said. Real writes
  *  still land in `git` — only the author argument is intercepted. */

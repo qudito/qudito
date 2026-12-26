@@ -13,9 +13,9 @@ describe('theme util', () => {
   it('toggle sets dark then light, persisting to localStorage + data-theme', () => {
     expect(toggleTheme()).toBe('dark')
     expect(document.documentElement.getAttribute('data-theme')).toBe('dark')
-    expect(localStorage.getItem('setu-theme')).toBe('dark')
+    expect(localStorage.getItem('qudito-theme')).toBe('dark')
     expect(toggleTheme()).toBe('light')
     expect(document.documentElement.getAttribute('data-theme')).toBe('light')
-    expect(localStorage.getItem('setu-theme')).toBe('light')
+    expect(localStorage.getItem('qudito-theme')).toBe('light')
   })
 })

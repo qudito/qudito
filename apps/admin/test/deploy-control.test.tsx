@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { render, screen, fireEvent, waitFor, act } from '@testing-library/react'
-import type { Actor, DeployStatus } from '@setu/core'
+import type { Actor, DeployStatus } from '@qudito/core'
 import { ActorProvider } from '../src/auth/actor'
 import { NotificationProvider } from '../src/ui/notify'
 import { SidebarProvider } from '@/components/ui/sidebar'
@@ -388,9 +388,9 @@ describe('DeployControl — a build that failed or was interrupted (#1157)', () 
     )
   })
 
-  it('a missing SETU_SITE_URL is named in the toast and the failure line (#1183)', async () => {
+  it('a missing QUDITO_SITE_URL is named in the toast and the failure line (#1183)', async () => {
     const reason =
-      "SETU_SITE_URL is not set, and the site build needs it. Set it in the API server's environment to the public origin the site is served from (for example https://www.example.com), restart the API, and publish again. (build exited with code 1)"
+      "QUDITO_SITE_URL is not set, and the site build needs it. Set it in the API server's environment to the public origin the site is served from (for example https://www.example.com), restart the API, and publish again. (build exited with code 1)"
     mockRebuild.mockRejectedValueOnce(new Error(reason))
     state.confirmOpen = true
     state.status = {
@@ -407,12 +407,14 @@ describe('DeployControl — a build that failed or was interrupted (#1157)', () 
     }
     wrap()
     expect(screen.getByText(/last build failed/i)).toHaveTextContent(
-      /SETU_SITE_URL is not set/
+      /QUDITO_SITE_URL is not set/
     )
     fireEvent.click(screen.getByRole('button', { name: /^publish now$/i }))
     await waitFor(() =>
       expect(
-        screen.getByText(/rebuild failed after \d+s: SETU_SITE_URL is not set/i)
+        screen.getByText(
+          /rebuild failed after \d+s: QUDITO_SITE_URL is not set/i
+        )
       ).toBeInTheDocument()
     )
   })

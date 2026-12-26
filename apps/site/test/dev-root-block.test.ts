@@ -11,14 +11,14 @@ import {
  * Guards the DEV-server path for repo-root `blocks/` (#613).
  *
  * Every other suite in apps/site/test exercises `astro build`, which bundles the whole SSR
- * graph and therefore always resolves the bare `@setu/*` imports inside repo-root
+ * graph and therefore always resolves the bare `@qudito/*` imports inside repo-root
  * `blocks/<tag>/*.astro`. `astro dev` does NOT: it externalizes bare specifiers in the SSR
  * environment, so Node resolves them from the IMPORTER's location — repo-root `blocks/`,
- * whose nearest node_modules has no `@setu/blocks`. That asymmetry let a completely broken
+ * whose nearest node_modules has no `@qudito/blocks`. That asymmetry let a completely broken
  * dev server sit behind a fully green CI lane.
  *
  * `/page/section-demo` renders `{% callout %}` — a repo-root block whose .astro imports
- * `@setu/blocks` — so a 200 here proves the bare specifier resolved through Vite in dev.
+ * `@qudito/blocks` — so a 200 here proves the bare specifier resolved through Vite in dev.
  *
  * The dev server runs in a DEDICATED child Node process (`dev-server.mjs`, via ./lib/dev-server), spawned
  * with the vitest/vite-injected env vars stripped, NOT via an in-suite
@@ -64,17 +64,17 @@ afterAll(async () => {
 })
 
 describe('astro dev: repo-root blocks/', () => {
-  it('renders a page whose root block imports @setu/blocks (#613)', async () => {
+  it('renders a page whose root block imports @qudito/blocks (#613)', async () => {
     const res = await fetch(`${server!.origin}/page/section-demo`)
 
-    // Before the ssr.noExternal fix this was a 500: the bare `@setu/blocks` import inside
+    // Before the ssr.noExternal fix this was a 500: the bare `@qudito/blocks` import inside
     // blocks/callout/callout.astro was externalized and handed to Node's resolver.
     expect(res.status).toBe(200)
 
     const html = await res.text()
     // Not just a 200 — the callout must actually have rendered. `callout-body` is the wrapper
     // blocks/callout/callout.astro puts around its slot, and the Callout component that emits
-    // the surrounding markup is the thing imported from @setu/blocks.
+    // the surrounding markup is the thing imported from @qudito/blocks.
     expect(html).toContain('callout-body')
   }, 60_000)
 })

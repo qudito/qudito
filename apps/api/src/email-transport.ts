@@ -1,4 +1,4 @@
-import type { EmailPort } from '@setu/core'
+import type { EmailPort } from '@qudito/core'
 import {
   resendConfigFromEnv,
   smtpConfigFromEnv,
@@ -13,7 +13,7 @@ export type SmtpConfig = Extract<SmtpEnvResult, { config: unknown }>['config']
 
 /** #930: everything the resend adapter is constructed from — the api key plus the env-derived
  *  request bound. Previously the factory took the bare api key, which left the adapter no way to
- *  hear about `SETU_RESEND_TIMEOUT_MS`; this mirrors {@link SmtpConfig} so both adapters are
+ *  hear about `QUDITO_RESEND_TIMEOUT_MS`; this mirrors {@link SmtpConfig} so both adapters are
  *  constructed from one parsed config rather than one being special. */
 export type ResendConfig = { apiKey: string } & Extract<
   ResendEnvResult,

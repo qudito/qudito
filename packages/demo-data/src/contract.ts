@@ -3,7 +3,7 @@
  *  A content pack turns an open, licensing-verified dataset into a normalized stream
  *  of seed material the demo-data seed engine (#512) writes into a dev site. The
  *  contract is deliberately small: packs own "where the data comes from and what it
- *  means"; the engine owns "how it becomes users/posts/media in Setu".
+ *  means"; the engine owns "how it becomes users/posts/media in Qudito".
  *
  *  Streaming shape: `PackDataset.posts` is an `AsyncIterable`, not an array. The AIC
  *  dump alone is 134k records / ~1 GB of JSON on disk (verified 2026-07-16); a pack

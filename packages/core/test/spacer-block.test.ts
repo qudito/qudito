@@ -12,7 +12,7 @@ describe('spacer block (#183)', () => {
   it('is registered as a standard block in the layout group with slash keywords', () => {
     const spacer = STANDARD_BLOCKS.find((b) => b.tag === 'spacer')
     expect(spacer).toBeDefined()
-    expect(spacer!.renderer).toBe('@setu/blocks/spacer.astro')
+    expect(spacer!.renderer).toBe('@qudito/blocks/spacer.astro')
     expect(spacer!.contract.editor?.group).toBe('layout')
     expect(spacer!.contract.editor?.keywords).toContain('gap')
     expect(spacer!.contract.editor?.keywords).toContain('space')

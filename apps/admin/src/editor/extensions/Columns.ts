@@ -1,12 +1,12 @@
 import { Node } from '@tiptap/core'
 import type { NodeType, Node as PmNode, Schema } from '@tiptap/pm/model'
-import { columnsRenderAttrs } from '@setu/blocks'
-import { columnCountFor } from '@setu/core'
+import { columnsRenderAttrs } from '@qudito/blocks'
+import { columnCountFor } from '@qudito/core'
 
 // The columns container (#181) — the first multi-slot nested block (Shape B, #121).
 // Both nodes are PLAIN ProseMirror nodes (renderHTML + content hole, no React node
 // view): the canvas visual is pure CSS driven by the same class/style derivation the
-// site renderer uses (`columnsRenderAttrs` from @setu/blocks), so there is no
+// site renderer uses (`columnsRenderAttrs` from @qudito/blocks), so there is no
 // selection-driven React state to loop (§4 #3) and editor/site can't drift.
 
 declare module '@tiptap/core' {
@@ -43,7 +43,7 @@ export const Columns = Node.create({
   isolating: true,
   addAttributes() {
     return {
-      // JSON-only round-trip bag (kept out of the DOM), same as callout/setuBlock.
+      // JSON-only round-trip bag (kept out of the DOM), same as callout/quditoBlock.
       mdAttrs: {
         default: {},
         renderHTML: () => ({}),

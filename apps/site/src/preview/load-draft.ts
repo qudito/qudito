@@ -78,10 +78,10 @@ export async function loadPreviewDraft(
       (err.name === 'TimeoutError' || err.name === 'AbortError')
     return fail(
       'unreachable',
-      "Couldn't reach the Setu API",
+      "Couldn't reach the Qudito API",
       timedOut
         ? `The API at ${apiUrl} didn't answer within ${Math.round(timeoutMs / 1000)} seconds.`
-        : `Nothing answered at ${apiUrl}. Check the API is running (pnpm dev starts it) and that SETU_API_URL points at it.`,
+        : `Nothing answered at ${apiUrl}. Check the API is running (pnpm dev starts it) and that QUDITO_API_URL points at it.`,
       err
     )
   }
@@ -105,7 +105,7 @@ export async function loadPreviewDraft(
   if (!res.ok) {
     return fail(
       'server',
-      'The Setu API returned an error',
+      'The Qudito API returned an error',
       `Loading the preview from ${apiUrl} failed with HTTP ${res.status}.`
     )
   }

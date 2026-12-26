@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest'
 import {
   runCaptchaPortContract,
   CAPTCHA_CONTRACT_SECRET
-} from '@setu/captcha-testing'
+} from '@qudito/captcha-testing'
 import { createRecaptchaV3Captcha } from '../src/index'
 
 // v3 satisfies the shared CaptchaPort contract: the contract's `{ success: true }` fixture has

@@ -4,7 +4,7 @@ import nodeFs from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import * as git from 'isomorphic-git'
-import { createLocalGitAdapter } from '@setu/git-local'
+import { createLocalGitAdapter } from '@qudito/git-local'
 import { createGitApi } from '../src/app'
 
 const dirs: string[] = []
@@ -73,7 +73,7 @@ describe('createGitApi', () => {
         body: JSON.stringify({ path, content: 'x', message: 'm', author })
       })
     await mk('content/post/en/a.mdoc')
-    await mk('setu.config.ts')
+    await mk('qudito.config.ts')
     const { paths } = (await (
       await req(app, '/git/list?prefix=content/')
     ).json()) as { paths: string[] }

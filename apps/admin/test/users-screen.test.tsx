@@ -74,7 +74,7 @@ const now = new Date('2026-01-01T00:00:00Z')
 
 const OWNER = {
   id: 'owner-1',
-  email: 'owner@setu.dev',
+  email: 'owner@qudito.com',
   name: 'Ada Owner',
   emailVerified: true,
   createdAt: now,
@@ -84,7 +84,7 @@ const OWNER = {
 }
 const EDITOR = {
   id: 'editor-1',
-  email: 'editor@setu.dev',
+  email: 'editor@qudito.com',
   name: 'Eve Editor',
   emailVerified: true,
   createdAt: now,
@@ -96,7 +96,7 @@ const EDITOR = {
 // a real staff role.
 const DISABLED_AUTHOR = {
   id: 'author-1',
-  email: 'author@setu.dev',
+  email: 'author@qudito.com',
   name: 'Al Author',
   emailVerified: true,
   createdAt: now,
@@ -109,7 +109,7 @@ const DISABLED_AUTHOR = {
 // `outranks`, which is strict).
 const MAINTAINER_USER = {
   id: 'maint-2',
-  email: 'maintainer@setu.dev',
+  email: 'maintainer@qudito.com',
   name: 'Mo Maintainer',
   emailVerified: true,
   createdAt: now,
@@ -125,7 +125,7 @@ const MAINTAINER_USER = {
 // while leaving it manageable by an admin (the repair path).
 const UNKNOWN_ROLE_USER = {
   id: 'legacy-1',
-  email: 'legacy@setu.dev',
+  email: 'legacy@qudito.com',
   name: 'Lena Legacy',
   emailVerified: true,
   createdAt: now,
@@ -149,7 +149,7 @@ function renderAsActor(
 /** Stubs the global `fetch` (apiFetch's underlying primitive) for the three GETs UsersScreen makes:
  *  - `/api/users/credential-status` → the "No password" row status (#248 Task 8, Finding 2). Defaults
  *    to "everyone has a password" (empty map means the opposite — absence is the passwordless signal).
- *  - `/api/users` → the roster. Since #2 (UAT 2026-07-05) the list loads from Setu's own route, not
+ *  - `/api/users` → the roster. Since #2 (UAT 2026-07-05) the list loads from Qudito's own route, not
  *    better-auth's admin `listUsers`; this stub SOURCES the roster from the still-mocked
  *    `authClient.admin.listUsers` so every test keeps configuring fixtures + asserting call counts /
  *    resolved-value sequences via `mockListUsers`, exactly as before.
@@ -246,7 +246,7 @@ describe('UsersScreen', () => {
     expect(await screen.findByText('Ada Owner')).toBeInTheDocument()
     expect(screen.getByText('Eve Editor')).toBeInTheDocument()
     expect(screen.getByText('Al Author')).toBeInTheDocument()
-    expect(screen.getByText('editor@setu.dev')).toBeInTheDocument()
+    expect(screen.getByText('editor@qudito.com')).toBeInTheDocument()
     expect(screen.getAllByText('Disabled').length).toBeGreaterThan(0)
     expect(screen.getAllByText('Active').length).toBeGreaterThan(0)
   })
@@ -412,7 +412,7 @@ describe('UsersScreen', () => {
       target: { value: 'Eve Editor' }
     })
     fireEvent.change(within(dialog).getByLabelText(/^email$/i), {
-      target: { value: 'editor@setu.dev' }
+      target: { value: 'editor@qudito.com' }
     })
     fireEvent.change(within(dialog).getByLabelText(/temporary password/i), {
       target: { value: 'a-very-long-password' }
@@ -427,7 +427,7 @@ describe('UsersScreen', () => {
     await waitFor(() =>
       expect(mockCreateUser).toHaveBeenCalledWith({
         name: 'Eve Editor',
-        email: 'editor@setu.dev',
+        email: 'editor@qudito.com',
         password: 'a-very-long-password',
         role: 'editor'
       })
@@ -944,7 +944,7 @@ describe('UsersScreen', () => {
         target: { value: 'Eve Editor' }
       })
       fireEvent.change(within(dialog).getByLabelText(/^email$/i), {
-        target: { value: 'editor@setu.dev' }
+        target: { value: 'editor@qudito.com' }
       })
       fireEvent.change(within(dialog).getByLabelText(/temporary password/i), {
         target: { value: 'a-very-long-password' }
@@ -963,7 +963,7 @@ describe('UsersScreen', () => {
       await waitFor(() =>
         expect(mockCreateUser).toHaveBeenCalledWith({
           name: 'Eve Editor',
-          email: 'editor@setu.dev',
+          email: 'editor@qudito.com',
           password: 'a-very-long-password',
           role: 'editor'
         })
@@ -1010,7 +1010,7 @@ describe('UsersScreen', () => {
       expect(mockRequestPasswordReset).not.toHaveBeenCalled()
       expect(
         await screen.findByText(
-          /password reset email sent to editor@setu\.dev/i
+          /password reset email sent to editor@qudito\.com/i
         )
       ).toBeInTheDocument()
     })

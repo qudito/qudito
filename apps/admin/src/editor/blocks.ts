@@ -1,8 +1,8 @@
 import type { Editor, Range } from '@tiptap/core'
 import { isIconName } from '../ui/Icon'
 import type { IconName } from '../ui/Icon'
-import { DEFAULT_BLOCK_CATEGORY } from '@setu/core'
-import type { BlockCategory } from '@setu/core'
+import { DEFAULT_BLOCK_CATEGORY } from '@qudito/core'
+import type { BlockCategory } from '@qudito/core'
 import { registry } from '../blocks/registry'
 import { BLOCK_TYPES } from './block-types'
 import { pickImageAndInsert, imageBlockFromSrc } from './image-insert'
@@ -100,7 +100,7 @@ const BUILTINS: SlashBlock[] = [
         }
         pickImageAndInsert(
           editor,
-          (import.meta.env.VITE_SETU_API as string) ?? '',
+          (import.meta.env.VITE_QUDITO_API as string) ?? '',
           editor.storage.imageBlock ?? {}
         )
       }
@@ -126,7 +126,7 @@ export function slashBlocks(): SlashBlock[] {
       group: b.editor?.group ?? DEFAULT_BLOCK_CATEGORY,
       keywords: b.editor?.keywords ?? [],
       // The per-tag insert payload comes from the single editor block registry
-      // (block-registry.ts): a registered block's own payload, or the generic setuBlock
+      // (block-registry.ts): a registered block's own payload, or the generic quditoBlock
       // fallback for any folder block without a dedicated node. The else-if chain that
       // used to live here — one arm per block, a second copy of "the block exists" — is
       // gone (#563).

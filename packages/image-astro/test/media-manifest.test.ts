@@ -5,11 +5,11 @@ import { join } from 'node:path'
 import { manifestKeyFromSrc, loadManifest } from '../src/lib/media-manifest'
 
 const dirs: string[] = []
-const prev = process.env.SETU_MEDIA_DIR
+const prev = process.env.QUDITO_MEDIA_DIR
 afterEach(() => {
   for (const d of dirs.splice(0)) rmSync(d, { recursive: true, force: true })
-  if (prev === undefined) delete process.env.SETU_MEDIA_DIR
-  else process.env.SETU_MEDIA_DIR = prev
+  if (prev === undefined) delete process.env.QUDITO_MEDIA_DIR
+  else process.env.QUDITO_MEDIA_DIR = prev
 })
 
 function tmpWith(mediaKey: string, manifest: unknown): string {
@@ -49,18 +49,18 @@ describe('loadManifest', () => {
       }
     ]
   }
-  it('reads + parses a manifest from SETU_MEDIA_DIR', () => {
-    process.env.SETU_MEDIA_DIR = tmpWith('2026/06/cat', m)
+  it('reads + parses a manifest from QUDITO_MEDIA_DIR', () => {
+    process.env.QUDITO_MEDIA_DIR = tmpWith('2026/06/cat', m)
     expect(loadManifest('2026/06/cat')).toEqual(m)
   })
   it('returns null when the env is unset', () => {
-    delete process.env.SETU_MEDIA_DIR
+    delete process.env.QUDITO_MEDIA_DIR
     expect(loadManifest('2026/06/cat')).toBeNull()
   })
   it('returns null for a missing file', () => {
     const dir = mkdtempSync(join(tmpdir(), 'mm-'))
     dirs.push(dir)
-    process.env.SETU_MEDIA_DIR = dir
+    process.env.QUDITO_MEDIA_DIR = dir
     expect(loadManifest('2026/06/nope')).toBeNull()
   })
   it('returns null for corrupt JSON', () => {
@@ -69,7 +69,7 @@ describe('loadManifest', () => {
     const md = join(dir, '2026', '06')
     mkdirSync(md, { recursive: true })
     writeFileSync(join(md, 'bad.manifest.json'), '{ not json')
-    process.env.SETU_MEDIA_DIR = dir
+    process.env.QUDITO_MEDIA_DIR = dir
     expect(loadManifest('2026/06/bad')).toBeNull()
   })
 })

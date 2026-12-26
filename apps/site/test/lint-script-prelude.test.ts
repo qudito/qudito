@@ -10,7 +10,7 @@ import { fileURLToPath } from 'node:url'
  *
  *  That dependency used to be implicit and satisfied only by luck of ordering: CI runs
  *  `turbo run typecheck test lint`, and `typecheck` performs the same sync as a side effect, so
- *  lint was clean in CI while `pnpm --filter @setu/site lint` on a fresh checkout failed. The
+ *  lint was clean in CI while `pnpm --filter @qudito/site lint` on a fresh checkout failed. The
  *  failure mode is therefore SILENCE — it looks like a broken working copy, not a missing task
  *  dependency, and it cost a session's worth of chasing before it was diagnosed.
  *

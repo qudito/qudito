@@ -36,7 +36,7 @@ const cap =
   (ctx) =>
     ctx.capabilities[key]
       ? ok('platform')
-      : bad('platform', 'Not emitted by Setu yet — on the roadmap.')
+      : bad('platform', 'Not emitted by Qudito yet — on the roadmap.')
 
 export const EVALUATORS: Record<string, Evaluator> = {
   // config
@@ -118,11 +118,11 @@ export const EVALUATORS: Record<string, Evaluator> = {
   'foundations.theme-color': cap('themeColor'),
   'seo.sitemap': cap('sitemap'),
   'seo.sitemap-index': cap('sitemapIndex'),
-  // #375: Setu ships both — responsive <picture> output and native lazy loading — so the
+  // #375: Qudito ships both — responsive <picture> output and native lazy loading — so the
   // scorecard should credit them rather than leaving them unverified.
   'performance.image-optimization': cap('imageOptimization'),
   'performance.lazy-loading': cap('lazyLoading'),
-  // The rubric row covers image AND video extensions — Setu emits both: <image:image> for page
+  // The rubric row covers image AND video extensions — Qudito emits both: <image:image> for page
   // media and <video:video> for video embeds (#367).
   'seo.image-sitemaps': (ctx) =>
     ctx.capabilities.imageSitemaps
@@ -130,7 +130,7 @@ export const EVALUATORS: Record<string, Evaluator> = {
           'platform',
           'Image (<image:image>) and video (<video:video>) sitemap extensions are emitted.'
         )
-      : bad('platform', 'Not emitted by Setu yet — on the roadmap.'),
+      : bad('platform', 'Not emitted by Qudito yet — on the roadmap.'),
   'seo.robots-txt': cap('robotsTxt'),
   'seo.json-ld': cap('jsonLd'),
   'agent-readiness.llms-txt': cap('llmsTxt'),

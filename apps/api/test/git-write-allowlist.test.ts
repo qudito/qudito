@@ -5,9 +5,9 @@ import {
   writablePathAction,
   WRITABLE_REPO_PATHS
 } from '../src/app'
-import { createMemoryGitPort } from '@setu/git-memory'
-import { HEALTH_STATE_PATH, TAXONOMY_PATH } from '@setu/core'
-import type { Role } from '@setu/core'
+import { createMemoryGitPort } from '@qudito/git-memory'
+import { HEALTH_STATE_PATH, TAXONOMY_PATH } from '@qudito/core'
+import type { Role } from '@qudito/core'
 import type { ResolveActor } from '../src/auth/resolve-actor'
 
 // #1154: the git write routes accept only the repo paths the CMS itself writes. Every other path
@@ -28,7 +28,7 @@ const REFUSED = [
   '.GIT/x',
   '.Git/HEAD',
   'content/.git/en/x.mdoc', // entry-shaped, but inside a VCS-directory segment
-  'setu.config.ts',
+  'qudito.config.ts',
   'package.json',
   'astro.config.mjs',
   'unknown-top-level.txt',
@@ -111,7 +111,7 @@ describe('git write allowlist (#1154)', () => {
 
   it('names the refusal clearly (not a generic forbidden)', async () => {
     const app = createGitApi(createMemoryGitPort(), asRole('admin'))
-    const res = await write(app, '/git/commit', single('setu.config.ts'))
+    const res = await write(app, '/git/commit', single('qudito.config.ts'))
     expect(res.status).toBe(400)
     expect(await res.json()).toEqual({
       error: 'path is not writable through the CMS'

@@ -54,7 +54,7 @@ test('forgot-password surfaces the server rejection, never the success copy, and
   await login.forgotPassword.click()
   await expect(page.getByText('Reset your password')).toBeVisible()
 
-  await login.emailInput.fill('captcha-nobody-e2e@setu.test')
+  await login.emailInput.fill('captcha-nobody-e2e@qudito.test')
 
   const send = page.getByRole('button', { name: 'Send reset link' })
   await expect(challengeHint(page)).toBeVisible()

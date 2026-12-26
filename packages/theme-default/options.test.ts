@@ -1,5 +1,9 @@
 import { describe, it, expect } from 'vitest'
-import { optionsToCss, resolveThemeTokens, parseThemeOptions } from '@setu/core'
+import {
+  optionsToCss,
+  resolveThemeTokens,
+  parseThemeOptions
+} from '@qudito/core'
 import { themeOptions } from './options'
 
 describe('resolveThemeTokens', () => {
@@ -108,7 +112,7 @@ describe('optionsToCss', () => {
 })
 
 // #1076: a theme's declaration is now DATA that core validates before the Customizer renders it.
-// The shipped theme must pass its own gate — otherwise Setu's own theme would be rejected by the
+// The shipped theme must pass its own gate — otherwise Qudito's own theme would be rejected by the
 // check that protects users from a malformed third-party one.
 describe('the shipped declaration is a valid theme-options declaration', () => {
   it('passes core\u2019s parse gate', () => {

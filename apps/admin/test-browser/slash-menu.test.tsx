@@ -6,9 +6,9 @@ import StarterKit from '@tiptap/starter-kit'
 import { Callout } from '../src/editor/extensions/Callout'
 import { Passthrough } from '../src/editor/extensions/Passthrough'
 import { SlashCommand } from '../src/editor/extensions/SlashCommand'
-import { createSetuBlock } from '../src/editor/extensions/SetuBlock'
+import { createQuditoBlock } from '../src/editor/extensions/QuditoBlock'
 import { registry } from '../src/blocks/registry'
-import { blockCores } from '@setu/blocks'
+import { blockCores } from '@qudito/blocks'
 
 // ---------------------------------------------------------------------------------
 // Slash menu (#293 target 4): typing "/" in a REAL contenteditable, filtering, and
@@ -30,12 +30,12 @@ function Harness() {
       StarterKit,
       Callout,
       Passthrough,
-      createSetuBlock(registry.blocks, blockCores),
+      createQuditoBlock(registry.blocks, blockCores),
       SlashCommand
     ],
     content: { type: 'doc', content: [{ type: 'paragraph' }] },
     editorProps: {
-      attributes: { class: 'setu-prose', 'aria-label': 'Content editor' }
+      attributes: { class: 'qudito-prose', 'aria-label': 'Content editor' }
     }
   })
   return <EditorContent editor={editor} />

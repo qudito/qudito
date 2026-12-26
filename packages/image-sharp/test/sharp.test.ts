@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import sharp from 'sharp'
-import { makeTestPng, detectFormat } from '@setu/image-testing'
+import { makeTestPng, detectFormat } from '@qudito/image-testing'
 import { createSharpImageAdapter } from '../src/index'
 
 const source = makeTestPng(200, 120)

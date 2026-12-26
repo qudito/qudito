@@ -7,7 +7,7 @@
  *  The job error reaches the admin's Publish toast and "Last build failed" line, so a reason
  *  names the variable and the fix but no path and no configured value.
  *
- *  Recognised today: the site's #1118 refusal to build without a valid SETU_SITE_URL
+ *  Recognised today: the site's #1118 refusal to build without a valid QUDITO_SITE_URL
  *  (`apps/site/integrations/require-site-url.mjs`). Matched against that module's real output in
  *  apps/api/test/build-failure.test.ts, so a reworded refusal fails there. */
 export function explainBuildFailure(
@@ -24,10 +24,10 @@ const SITE_URL_FIX =
   '(for example https://www.example.com), restart the API, and publish again.'
 
 function knownReason(tail: string): string | null {
-  if (tail.includes('SETU_SITE_URL is not set.'))
-    return `SETU_SITE_URL is not set, and the site build needs it. ${SITE_URL_FIX}`
-  if (tail.includes('SETU_SITE_URL must be an absolute http(s) URL'))
-    return `SETU_SITE_URL is not an absolute http(s) URL, so the site build refused it. ${SITE_URL_FIX}`
+  if (tail.includes('QUDITO_SITE_URL is not set.'))
+    return `QUDITO_SITE_URL is not set, and the site build needs it. ${SITE_URL_FIX}`
+  if (tail.includes('QUDITO_SITE_URL must be an absolute http(s) URL'))
+    return `QUDITO_SITE_URL is not an absolute http(s) URL, so the site build refused it. ${SITE_URL_FIX}`
   return null
 }
 

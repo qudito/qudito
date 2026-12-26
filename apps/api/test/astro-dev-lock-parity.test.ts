@@ -19,7 +19,7 @@ const { astroDevPid } = (await import(lockUrl)) as {
 describe('astro dev lockfile probe parity — pnpm staging vs the api Rebuild guard (#1200)', () => {
   let siteDir: string
   beforeEach(() => {
-    siteDir = mkdtempSync(join(tmpdir(), 'setu-lock-parity-'))
+    siteDir = mkdtempSync(join(tmpdir(), 'qudito-lock-parity-'))
   })
   afterEach(() => {
     rmSync(siteDir, { recursive: true, force: true })

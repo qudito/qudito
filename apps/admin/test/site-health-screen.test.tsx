@@ -1,6 +1,6 @@
 import { describe, it, expect, vi } from 'vitest'
 import { render, screen, within, fireEvent } from '@testing-library/react'
-import type { AuditResult, HealthState } from '@setu/core'
+import type { AuditResult, HealthState } from '@qudito/core'
 import { SiteHealthView } from '../src/screens/SiteHealth'
 import type { ProbeState, ScanState } from '../src/health/useAudit'
 
@@ -34,14 +34,14 @@ describe('SiteHealthView', () => {
       />
     )
     expect(screen.getByText(/fix now/i)).toBeTruthy()
-    expect(screen.getByText(/on setu.s roadmap/i)).toBeTruthy()
+    expect(screen.getByText(/on qudito.s roadmap/i)).toBeTruthy()
     expect(screen.getByText(/to verify/i)).toBeTruthy()
     // a config fail appears UNDER the fix-now section (not merely on screen)
     const fixNow = screen.getByText(/fix now/i).closest('section')!
     // title is '<meta name="description">' — match on the "description" keyword
     expect(within(fixNow).getByText(/meta name="description"/i)).toBeTruthy()
     // a platform fail appears UNDER the roadmap section — the core grouping invariant
-    const roadmap = screen.getByText(/on setu.s roadmap/i).closest('section')!
+    const roadmap = screen.getByText(/on qudito.s roadmap/i).closest('section')!
     expect(within(roadmap).getByText(/canonical url/i)).toBeTruthy()
     // and the platform fail is NOT misfiled under fix-now
     expect(within(fixNow).queryByText(/canonical url/i)).toBeNull()

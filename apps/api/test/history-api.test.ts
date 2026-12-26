@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import { createHistoryApi } from '../src/history-api'
-import { createMemoryGitPort } from '@setu/git-memory'
-import type { GitPort, Role } from '@setu/core'
+import { createMemoryGitPort } from '@qudito/git-memory'
+import type { GitPort, Role } from '@qudito/core'
 import type { ResolveActor } from '../src/auth/resolve-actor'
 
 // #466 — revision history from Git. The routes are content READS (list/file,

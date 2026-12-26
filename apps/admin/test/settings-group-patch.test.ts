@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { DEFAULT_SETTINGS, parseSettings } from '@setu/core'
-import type { SiteSettings } from '@setu/core'
+import { DEFAULT_SETTINGS, parseSettings } from '@qudito/core'
+import type { SiteSettings } from '@qudito/core'
 import { patchSettingsGroup } from '../src/screens/settings/settings-group-patch'
 
 /**

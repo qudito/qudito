@@ -4,7 +4,7 @@ import type {
   IndexService,
   IndexStats,
   Lock
-} from '@setu/core'
+} from '@qudito/core'
 
 /** The five At-a-glance dashboard tiles.
  *
@@ -12,7 +12,7 @@ import type {
  *  (committed + `published !== false`) spans both, but they mean very different
  *  things to the person reading the dashboard: `live` is deployed and
  *  visitor-facing, `staged` is committed and waiting on a deploy. Collapsing them
- *  made the dashboard imply saved = live, which is the one thing Setu is strict
+ *  made the dashboard imply saved = live, which is the one thing Qudito is strict
  *  about (CLAUDE.md card #7). `live + staged` still equals the old number — this
  *  is a split, not a change to what counts as published (pinned by the parity
  *  test in dashboard-entries.test.ts). */
@@ -61,7 +61,7 @@ const ZERO: CollectionStats = {
  *  truth. Local uncommitted browser drafts (autosave scratch) are intentionally
  *  NOT counted here — they still surface in "Resume editing" (personal recent
  *  work), just not in the At-a-glance totals. WordPress-aligned: autosave never
- *  bumps the Drafts count; a real Save Draft does — and Setu's Save Draft
+ *  bumps the Drafts count; a real Save Draft does — and Qudito's Save Draft
  *  commits to git, so it still counts. (Pinned by an http-index-service test:
  *  a local-only draft shows in the query but not in stats().) */
 export function dashboardCountsFromStats(stats: IndexStats): DashboardCounts {

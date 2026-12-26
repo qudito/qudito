@@ -1,4 +1,4 @@
-# Setu security standards
+# Qudito security standards
 
 Standing reference (like [quality-bar.md](quality-bar.md)) — things the code must uphold, read
 repeatedly. Established via #292 (2026-07-02 security audit). Framework: **OWASP Top 10:2025**.
@@ -10,7 +10,7 @@ skeleton UI is not done.
 
 **Where a finding gets filed** is a separate question from whether it's real, and the repo has
 been public since 2026-07-14 — so route by **exploitability, not by topic**. If publishing the
-description would hand someone a working probe against a *deployed* Setu, draft a private
+description would hand someone a working probe against a *deployed* Qudito, draft a private
 [security advisory](https://github.com/withsetu/setu/security/advisories) instead of opening an
 issue. Everything else — CI/dev-tooling hardening, defence-in-depth, and missing coverage for a
 gate that already fails closed — is a public issue with the `security` label, and better off in
@@ -48,9 +48,9 @@ section to the issue body and the `security` label.
     and edge? A guard that only works on Node is a hole on Workers — degrade honestly, never
     silently.
 
-## OWASP Top 10:2025 → Setu mapping
+## OWASP Top 10:2025 → Qudito mapping
 
-| # | Category | Setu surfaces | Tracking |
+| # | Category | Qudito surfaces | Tracking |
 |---|---|---|---|
 | A01 | Broken Access Control (incl. SSRF) | authz engine; admin CRUD gating; private media; presigned uploads; **all server-side fetches** | #232 ✅ · #110 · #138 · #250 · **#288 (safe-fetch)** |
 | A02 | Security Misconfiguration | security headers (emit, not just probe); honest topology gating | **#289 (emit headers)** · #200 (probe) |
@@ -70,7 +70,7 @@ when a security issue ships or a new surface appears, update the row in the same
 
 Any server-side fetch of a URL that is user-supplied or config-driven (oEmbed, live-site
 probes, deploy hooks, form webhooks, remote importers) goes through **`safeFetch` from
-`@setu/core`** (`packages/core/src/net/safe-fetch.ts`) — never a raw `fetch`. What it
+`@qudito/core`** (`packages/core/src/net/safe-fetch.ts`) — never a raw `fetch`. What it
 enforces, all fail-closed and re-checked on every redirect hop:
 
 - **https only** (`allowHttp` is a dev opt-in); URLs carrying credentials are rejected.
@@ -108,7 +108,7 @@ Every Hono factory in `apps/api` (and the root app in `server.ts`) mounts the sh
   returns the same masked 401 as "no session" (logged with a correlation id) — an internal auth
   fault must never fall through to the handler or advertise itself to a probing client.
 - **Non-enumeration convention**: routes check authz (403) *before* resource existence (404).
-  Setu authz is role-scoped, not per-resource, so the 403/404 split reveals only the caller's own
+  Qudito authz is role-scoped, not per-resource, so the 403/404 split reveals only the caller's own
   role — nothing about whether a specific resource exists.
 
 ## Issue-authoring rules
@@ -123,5 +123,5 @@ Every Hono factory in `apps/api` (and the root app in `server.ts`) mounts the sh
 ## Standing process (PRD §26.2)
 
 - Per milestone: diff-level `/security-review`.
-- Before 1.0 GA: third-party penetration test (Setu handles auth + content + PII).
+- Before 1.0 GA: third-party penetration test (Qudito handles auth + content + PII).
 - The bar scales with topology: self-hosted single-tenant < managed multi-tenant Cloud.

@@ -194,7 +194,7 @@ describe('console adapter redaction', () => {
     await createConsoleEmailAdapter(log).send({
       to: 'someone@x.com',
       from: 'site@x.com',
-      subject: 'Reset your Setu password',
+      subject: 'Reset your Qudito password',
       text: `Reset your password: ${RESET_URL}`,
       html: `<p><a href="${RESET_URL}">Reset your password</a></p>`
     })
@@ -203,7 +203,7 @@ describe('console adapter redaction', () => {
     expect(line).not.toContain(RESET_TOKEN)
     // Still says WHAT was sent and TO WHOM — the dev-useful half.
     expect(line).toContain('someone@x.com')
-    expect(line).toContain('Reset your Setu password')
+    expect(line).toContain('Reset your Qudito password')
   })
 
   it('redacts the html body too when there is no text alternative', async () => {
@@ -211,7 +211,7 @@ describe('console adapter redaction', () => {
     await createConsoleEmailAdapter(log).send({
       to: 'someone@x.com',
       from: 'site@x.com',
-      subject: 'Reset your Setu password',
+      subject: 'Reset your Qudito password',
       html: `<p><a href="${RESET_URL}">Reset your password</a></p>`
     })
     expect(String(log.mock.calls[0]![0])).not.toContain(RESET_TOKEN)

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { withThemeOverride } from '../src/lib/theme-override'
 
-// #1294: Setu, not the theme, writes the theme-options override into every page.
+// #1294: Qudito, not the theme, writes the theme-options override into every page.
 describe('withThemeOverride', () => {
   const css = ':root:root { --accent: #0ea5e9; }'
 

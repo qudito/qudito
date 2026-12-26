@@ -1,6 +1,6 @@
 import { describe, it, expect, vi } from 'vitest'
-import type { Actor, ChangedPath, DeployState, Role } from '@setu/core'
-import { createSqliteDeployJobStore } from '@setu/db-sqlite'
+import type { Actor, ChangedPath, DeployState, Role } from '@qudito/core'
+import { createSqliteDeployJobStore } from '@qudito/db-sqlite'
 import { createDeployApi } from '../src/deploy'
 import type { ResolveActor } from '../src/auth/resolve-actor'
 
@@ -308,7 +308,7 @@ describe('deploy api — rebuild (#209)', () => {
       build: async () => {
         throw Object.assign(new Error('build exited with code 1'), {
           logTail:
-            'SETU_SITE_URL is not set. `astro build` needs the public origin the site will be served from'
+            'QUDITO_SITE_URL is not set. `astro build` needs the public origin the site will be served from'
         })
       }
     })
@@ -317,7 +317,7 @@ describe('deploy api — rebuild (#209)', () => {
       const { body: s } = await h.status()
       const job = s.job as { status: string; error?: string; logTail?: string }
       expect(job.status).toBe('failed')
-      expect(job.error).toMatch(/SETU_SITE_URL is not set/)
+      expect(job.error).toMatch(/QUDITO_SITE_URL is not set/)
       expect(job.error).toMatch(/build exited with code 1/)
       expect(job.logTail).toMatch(/astro build/)
     }, REAL_IO_WAIT)

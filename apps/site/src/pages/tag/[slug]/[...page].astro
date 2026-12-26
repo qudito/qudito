@@ -1,17 +1,17 @@
 ---
 import type { GetStaticPaths, Page } from 'astro'
 import { getCollection } from 'astro:content'
-import type { PostRow } from '@setu/core'
+import type { PostRow } from '@qudito/core'
 import TaxonomyArchivePage from '../../../components/TaxonomyArchivePage.astro'
 import { loadSiteSettings } from '../../../lib/site-settings'
 import { toPostRow } from '../../../lib/post-row'
 import { taxonomyArchiveGroups, type TaxonomyArchiveGroup } from '../../../lib/taxonomy-archive'
-import { permalinkMap } from 'setu:permalinks'
+import { permalinkMap } from 'qudito:permalinks'
 
 // Default-locale tag archives at /tag/<slug>/. Other locales live at /<locale>/tag/<slug>/
 // (src/pages/[locale]/tag/[slug]/[...page].astro); both enumerate via taxonomyArchiveGroups (#1114).
 export const getStaticPaths = (async ({ paginate }) => {
-  const perPage = Number(process.env.SETU_ARCHIVE_PER_PAGE) || loadSiteSettings().reading.postsPerPage
+  const perPage = Number(process.env.QUDITO_ARCHIVE_PER_PAGE) || loadSiteSettings().reading.postsPerPage
   const map = await permalinkMap()
   const rows = (await getCollection('entries')).map((e) =>
     toPostRow({ id: e.id, data: e.data as Record<string, unknown>, body: (e as { body?: string }).body }, map.get(e.id)),

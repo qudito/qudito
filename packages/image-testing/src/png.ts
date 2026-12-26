@@ -1,6 +1,6 @@
 import { Buffer } from 'node:buffer'
 import { deflateSync } from 'node:zlib'
-import type { ImageFormat } from '@setu/core'
+import type { ImageFormat } from '@qudito/core'
 
 function crc32(buf: Buffer): number {
   let c = ~0

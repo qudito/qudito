@@ -39,7 +39,7 @@ describe('git-local adapter (on-disk)', () => {
   })
 
   it('persists a commit readable by a fresh adapter on the same repo', async () => {
-    dir = mkdtempSync(join(tmpdir(), 'setu-git-'))
+    dir = mkdtempSync(join(tmpdir(), 'qudito-git-'))
     await git.init({ fs: nodeFs, dir, defaultBranch: 'main' })
 
     const a = createLocalGitAdapter({ dir })
@@ -57,7 +57,7 @@ describe('git-local adapter (on-disk)', () => {
   })
 
   it('rejects a path that escapes the repository root', async () => {
-    dir = mkdtempSync(join(tmpdir(), 'setu-git-'))
+    dir = mkdtempSync(join(tmpdir(), 'qudito-git-'))
     await git.init({ fs: nodeFs, dir, defaultBranch: 'main' })
     const a = createLocalGitAdapter({ dir })
     await expect(
@@ -75,7 +75,7 @@ describe('git-local adapter (on-disk)', () => {
   it.each(['.git/config', '.GIT/x', 'content/.Git/hooks/pre-commit'])(
     'refuses a VCS-internal path %j',
     async (path) => {
-      dir = mkdtempSync(join(tmpdir(), 'setu-git-'))
+      dir = mkdtempSync(join(tmpdir(), 'qudito-git-'))
       await git.init({ fs: nodeFs, dir, defaultBranch: 'main' })
       const before = nodeFs.readFileSync(join(dir, '.git', 'config'), 'utf8')
       const a = createLocalGitAdapter({ dir })
@@ -99,7 +99,7 @@ describe('git-local adapter (on-disk)', () => {
   // #1154: every path in a batch is validated BEFORE any filesystem write, so a refused path
   // later in the batch cannot leave an earlier change written to the working tree.
   it('writes NOTHING to disk when any path in a batch is refused', async () => {
-    dir = mkdtempSync(join(tmpdir(), 'setu-git-'))
+    dir = mkdtempSync(join(tmpdir(), 'qudito-git-'))
     await git.init({ fs: nodeFs, dir, defaultBranch: 'main' })
     const a = createLocalGitAdapter({ dir })
     for (const bad of ['.git/hooks/post-commit', '../escape.mdoc']) {
@@ -124,7 +124,7 @@ describe('git-local adapter (on-disk)', () => {
   })
 
   it('serializes concurrent commits to different paths without cross-contamination', async () => {
-    dir = mkdtempSync(join(tmpdir(), 'setu-git-'))
+    dir = mkdtempSync(join(tmpdir(), 'qudito-git-'))
     await git.init({ fs: nodeFs, dir, defaultBranch: 'main' })
     const a = createLocalGitAdapter({ dir })
     await Promise.all([
@@ -155,7 +155,7 @@ describe('git-local adapter (on-disk)', () => {
     const PATH = 'content/post/en/a.mdoc'
 
     async function seeded() {
-      dir = mkdtempSync(join(tmpdir(), 'setu-git-'))
+      dir = mkdtempSync(join(tmpdir(), 'qudito-git-'))
       await git.init({ fs: nodeFs, dir, defaultBranch: 'main' })
       const a = createLocalGitAdapter({ dir })
       const { sha } = await a.commitFile({
@@ -216,7 +216,7 @@ describe('git-local adapter (on-disk)', () => {
     const PATH = 'content/post/en/a.mdoc'
 
     async function warmAdapter() {
-      dir = mkdtempSync(join(tmpdir(), 'setu-git-'))
+      dir = mkdtempSync(join(tmpdir(), 'qudito-git-'))
       await git.init({ fs: nodeFs, dir, defaultBranch: 'main' })
       const a = createLocalGitAdapter({ dir })
       const { sha } = await a.commitFile({

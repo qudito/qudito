@@ -10,7 +10,7 @@
 // hosts this command exists for. Email is argv (it's not a secret).
 //
 // Runs through better-auth's own machinery — `openSqliteDb` (the same handle + migrations the
-// server uses), then `openInternalAuthContext` (@setu/auth — the shared host-side bootstrap this
+// server uses), then `openInternalAuthContext` (@qudito/auth — the shared host-side bootstrap this
 // script and e2e/lib/seed-users.ts both use) → `internalAdapter` + `ctx.password.hash` (scrypt,
 // secret-independent), the exact seeding path the server's own admin-invite uses, so the running
 // api verifies the new password unchanged. The upsert shape (existing credential row →
@@ -20,8 +20,8 @@
 
 import { existsSync } from 'node:fs'
 import process from 'node:process'
-import { openSqliteDb } from '@setu/db-sqlite'
-import { openInternalAuthContext, type AuthEvent } from '@setu/auth'
+import { openSqliteDb } from '@qudito/db-sqlite'
+import { openInternalAuthContext, type AuthEvent } from '@qudito/auth'
 import { isDirectInvocation, readPassword, resolveDbFile } from './cli-support'
 
 // Re-exported, not re-implemented: these moved to ./cli-support so `auth:create-owner` (#1053)
@@ -30,7 +30,7 @@ import { isDirectInvocation, readPassword, resolveDbFile } from './cli-support'
 export { isDirectInvocation, resolveDbFile } from './cli-support'
 
 export interface ResetPasswordOptions {
-  /** Path to the api's sqlite auth DB (the SETU_SUBMISSIONS_DB file). */
+  /** Path to the api's sqlite auth DB (the QUDITO_SUBMISSIONS_DB file). */
   dbFile: string
   email: string
   password: string
@@ -57,7 +57,7 @@ export async function resetPassword(
   if (!existsSync(dbFile)) {
     throw new Error(
       `no auth database at ${dbFile} — the api creates it on first boot. ` +
-        'Point SETU_REPO_DIR (or SETU_SUBMISSIONS_DB) at the same directory the api runs ' +
+        'Point QUDITO_REPO_DIR (or QUDITO_SUBMISSIONS_DB) at the same directory the api runs ' +
         'against, or start it once (`pnpm dev` here) so the file exists.'
     )
   }

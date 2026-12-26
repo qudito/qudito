@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import { parseThemeOptions } from '@setu/core'
+import { parseThemeOptions } from '@qudito/core'
 import { loadThemeDeclaration } from '../integrations/theme-options.mjs'
 
 /**

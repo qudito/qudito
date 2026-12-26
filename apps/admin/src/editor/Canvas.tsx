@@ -15,8 +15,8 @@ import type { Editor } from '@tiptap/core'
 import type { EditorView } from '@tiptap/pm/view'
 import tippy from 'tippy.js'
 import type { Instance as TippyInstance } from 'tippy.js'
-import type { TiptapDoc } from '@setu/core'
-import { blockCores } from '@setu/blocks'
+import type { TiptapDoc } from '@qudito/core'
+import { blockCores } from '@qudito/blocks'
 import { registry } from '../blocks/registry'
 import { BlockActions } from './extensions/BlockActions'
 import { DragHandle } from './extensions/DragHandle'
@@ -136,7 +136,7 @@ export function Canvas({
       KeyboardShortcuts,
       dragHandle,
       // Every content-block node (callout, columns/column, the atoms, and the generic
-      // setuBlock fallback) is materialised from the single editor block registry
+      // quditoBlock fallback) is materialised from the single editor block registry
       // (block-registry.ts) — the hand-listed block section of this array is gone (#563).
       ...buildBlockExtensions({
         runQuery,
@@ -144,7 +144,7 @@ export function Canvas({
         blockCores
       }),
       EmbedPaste.configure({
-        apiBase: import.meta.env.VITE_SETU_API ?? ''
+        apiBase: import.meta.env.VITE_QUDITO_API ?? ''
       }),
       Passthrough,
       Image,
@@ -162,7 +162,7 @@ export function Canvas({
     ],
     content: initialContent,
     editorProps: {
-      attributes: { class: 'setu-prose', 'aria-label': 'Content editor' }
+      attributes: { class: 'qudito-prose', 'aria-label': 'Content editor' }
     },
     onUpdate: ({ editor }) => onChange(editor.getJSON() as TiptapDoc)
   })
@@ -190,7 +190,7 @@ export function Canvas({
   const [pendingPick, setPendingPick] = useState<
     ((src: string) => void) | null
   >(null)
-  const apiBase = (import.meta.env.VITE_SETU_API as string) ?? ''
+  const apiBase = (import.meta.env.VITE_QUDITO_API as string) ?? ''
   useEffect(() => {
     if (!editor) return
     const s = editor.storage as unknown as {

@@ -56,17 +56,17 @@ const urlAttrs = (html: string): string[] => [
 
 let html = ''
 beforeAll(() => {
-  // PUBLIC_SETU_MEDIA='' pins the media base to EMPTY, which is the whole point rather
+  // PUBLIC_QUDITO_MEDIA='' pins the media base to EMPTY, which is the whole point rather
   // than tidiness: a smuggled authority is only dangerous while media URLs stay relative
   // (the production same-origin topology). Under any absolute base the prefix neutralizes
   // it on its own — `https://cdn.example.test` + `/\t/evil.example/x` resolves back to the
   // CDN — so a suite that inherited a CDN base would assert against a shape that cannot
-  // fail. Note vitest's own NODE_ENV also makes an unset PUBLIC_SETU_MEDIA fall back to the
+  // fail. Note vitest's own NODE_ENV also makes an unset PUBLIC_QUDITO_MEDIA fall back to the
   // dev `http://localhost:4444`, so deleting the variable is NOT enough; it must be ''.
   execSync('pnpm build', {
     cwd: appDir,
     stdio: 'inherit',
-    env: { ...process.env, PUBLIC_SETU_MEDIA: '' }
+    env: { ...process.env, PUBLIC_QUDITO_MEDIA: '' }
   })
   html = page('page/url-guard-demo')
 }, 180_000)
@@ -118,7 +118,7 @@ describe('render-sink URL guards (#857/#968) — built output', () => {
   describe('button (safeLinkHref)', () => {
     it('keeps the safe root-relative href as a real link', () => {
       expect(html).toContain(
-        '<a href="/page/about" class="setu-button setu-button--primary">Safe root-relative</a>'
+        '<a href="/page/about" class="qudito-button qudito-button--primary">Safe root-relative</a>'
       )
     })
 
@@ -130,7 +130,7 @@ describe('render-sink URL guards (#857/#968) — built output', () => {
         'Dangerous scheme'
       ])
         expect(html).toContain(
-          `<span class="setu-button setu-button--primary">${label}</span>`
+          `<span class="qudito-button qudito-button--primary">${label}</span>`
         )
     })
   })

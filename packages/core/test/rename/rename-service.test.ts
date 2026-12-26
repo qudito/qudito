@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { createMemoryDataPort } from '@setu/db-memory'
-import { createMemoryGitPort } from '@setu/git-memory'
+import { createMemoryDataPort } from '@qudito/db-memory'
+import { createMemoryGitPort } from '@qudito/git-memory'
 import {
   contentPath,
   createRenameService,

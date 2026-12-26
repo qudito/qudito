@@ -2,7 +2,7 @@
 // apps/site to render through it. The render half — building the standard pages through each
 // theme — is apps/site/test/theme-conformance-render.test.ts.
 //
-// Every message here is read by a theme AUTHOR, not by a Setu maintainer: it names the theme,
+// Every message here is read by a theme AUTHOR, not by a Qudito maintainer: it names the theme,
 // the obligation it misses, why the site needs it, and where the contract is written down.
 //
 // The contract's reference is the #342 epic for now. It is intended to point at
@@ -12,7 +12,11 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
-import { parseThemeOptions, typefaceOption, type ThemeOption } from '@setu/core'
+import {
+  parseThemeOptions,
+  typefaceOption,
+  type ThemeOption
+} from '@qudito/core'
 
 export const CONTRACT_REF =
   'Theme contract: https://github.com/withsetu/setu/issues/342'
@@ -24,23 +28,23 @@ export interface RequiredExport {
 }
 
 /** The four components apps/site/src imports through the `@theme` alias, and the props type
- *  from @setu/core each one receives (packages/core/src/theme/layout-props.ts). */
+ *  from @qudito/core each one receives (packages/core/src/theme/layout-props.ts). */
 export const REQUIRED_COMPONENTS: RequiredExport[] = [
   {
     subpath: './PageLayout.astro',
-    why: 'pages, the homepage, every archive and the editor preview render inside it (props: PageLayoutProps from @setu/core)'
+    why: 'pages, the homepage, every archive and the editor preview render inside it (props: PageLayoutProps from @qudito/core)'
   },
   {
     subpath: './PostLayout.astro',
-    why: 'every post renders inside it (props: PostLayoutProps from @setu/core)'
+    why: 'every post renders inside it (props: PostLayoutProps from @qudito/core)'
   },
   {
     subpath: './ArchiveList.astro',
-    why: 'the posts archive and every category and tag archive list their posts through it (props: ArchiveListProps from @setu/core)'
+    why: 'the posts archive and every category and tag archive list their posts through it (props: ArchiveListProps from @qudito/core)'
   },
   {
     subpath: './TaxonomyChips.astro',
-    why: "a post's category and tag links render through it (props: TaxonomyChipsProps from @setu/core)"
+    why: "a post's category and tag links render through it (props: TaxonomyChipsProps from @qudito/core)"
   }
 ]
 
@@ -53,7 +57,7 @@ export const REQUIRED_STYLESHEETS: RequiredExport[] = [
   }
 ]
 
-/** Layout measures the theme must set. Post content, image alignment (@setu/image-astro) and
+/** Layout measures the theme must set. Post content, image alignment (@qudito/image-astro) and
  *  the wide/full block breakouts size against them. */
 export const REQUIRED_TOKENS = ['--measure-post', '--measure-page'] as const
 
@@ -64,7 +68,7 @@ export interface WorkspaceTheme {
 }
 
 /** A workspace package is a theme when its name's last segment starts with `theme-`
- *  (`@setu/theme-default`, `@acme/theme-docs`). Intended to match how themes are named in this
+ *  (`@qudito/theme-default`, `@acme/theme-docs`). Intended to match how themes are named in this
  *  repo; apps/site/test/theme-conformance.test.ts checks that discovery finds the default theme. */
 export function isThemePackageName(name: string): boolean {
   return /(^|\/)theme-[a-z0-9][a-z0-9-]*$/.test(name)

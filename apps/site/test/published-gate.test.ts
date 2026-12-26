@@ -22,11 +22,11 @@ beforeAll(() => {
   execSync('pnpm build', {
     cwd: appDir,
     stdio: 'inherit',
-    env: { ...process.env, SETU_SITE_URL: 'https://example.com' }
+    env: { ...process.env, QUDITO_SITE_URL: 'https://example.com' }
   })
 })
 
-// #165: committed-but-unpublished (`published: false`) is Setu's only "hidden" signal.
+// #165: committed-but-unpublished (`published: false`) is Qudito's only "hidden" signal.
 // The block/archive/feed/sitemap surfaces already filter it; this suite pins the one
 // surface that leaked — the entry's OWN page route. A draft must not get a rendered
 // permalink at all, on any collection, and its content must not appear in any built page.

@@ -1,5 +1,5 @@
 // #1207: the site generators must replace their outputs atomically, so a concurrent run of the
-// same generator (turbo's parallel @setu/site#test + #lint, or `pnpm dev`'s predev alongside a
+// same generator (turbo's parallel @qudito/site#test + #lint, or `pnpm dev`'s predev alongside a
 // turbo task) can never observe a truncated file.
 import assert from 'node:assert/strict'
 import { spawn } from 'node:child_process'
@@ -21,7 +21,7 @@ import { writeFileAtomic } from './atomic-write.mjs'
 const here = path.dirname(fileURLToPath(import.meta.url))
 
 test('writeFileAtomic replaces the file and leaves no temp file behind', () => {
-  const dir = mkdtempSync(path.join(tmpdir(), 'setu-atomic-write-'))
+  const dir = mkdtempSync(path.join(tmpdir(), 'qudito-atomic-write-'))
   try {
     const file = path.join(dir, 'out.json')
     writeFileSync(file, 'old')
@@ -34,7 +34,7 @@ test('writeFileAtomic replaces the file and leaves no temp file behind', () => {
 })
 
 test('writeFileAtomic cleans up its temp file when the write fails', () => {
-  const dir = mkdtempSync(path.join(tmpdir(), 'setu-atomic-write-'))
+  const dir = mkdtempSync(path.join(tmpdir(), 'qudito-atomic-write-'))
   try {
     // Renaming a file over a non-empty directory fails AFTER the temp file was written.
     const target = path.join(dir, 'occupied')
@@ -48,7 +48,7 @@ test('writeFileAtomic cleans up its temp file when the write fails', () => {
 })
 
 test('a concurrent reader never observes a partially written file', async () => {
-  const dir = mkdtempSync(path.join(tmpdir(), 'setu-atomic-race-'))
+  const dir = mkdtempSync(path.join(tmpdir(), 'qudito-atomic-race-'))
   const file = path.join(dir, 'generated.json')
   // Large enough that a truncate-then-write is observable mid-flight by a tight read loop.
   const size = 4 * 1024 * 1024

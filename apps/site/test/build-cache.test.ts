@@ -5,7 +5,7 @@ import {
   distinctTagSlugs,
   DEFAULT_LOCALE,
   type PostRow
-} from '@setu/core'
+} from '@qudito/core'
 import { feedLocales } from '../src/lib/feed'
 import {
   bucketPostsByTerm,

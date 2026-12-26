@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest'
 import { markdocToTiptap, tiptapToMarkdoc } from '../src/index'
 
 // The query block is bodyless (self-closing) and must round-trip as a dedicated leaf
-// `queryBlock` node — NOT the generic body-bearing setuBlock (which would inject an empty
+// `queryBlock` node — NOT the generic body-bearing quditoBlock (which would inject an empty
 // paragraph and re-emit a {% query %}…{% /query %} pair).
 
 const KNOWN = { knownBlockTags: new Set(['query']) }

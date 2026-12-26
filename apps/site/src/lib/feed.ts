@@ -1,8 +1,8 @@
-import { DEFAULT_LOCALE, excerpt } from '@setu/core'
+import { DEFAULT_LOCALE, excerpt } from '@qudito/core'
 import { resolvePostDate, type DatableEntry } from './post-date'
 import { ensureTrailingSlashPath } from './sitemap'
 
-// `excerpt` now lives in @setu/core (shared with the posts/query block render). Re-exported so
+// `excerpt` now lives in @qudito/core (shared with the posts/query block render). Re-exported so
 // existing importers (and feed.test) keep their `from './feed'` path unchanged.
 export { excerpt }
 
@@ -39,7 +39,7 @@ export function selectFeedPosts(
       const [collection, loc] = r.id.split('/')
       if (collection !== 'post' || loc !== locale) return false
       // Published = committed (which these rows are) and not explicitly unpublished. `published:false`
-      // is Setu's only "not published" signal (lifecycle `hidden()`); a frontmatter `status` field is
+      // is Qudito's only "not published" signal (lifecycle `hidden()`); a frontmatter `status` field is
       // NOT — committed content is live (drafts are DB-only). Matches the site + the health audit.
       if (r.data.published === false) return false
       return true

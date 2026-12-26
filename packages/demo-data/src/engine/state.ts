@@ -1,4 +1,4 @@
-/** On-disk seed state under `<sandbox>/.setu/` (#512):
+/** On-disk seed state under `<sandbox>/.qudito/` (#512):
  *
  *  - **checkpoint** (`demo-seed-checkpoint.json`) — per-run resume state. A
  *    run is identified by a `runKey` (hash of the options that shape the
@@ -20,7 +20,8 @@ import path from 'node:path'
 export const CHECKPOINT_FILE = 'demo-seed-checkpoint.json'
 export const MANIFEST_FILE = 'demo-seed-manifest.json'
 
-const setuDir = (sandboxDir: string): string => path.join(sandboxDir, '.setu')
+const quditoDir = (sandboxDir: string): string =>
+  path.join(sandboxDir, '.qudito')
 
 // ---------- checkpoint ----------
 
@@ -88,7 +89,7 @@ export async function loadCheckpoint(
   sandboxDir: string,
   runKey: string
 ): Promise<SeedCheckpoint> {
-  const file = path.join(setuDir(sandboxDir), CHECKPOINT_FILE)
+  const file = path.join(quditoDir(sandboxDir), CHECKPOINT_FILE)
   try {
     const parsed = JSON.parse(await readFile(file, 'utf8')) as unknown
     if (
@@ -111,7 +112,7 @@ export async function saveCheckpoint(
   sandboxDir: string,
   checkpoint: SeedCheckpoint
 ): Promise<void> {
-  const dir = setuDir(sandboxDir)
+  const dir = quditoDir(sandboxDir)
   await mkdir(dir, { recursive: true })
   await writeFile(
     path.join(dir, CHECKPOINT_FILE),
@@ -121,7 +122,7 @@ export async function saveCheckpoint(
 }
 
 export async function clearCheckpoint(sandboxDir: string): Promise<void> {
-  await rm(path.join(setuDir(sandboxDir), CHECKPOINT_FILE), { force: true })
+  await rm(path.join(quditoDir(sandboxDir), CHECKPOINT_FILE), { force: true })
 }
 
 // ---------- manifest ----------
@@ -163,7 +164,7 @@ function validManifest(parsed: unknown): parsed is SeedManifest {
 }
 
 export async function loadManifest(sandboxDir: string): Promise<SeedManifest> {
-  const file = path.join(setuDir(sandboxDir), MANIFEST_FILE)
+  const file = path.join(quditoDir(sandboxDir), MANIFEST_FILE)
   try {
     const parsed = JSON.parse(await readFile(file, 'utf8')) as unknown
     if (validManifest(parsed)) return parsed
@@ -181,7 +182,7 @@ export async function loadManifest(sandboxDir: string): Promise<SeedManifest> {
 export async function loadManifestStrict(
   sandboxDir: string
 ): Promise<SeedManifest> {
-  const file = path.join(setuDir(sandboxDir), MANIFEST_FILE)
+  const file = path.join(quditoDir(sandboxDir), MANIFEST_FILE)
   let raw: string
   try {
     raw = await readFile(file, 'utf8')
@@ -241,7 +242,7 @@ export async function saveManifest(
   sandboxDir: string,
   manifest: SeedManifest
 ): Promise<void> {
-  const dir = setuDir(sandboxDir)
+  const dir = quditoDir(sandboxDir)
   await mkdir(dir, { recursive: true })
   await writeFile(
     path.join(dir, MANIFEST_FILE),
@@ -251,5 +252,5 @@ export async function saveManifest(
 }
 
 export async function clearManifest(sandboxDir: string): Promise<void> {
-  await rm(path.join(setuDir(sandboxDir), MANIFEST_FILE), { force: true })
+  await rm(path.join(quditoDir(sandboxDir), MANIFEST_FILE), { force: true })
 }

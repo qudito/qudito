@@ -29,21 +29,21 @@ describe('resolveSeo', () => {
   it('resolves the title through identity.titleTemplate (site = general.title)', () => {
     const s = resolveSeo(
       settings({
-        general: { ...DEFAULT_SETTINGS.general, title: 'Setu Press' }
+        general: { ...DEFAULT_SETTINGS.general, title: 'Qudito Press' }
       }),
       page({ title: 'Hello' })
     )
-    expect(s.title).toBe('Hello · Setu Press')
+    expect(s.title).toBe('Hello · Qudito Press')
   })
 
   it('homepage (no page title) uses the bare site name', () => {
     const s = resolveSeo(
       settings({
-        general: { ...DEFAULT_SETTINGS.general, title: 'Setu Press' }
+        general: { ...DEFAULT_SETTINGS.general, title: 'Qudito Press' }
       }),
       page({ title: '' })
     )
-    expect(s.title).toBe('Setu Press')
+    expect(s.title).toBe('Qudito Press')
   })
 
   it('honors a custom title template + separator', () => {
@@ -57,7 +57,7 @@ describe('resolveSeo', () => {
       }),
       page({ title: 'About' })
     )
-    expect(s.title).toBe('Setu | About')
+    expect(s.title).toBe('Qudito | About')
   })
 
   it('emits generator, canonical, and index,follow robots by default', () => {

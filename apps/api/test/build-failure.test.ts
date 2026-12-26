@@ -18,10 +18,10 @@ const { siteUrlProblem } = (await import(SITE_URL_CHECK)) as {
 /** Roughly what `pnpm build` prints when the integration throws (captured from a real run). */
 function astroTail(problem: string): string {
   return [
-    '> @setu/site@0.0.0 build /srv/site',
+    '> @qudito/site@0.0.0 build /srv/site',
     '> astro build',
     '',
-    '[setu:require-site-url] An unhandled error occurred while running the "astro:config:setup" hook',
+    '[qudito:require-site-url] An unhandled error occurred while running the "astro:config:setup" hook',
     problem,
     '  Location:',
     '    /srv/node_modules/astro/dist/integrations/hooks.js:56:21',
@@ -30,27 +30,27 @@ function astroTail(problem: string): string {
 }
 
 describe('explainBuildFailure (#1183)', () => {
-  it('names a missing SETU_SITE_URL instead of only the exit code', () => {
+  it('names a missing QUDITO_SITE_URL instead of only the exit code', () => {
     const problem = siteUrlProblem('build', undefined)
     expect(problem).toBeDefined()
     const msg = explainBuildFailure(
       'build exited with code 1',
       astroTail(problem!)
     )
-    expect(msg).toMatch(/SETU_SITE_URL is not set/)
+    expect(msg).toMatch(/QUDITO_SITE_URL is not set/)
     expect(msg).toMatch(/API server's environment/)
     // The raw cause stays, for whoever reads the job later.
     expect(msg).toMatch(/build exited with code 1/)
   })
 
-  it('names a malformed SETU_SITE_URL, without echoing the value', () => {
+  it('names a malformed QUDITO_SITE_URL, without echoing the value', () => {
     const problem = siteUrlProblem('build', 'www.example.com')
     expect(problem).toBeDefined()
     const msg = explainBuildFailure(
       'build exited with code 1',
       astroTail(problem!)
     )
-    expect(msg).toMatch(/SETU_SITE_URL is not an absolute http\(s\) URL/)
+    expect(msg).toMatch(/QUDITO_SITE_URL is not an absolute http\(s\) URL/)
     expect(msg).not.toMatch(/www\.example\.com"/)
   })
 
@@ -58,7 +58,7 @@ describe('explainBuildFailure (#1183)', () => {
     const problem = siteUrlProblem('build', '')!
     const coloured = `\u001b[31m${problem.replace(' is not set', '\u001b[39m is not set')}`
     expect(explainBuildFailure('build exited with code 1', coloured)).toMatch(
-      /SETU_SITE_URL is not set/
+      /QUDITO_SITE_URL is not set/
     )
   })
 
@@ -78,7 +78,7 @@ describe('explainBuildFailure (#1183)', () => {
     expect(
       explainBuildFailure(
         'build exited with code 1',
-        'using SETU_SITE_URL=https://www.example.com\nTypeError: boom'
+        'using QUDITO_SITE_URL=https://www.example.com\nTypeError: boom'
       )
     ).toBe('build exited with code 1')
   })

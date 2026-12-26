@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
 import * as z from 'zod'
-import type { Role } from '@setu/core'
-import { outranks } from '@setu/core'
+import type { Role } from '@qudito/core'
+import { outranks } from '@qudito/core'
 import { useActor, useCan } from '../../auth/actor'
 import { authClient } from '../../auth/auth-client'
 import { useHasPassword } from '../../auth/use-has-password'
@@ -75,7 +75,7 @@ import {
 } from '@/components/ui/tooltip'
 import { MoreHorizontal } from 'lucide-react'
 
-/** Setu's fixed role set + the one-line descriptions from the authz matrix (packages/core's
+/** Qudito's fixed role set + the one-line descriptions from the authz matrix (packages/core's
  *  DEFAULT_ROLES) — shown in the invite dialog and the role-change picker so admins/maintainers
  *  pick a role by what it can DO, not by memorizing a name. Which of these are actually OFFERED to
  *  a given actor is rank-scoped (#364) — see `roleOptionsForActor` below, never a hand-listed
@@ -120,7 +120,7 @@ function canManageTarget(actorRole: Role, targetRole: string): boolean {
   return isKnownRole(targetRole) && outranks(actorRole, targetRole)
 }
 
-const apiBase = import.meta.env.VITE_SETU_API ?? ''
+const apiBase = import.meta.env.VITE_QUDITO_API ?? ''
 
 /** `users.view`-gated map of userId -> true for every user WITH a credential (password) account (#248
  *  Task 8 review, Finding 2) — better-auth's admin `listUsers` returns user rows, not their linked
@@ -194,7 +194,7 @@ function formatDate(value: Date | string | undefined): string {
   })
 }
 
-/** True if `role` is one of Setu's four staff roles — better-auth's `role` field is a loose string. */
+/** True if `role` is one of Qudito's four staff roles — better-auth's `role` field is a loose string. */
 function isKnownRole(role: string | null | undefined): role is Role {
   return (
     !!role &&
@@ -798,7 +798,7 @@ function UserList({ refreshSignal }: { refreshSignal: number }) {
     setLoading(true)
     setLoadFailed(false)
     try {
-      // The roster comes from Setu's own `users.view`-gated route (apps/api/src/users.ts), NOT
+      // The roster comes from Qudito's own `users.view`-gated route (apps/api/src/users.ts), NOT
       // better-auth's admin `listUsers` — the plugin authorizes list against its own admin-only role
       // map, which denied a maintainer who holds `users.view` (UAT 2026-07-05). credential-status is
       // fetched alongside (an independent read whose own failure mode is handled in

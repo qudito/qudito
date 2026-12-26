@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
-import { createMemoryDataPort } from '@setu/db-memory'
-import { createMemoryGitPort } from '@setu/git-memory'
+import { createMemoryDataPort } from '@qudito/db-memory'
+import { createMemoryGitPort } from '@qudito/git-memory'
 import type { TiptapDoc } from '../../src/index'
 import { createPublishService } from '../../src/index'
 

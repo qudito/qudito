@@ -4,10 +4,10 @@ import {
   socialProvidersEnabled
 } from '../src/auth/env'
 
-// #624 — Setu is invite-only: `createAuth` sets `disableSignUp: true` on emailAndPassword
+// #624 — Qudito is invite-only: `createAuth` sets `disableSignUp: true` on emailAndPassword
 // (packages/auth/src/index.ts) precisely so `POST /api/auth/sign-up/email` cannot create an
 // account. But `authSocialProvidersFromEnv` emitted GitHub/Google provider objects with NO
-// sign-up restriction at all, so simply setting SETU_GITHUB_CLIENT_ID/SECRET reopened open
+// sign-up restriction at all, so simply setting QUDITO_GITHUB_CLIENT_ID/SECRET reopened open
 // self-registration through the OAuth door: any stranger could OAuth in and be created with the
 // schema default role `author` (packages/db-sqlite/src/schema.ts), and could also permanently
 // pre-empt first-run owner setup.
@@ -23,13 +23,13 @@ import {
 //     these flags are defence in depth. This file pins only that the env builder sets them;
 //     packages/auth/test/oauth-signup-guard.test.ts is where the behaviour is tested.
 const githubEnv = {
-  SETU_GITHUB_CLIENT_ID: 'gh-id',
-  SETU_GITHUB_CLIENT_SECRET: 'gh-secret'
+  QUDITO_GITHUB_CLIENT_ID: 'gh-id',
+  QUDITO_GITHUB_CLIENT_SECRET: 'gh-secret'
 } as unknown as NodeJS.ProcessEnv
 const bothEnv = {
   ...githubEnv,
-  SETU_GOOGLE_CLIENT_ID: 'g-id',
-  SETU_GOOGLE_CLIENT_SECRET: 'g-secret'
+  QUDITO_GOOGLE_CLIENT_ID: 'g-id',
+  QUDITO_GOOGLE_CLIENT_SECRET: 'g-secret'
 } as unknown as NodeJS.ProcessEnv
 
 describe('authSocialProvidersFromEnv — OAuth cannot self-register (#624)', () => {
@@ -59,7 +59,7 @@ describe('authSocialProvidersFromEnv — OAuth cannot self-register (#624)', () 
   it('still omits providers entirely when unconfigured or half-configured', () => {
     expect(authSocialProvidersFromEnv({})).toBeUndefined()
     expect(
-      authSocialProvidersFromEnv({ SETU_GITHUB_CLIENT_ID: 'only-id' })
+      authSocialProvidersFromEnv({ QUDITO_GITHUB_CLIENT_ID: 'only-id' })
     ).toBeUndefined()
   })
 

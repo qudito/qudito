@@ -7,13 +7,13 @@ import {
   useState
 } from 'react'
 import type { ReactNode } from 'react'
-import type { Category } from '@setu/core'
-import { createTaxonomyService, createCategoryDeleter } from '@setu/core'
+import type { Category } from '@qudito/core'
+import { createTaxonomyService, createCategoryDeleter } from '@qudito/core'
 import { useServices } from './store'
 import { useIndex } from './index-store'
 
 /** The editor's identity stamped on taxonomy commits (matches the editor's). */
-const TAXONOMY_AUTHOR = { name: 'Local', email: 'local@setu.dev' }
+const TAXONOMY_AUTHOR = { name: 'Local', email: 'local@qudito.com' }
 
 // Function-property syntax (not method syntax): consumers destructure these closures
 // (`const { create } = useTaxonomy()`); method syntax trips unbound-method on every use.

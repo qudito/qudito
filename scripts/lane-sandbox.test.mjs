@@ -20,19 +20,19 @@ test('every lane shares <main>/.content-sandbox/dev by default (#1053, #1200)', 
   })
 })
 
-test('an operator SETU_REPO_DIR in the main .env wins, and is not ours to seed or reset', () => {
-  assert.deepEqual(laneSandbox('/repo', { SETU_REPO_DIR: '/data/site' }), {
+test('an operator QUDITO_REPO_DIR in the main .env wins, and is not ours to seed or reset', () => {
+  assert.deepEqual(laneSandbox('/repo', { QUDITO_REPO_DIR: '/data/site' }), {
     dir: '/data/site',
     owned: false
   })
 })
 
-test('a blank SETU_REPO_DIR counts as unset', () => {
-  assert.equal(laneSandbox('/repo', { SETU_REPO_DIR: '  ' }).owned, true)
+test('a blank QUDITO_REPO_DIR counts as unset', () => {
+  assert.equal(laneSandbox('/repo', { QUDITO_REPO_DIR: '  ' }).owned, true)
 })
 
 test('laneSandboxFor resolves the MAIN checkout from inside a worktree, and reads its .env', () => {
-  const base = realpathSync(mkdtempSync(path.join(tmpdir(), 'setu-lanesb-')))
+  const base = realpathSync(mkdtempSync(path.join(tmpdir(), 'qudito-lanesb-')))
   const repo = path.join(base, 'repo')
   const wt = path.join(repo, '.claude', 'worktrees', 'feature')
   const git = (cwd, args) =>
@@ -65,7 +65,7 @@ test('laneSandboxFor resolves the MAIN checkout from inside a worktree, and read
     )
     assert.equal(fromWorktree.mainRoot, repo)
 
-    writeFileSync(path.join(repo, '.env'), 'SETU_REPO_DIR=/elsewhere\n')
+    writeFileSync(path.join(repo, '.env'), 'QUDITO_REPO_DIR=/elsewhere\n')
     assert.equal(laneSandboxFor(wt).dir, '/elsewhere')
   } finally {
     rmSync(base, { recursive: true, force: true })
@@ -74,7 +74,7 @@ test('laneSandboxFor resolves the MAIN checkout from inside a worktree, and read
 
 test('outside any git repo it degrades to the directory itself rather than throwing', () => {
   const dir = realpathSync(
-    mkdtempSync(path.join(tmpdir(), 'setu-lanesb-nogit-'))
+    mkdtempSync(path.join(tmpdir(), 'qudito-lanesb-nogit-'))
   )
   try {
     const res = laneSandboxFor(dir, { gitCeiling: dir })
