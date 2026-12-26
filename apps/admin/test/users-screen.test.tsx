@@ -1010,7 +1010,7 @@ describe('UsersScreen', () => {
       expect(mockRequestPasswordReset).not.toHaveBeenCalled()
       expect(
         await screen.findByText(
-          /password reset email sent to editor@qudito\.dev/i
+          /password reset email sent to editor@qudito\.com/i
         )
       ).toBeInTheDocument()
     })

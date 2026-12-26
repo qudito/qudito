@@ -39,7 +39,7 @@ describe('SEO head emitters (#71)', () => {
   })
   it('emits the generator + robots directives', () => {
     expect(post).toMatch(
-      /<meta name="generator" content="https:\/\/qudito\.build\/\?v=[^"]+">/
+      /<meta name="generator" content="https:\/\/qudito\.com\/\?v=[^"]+">/
     )
     expect(post).toMatch(/<meta name="robots" content="index, follow">/)
   })
