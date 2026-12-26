@@ -6,7 +6,7 @@ expect, and what counts as in scope.
 ## Reporting a vulnerability
 
 **Use GitHub's private vulnerability reporting:
-[open a report](https://github.com/withsetu/setu/security/advisories/new).** That channel is
+[open a report](https://github.com/qudito/qudito/security/advisories/new).** That channel is
 private between you and the maintainers, gives us a private fork to develop the fix in, and lets
 us credit you on the published advisory.
 

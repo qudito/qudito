@@ -7,8 +7,8 @@ name: Gitleaks
 # Why the gitleaks CLI directly and not `gitleaks/gitleaks-action`: gitleaks-action is a
 # separately-licensed product — free for personal-account repos but it REQUIRES a paid
 # GITLEAKS_LICENSE secret for organization-owned repos (see its README's "Do I need a
-# free license key?" section). withsetu is a GitHub Organization (verified via
-# `gh api orgs/withsetu`), so gitleaks-action would fail closed here without that secret.
+# free license key?" section). This repo belongs to a GitHub Organization,
+# so gitleaks-action would fail closed here without that secret.
 # The underlying `gitleaks/gitleaks` scanner itself is MIT-licensed and free for anyone —
 # this job runs that scanner's official container directly, no license needed.
 # The digest-pinned image reference lives in .github/gitleaks/Dockerfile and is read from

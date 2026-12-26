@@ -225,8 +225,8 @@ Three things are deliberately out of scope for this contract, not oversights:
   AI agents) who edit theme CSS directly; a click-to-configure GUI is the wrong interface for
   that audience, not a missing feature.
 
-All three are sequenced to the block/MCP epic ([#301](https://github.com/withsetu/setu/issues/301)).
+All three are sequenced to the block/MCP epic ([#301](https://github.com/qudito/qudito/issues/301)).
 The full design reasoning — why the token vocabulary is "the load-bearing half" of a
 Gutenberg-style system, and why the rest is deferred rather than skipped — is recorded in
-[issue #369](https://github.com/withsetu/setu/issues/369). See also the architecture note:
+[issue #369](https://github.com/qudito/qudito/issues/369). See also the architecture note:
 [Block theming: token contract now, supports sequenced, no GUI](architecture.md#block-theming-token-contract-now-supports-sequenced-no-gui).
