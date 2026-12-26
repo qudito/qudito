@@ -4,10 +4,10 @@ import nodeFs from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import * as git from 'isomorphic-git'
-import { createLocalGitAdapter } from '@setu/git-local'
-import { createMemoryDataPort } from '@setu/db-memory'
-import { createPublishService } from '@setu/core'
-import { createHttpGitPort } from '@setu/git-http'
+import { createLocalGitAdapter } from '@qudito/git-local'
+import { createMemoryDataPort } from '@qudito/db-memory'
+import { createPublishService } from '@qudito/core'
+import { createHttpGitPort } from '@qudito/git-http'
 import { createGitApi } from '../src/app'
 
 const dirs: string[] = []
@@ -23,7 +23,7 @@ const doc = (text: string) => ({
 
 describe('end-to-end: publish over git-http → api → git-local → disk', () => {
   it('writes the compiled .mdoc to repo-relative content/ and returns published', async () => {
-    const dir = mkdtempSync(join(tmpdir(), 'setu-e2e-'))
+    const dir = mkdtempSync(join(tmpdir(), 'qudito-e2e-'))
     dirs.push(dir)
     await git.init({ fs: nodeFs, dir, defaultBranch: 'main' })
 

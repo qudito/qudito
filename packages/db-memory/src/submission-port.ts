@@ -1,9 +1,9 @@
-import type { SubmissionPort, Submission, SubmissionInput } from '@setu/core'
+import type { SubmissionPort, Submission, SubmissionInput } from '@qudito/core'
 import {
   foldForSearch,
   normalizeSubmissionPage,
   selectDistinctForms
-} from '@setu/core'
+} from '@qudito/core'
 
 /** In-memory SubmissionPort (Map-backed, browser-safe). Value semantics via
  *  structuredClone so callers cannot mutate stored rows. Mirrors db-memory's

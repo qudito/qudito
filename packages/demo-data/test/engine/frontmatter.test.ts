@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { parseMdoc, serializeMdoc } from '@setu/core'
+import { parseMdoc, serializeMdoc } from '@qudito/core'
 import { buildPostFrontmatter } from '../../src/engine/frontmatter'
 
 const base = {
@@ -9,7 +9,7 @@ const base = {
   draft: false,
   categories: ['painting-and-sculpture'],
   tags: ['oil-paint', 'canvas'],
-  authorEmail: 'demo-author-1@demo.setu.test'
+  authorEmail: 'demo-author-1@demo.qudito.test'
 }
 
 describe('buildPostFrontmatter', () => {
@@ -26,7 +26,7 @@ describe('buildPostFrontmatter', () => {
       categories: ['painting-and-sculpture'],
       tags: ['oil-paint', 'canvas'],
       featuredImage: '/media/1906/01/water-lilies.jpg',
-      author: 'demo-author-1@demo.setu.test'
+      author: 'demo-author-1@demo.qudito.test'
     })
   })
 

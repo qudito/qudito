@@ -1,6 +1,6 @@
 # Admin UI Conventions
 
-The admin (`@setu/admin`) is built on shadcn/ui. New UI MUST follow these rules.
+The admin (`@qudito/admin`) is built on shadcn/ui. New UI MUST follow these rules.
 
 ## Components
 - Use primitives from `@/components/ui/*`. Do not hand-roll buttons, inputs, dialogs, menus, popovers, tooltips, tables, badges.

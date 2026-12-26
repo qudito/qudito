@@ -3,7 +3,7 @@ import { createMiddleware } from 'hono/factory'
 const SAFE_METHODS = new Set(['GET', 'HEAD', 'OPTIONS'])
 
 /** Fail-closed boot degradation (#248 Task 5). When auth cannot be constructed — non-local
- *  topology with no SETU_AUTH_SECRET (see resolveAuthSecret in ../config) — the server still
+ *  topology with no QUDITO_AUTH_SECRET (see resolveAuthSecret in ../config) — the server still
  *  boots and serves, but nothing that mutates state or touches identity is safe to run: there is
  *  no session signing key, so any session/token issued would be meaningless (or, worse, signed
  *  with an accidental fallback). Rather than let each route independently decide how to fail, this
@@ -25,7 +25,7 @@ export function authUnconfiguredGuard(isAuthUnconfigured: () => boolean) {
       return
     }
     return c.json(
-      { error: 'auth not configured', hint: 'set SETU_AUTH_SECRET' },
+      { error: 'auth not configured', hint: 'set QUDITO_AUTH_SECRET' },
       503
     )
   })

@@ -32,7 +32,7 @@ export function taxonomyArchivePath(
     .replace(/#/g, '%23')
     .replace(/\?/g, '%3F')
   const prefix = locale === DEFAULT_LOCALE ? '' : `/${locale}`
-  return new URL(`${prefix}/${kind}/${routeSegment}/`, 'http://setu.invalid')
+  return new URL(`${prefix}/${kind}/${routeSegment}/`, 'http://qudito.invalid')
     .pathname
 }
 

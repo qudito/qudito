@@ -19,7 +19,7 @@ import {
 let siteDir: string
 
 beforeEach(() => {
-  siteDir = mkdtempSync(join(tmpdir(), 'setu-sitedir-'))
+  siteDir = mkdtempSync(join(tmpdir(), 'qudito-sitedir-'))
 })
 afterEach(() => {
   rmSync(siteDir, { recursive: true, force: true })
@@ -122,7 +122,7 @@ describe('makeBuildRunner — the build deadline (#1157)', () => {
     return {
       env: {
         ...process.env,
-        SETU_BUILD_COMMAND: `${process.execPath} ${script}`
+        QUDITO_BUILD_COMMAND: `${process.execPath} ${script}`
       },
       grandchildPid: () => Number(readFileSync(pidFile, 'utf-8'))
     }
@@ -158,7 +158,7 @@ describe('makeBuildRunner — the build deadline (#1157)', () => {
       mediaDir: join(siteDir, 'media'),
       env: {
         ...process.env,
-        SETU_BUILD_COMMAND: `${process.execPath} --version`
+        QUDITO_BUILD_COMMAND: `${process.execPath} --version`
       },
       timeoutMs: 10_000
     })
@@ -174,7 +174,7 @@ describe('makeBuildRunner — the build deadline (#1157)', () => {
       mediaDir: join(siteDir, 'media'),
       env: {
         ...process.env,
-        SETU_BUILD_COMMAND: `${process.execPath} ${script}`
+        QUDITO_BUILD_COMMAND: `${process.execPath} ${script}`
       },
       timeoutMs: 10_000
     })
@@ -185,26 +185,26 @@ describe('makeBuildRunner — the build deadline (#1157)', () => {
 describe('buildTimeoutMs (#1157)', () => {
   it('defaults when unset or not a positive integer', () => {
     expect(buildTimeoutMs({})).toBe(DEFAULT_BUILD_TIMEOUT_MS)
-    expect(buildTimeoutMs({ SETU_BUILD_TIMEOUT_MS: '' })).toBe(
+    expect(buildTimeoutMs({ QUDITO_BUILD_TIMEOUT_MS: '' })).toBe(
       DEFAULT_BUILD_TIMEOUT_MS
     )
-    expect(buildTimeoutMs({ SETU_BUILD_TIMEOUT_MS: 'soon' })).toBe(
+    expect(buildTimeoutMs({ QUDITO_BUILD_TIMEOUT_MS: 'soon' })).toBe(
       DEFAULT_BUILD_TIMEOUT_MS
     )
-    expect(buildTimeoutMs({ SETU_BUILD_TIMEOUT_MS: '0' })).toBe(
+    expect(buildTimeoutMs({ QUDITO_BUILD_TIMEOUT_MS: '0' })).toBe(
       DEFAULT_BUILD_TIMEOUT_MS
     )
-    expect(buildTimeoutMs({ SETU_BUILD_TIMEOUT_MS: '-5' })).toBe(
+    expect(buildTimeoutMs({ QUDITO_BUILD_TIMEOUT_MS: '-5' })).toBe(
       DEFAULT_BUILD_TIMEOUT_MS
     )
   })
   it('honours a positive override', () => {
-    expect(buildTimeoutMs({ SETU_BUILD_TIMEOUT_MS: '60000' })).toBe(60_000)
+    expect(buildTimeoutMs({ QUDITO_BUILD_TIMEOUT_MS: '60000' })).toBe(60_000)
   })
 })
 
 describe('makeBuildRunner — the build child reads manifests from the api media dir (#1161)', () => {
-  /** A "build" that records the SETU_MEDIA_DIR it was given. */
+  /** A "build" that records the QUDITO_MEDIA_DIR it was given. */
   function recordingBuild(): { env: NodeJS.ProcessEnv; seen: () => string } {
     const out = join(siteDir, 'seen-media-dir.txt')
     const script = join(siteDir, 'record.mjs')
@@ -212,32 +212,32 @@ describe('makeBuildRunner — the build child reads manifests from the api media
       script,
       [
         "import { writeFileSync } from 'node:fs'",
-        `writeFileSync(${JSON.stringify(out)}, process.env.SETU_MEDIA_DIR ?? '<unset>')`
+        `writeFileSync(${JSON.stringify(out)}, process.env.QUDITO_MEDIA_DIR ?? '<unset>')`
       ].join('\n')
     )
     const env: NodeJS.ProcessEnv = {
       ...process.env,
-      SETU_BUILD_COMMAND: `${process.execPath} ${script}`
+      QUDITO_BUILD_COMMAND: `${process.execPath} ${script}`
     }
-    delete env['SETU_MEDIA_DIR']
+    delete env['QUDITO_MEDIA_DIR']
     return { env, seen: () => readFileSync(out, 'utf-8') }
   }
 
   it('exports the media dir to the build even when the api process env has none', async () => {
     const { env, seen } = recordingBuild()
-    const mediaDir = join(siteDir, 'repo', '.setu', 'uploads')
+    const mediaDir = join(siteDir, 'repo', '.qudito', 'uploads')
     await makeBuildRunner({ siteDir, repoDir: siteDir, mediaDir, env })()
     expect(seen()).toBe(mediaDir)
   })
 
-  it('the resolved dir wins over a stale SETU_MEDIA_DIR in the inherited env', async () => {
+  it('the resolved dir wins over a stale QUDITO_MEDIA_DIR in the inherited env', async () => {
     const { env, seen } = recordingBuild()
     const mediaDir = join(siteDir, 'resolved')
     await makeBuildRunner({
       siteDir,
       repoDir: siteDir,
       mediaDir,
-      env: { ...env, SETU_MEDIA_DIR: '/somewhere/else' }
+      env: { ...env, QUDITO_MEDIA_DIR: '/somewhere/else' }
     })()
     expect(seen()).toBe(mediaDir)
   })

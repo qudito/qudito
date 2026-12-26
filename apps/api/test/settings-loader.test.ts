@@ -26,7 +26,7 @@ describe('createSettingsLoader (#937)', () => {
   it('parses like parseSettings did — a malformed file still yields defaults, never throws', () => {
     const files = { current: '{ not json' }
     const { load, logged } = loaderOver(files)
-    expect(load().general.title).toBe('Setu')
+    expect(load().general.title).toBe('Qudito')
     // Unreadable is not the same as "a stored key was reset": there is nothing to name.
     expect(logged).toEqual([])
   })

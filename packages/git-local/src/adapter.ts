@@ -2,7 +2,7 @@ import nodeFs from 'node:fs'
 import { dirname, relative, resolve, sep } from 'node:path'
 import * as git from 'isomorphic-git'
 import type { PromiseFsClient } from 'isomorphic-git'
-import { hasGitDirSegment } from '@setu/core'
+import { hasGitDirSegment } from '@qudito/core'
 import type {
   GitPort,
   CommitFilesInput,
@@ -10,7 +10,7 @@ import type {
   DiffPathEntry,
   GitLogEntry,
   GitLogOptions
-} from '@setu/core'
+} from '@qudito/core'
 
 /** The direct fs.promises calls this adapter makes. isomorphic-git's
  *  PromiseFsClient types its `promises` members as bare `Function` (its API surface is

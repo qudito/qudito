@@ -223,7 +223,7 @@ export function createSubmissionService(
             // just stops being told, which is the part that was invisible.
             deps.onNotifySkipped?.(
               'no from-address is configured, so the form-notification email was not sent — the ' +
-                'submission was saved. Set one in Settings → Email (or SETU_FORMS_NOTIFY_FROM).'
+                'submission was saved. Set one in Settings → Email (or QUDITO_FORMS_NOTIFY_FROM).'
             )
           }
         }

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Button } from '@/components/ui/button'
-import { DEFAULT_LOCALE } from '@setu/core'
+import { DEFAULT_LOCALE } from '@qudito/core'
 import { useIndex } from '../../data/index-store'
 import {
   Select,

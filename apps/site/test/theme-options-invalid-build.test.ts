@@ -16,7 +16,7 @@ let result: { status: number | null; output: string }
 beforeAll(() => {
   const run = spawnSync('pnpm', ['build'], {
     cwd: appDir,
-    env: { ...process.env, SETU_TEST_THEME: fixtureTheme },
+    env: { ...process.env, QUDITO_TEST_THEME: fixtureTheme },
     encoding: 'utf8'
   })
   result = { status: run.status, output: `${run.stdout}\n${run.stderr}` }

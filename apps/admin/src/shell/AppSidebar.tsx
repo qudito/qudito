@@ -26,7 +26,7 @@ import {
   SidebarMenuItem,
   SidebarMenuButton
 } from '@/components/ui/sidebar'
-import type { Action } from '@setu/core'
+import type { Action } from '@qudito/core'
 import { DeployControl } from '../deploy/DeployControl'
 import { useCollections } from '@/data/collections-store'
 import { pathForCollection } from '@/data/collections'
@@ -105,7 +105,7 @@ const BASE_NAV: Group[] = [
 ]
 
 /** Icons for the two built-in collections, preserved from the hand-written nav. Anything
- *  declared in setu.config gets the generic one — a per-collection icon knob is #406. */
+ *  declared in qudito.config gets the generic one — a per-collection icon knob is #406. */
 const COLLECTION_ICONS: Record<
   string,
   React.ComponentType<{ className?: string }>
@@ -120,7 +120,7 @@ export function AppSidebar() {
   // re-check the same capability for direct-URL visits; the server is the real enforcement boundary.
   // One nav entry per declared collection, ahead of Taxonomies. `post`/`page` keep their
   // original paths (pathForCollection) so existing links and bookmarks still resolve; a
-  // collection declared in setu.config gets `/content/<name>`. Ordering follows the config,
+  // collection declared in qudito.config gets `/content/<name>`. Ordering follows the config,
   // which puts the built-ins first. Richer control — grouping, ordering, hiding a system
   // collection — is #406; this is the zero-config default it builds on.
   const collectionItems: Item[] = collections.map((c) => ({
@@ -167,7 +167,7 @@ export function AppSidebar() {
             </svg>
           </span>
           <div className="grid leading-tight group-data-[collapsible=icon]:hidden">
-            <span className="text-sm font-semibold">Setu</span>
+            <span className="text-sm font-semibold">Qudito</span>
             <span className="text-xs text-muted-foreground">
               Local workspace
             </span>

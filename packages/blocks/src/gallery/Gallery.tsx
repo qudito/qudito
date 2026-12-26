@@ -17,7 +17,7 @@ export interface GalleryProps {
 /** The gallery visual core. Rendered read-only in the editor canvas (props from the
  *  node's mdAttrs); the site mirrors this exact class structure in Gallery.astro,
  *  sharing gallery.css — except images, which the site routes through
- *  @setu/image-astro for real srcset/LQIP output, and the lightbox (#553), which
+ *  @qudito/image-astro for real srcset/LQIP output, and the lightbox (#553), which
  *  is site-only behavior: tiles in the editor canvas never navigate or open dialogs. */
 export function Gallery({
   images = [],

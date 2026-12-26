@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url'
 import { beforeAll, describe, expect, it } from 'vitest'
 
 // Real-build render coverage for the columns block (#181):
-// content/page/en/columns-demo.mdoc renders @setu/blocks Columns.astro/Column.astro —
+// content/page/en/columns-demo.mdoc renders @qudito/blocks Columns.astro/Column.astro —
 // a 33-67 split with a nested callout + list, and a 3-up band — through the real
 // markdoc + theme pipeline. Reuses an existing dist/ like contact-block.test.ts —
 // none of these assertions depend on build-time env.

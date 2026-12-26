@@ -1,7 +1,7 @@
 /** Real DemoEngine wiring (#513) — everything effectful behind demo.ts's
  *  engine seam. Loaded LAZILY by server.ts (dynamic import inside the engine
  *  thunk) and only when the demo routes are enabled, so a production
- *  self-hosted api never pulls @setu/demo-data's module graph.
+ *  self-hosted api never pulls @qudito/demo-data's module graph.
  *
  *  Reset levels (semantics the panel's confirm dialogs state verbatim):
  *  - 'generated'  — removeSeeded: ONLY what seeding created (manifest-driven).
@@ -26,7 +26,7 @@
 import { readdir, readFile } from 'node:fs/promises'
 import type { Dirent } from 'node:fs'
 import path from 'node:path'
-import type { GitPort, ImagePort, StoragePort } from '@setu/core'
+import type { GitPort, ImagePort, StoragePort } from '@qudito/core'
 import {
   createAicPack,
   detectAicSource,
@@ -35,8 +35,8 @@ import {
   resolveRepoRoot,
   seedDemoData,
   DEMO_DATA_AUTHOR
-} from '@setu/demo-data'
-import { createSqliteUserStore } from '@setu/demo-data/user-store'
+} from '@qudito/demo-data'
+import { createSqliteUserStore } from '@qudito/demo-data/user-store'
 import type {
   DemoDatasetStatus,
   DemoEngine,
@@ -45,9 +45,9 @@ import type {
 } from './demo'
 
 export interface DemoWiringOptions {
-  /** The content sandbox the api serves (SETU_REPO_DIR). */
+  /** The content sandbox the api serves (QUDITO_REPO_DIR). */
   sandboxDir: string
-  /** Media storage root (SETU_MEDIA_DIR). */
+  /** Media storage root (QUDITO_MEDIA_DIR). */
   mediaDir: string
   /** The api's auth/submissions sqlite file — demo users are created in the
    *  SAME DB the running api verifies logins against. */

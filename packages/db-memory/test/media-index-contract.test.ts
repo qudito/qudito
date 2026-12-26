@@ -1,4 +1,4 @@
-import { runMediaIndexPortContract } from '@setu/db-testing'
+import { runMediaIndexPortContract } from '@qudito/db-testing'
 import { createMemoryMediaIndexPort } from '../src/index'
 
 runMediaIndexPortContract(() => createMemoryMediaIndexPort())

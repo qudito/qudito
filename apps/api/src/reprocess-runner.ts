@@ -1,4 +1,4 @@
-import { ingestImage, manifestKey, mediaRecordKey } from '@setu/core'
+import { ingestImage, manifestKey, mediaRecordKey } from '@qudito/core'
 import { GENERATABLE } from './media'
 import { mayDeleteVariant } from './media-ownership'
 import type {
@@ -10,7 +10,7 @@ import type {
   MediaSettings,
   ReprocessJobStore,
   StoragePort
-} from '@setu/core'
+} from '@qudito/core'
 
 const formatsFor = (s: MediaSettings['imageFormat']): ImageFormat[] =>
   s === 'both' ? ['webp', 'avif'] : [s]

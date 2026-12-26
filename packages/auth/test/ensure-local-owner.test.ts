@@ -6,7 +6,7 @@ import { eq } from 'drizzle-orm'
 import {
   user as userTable,
   account as accountTable
-} from '@setu/db-sqlite/schema'
+} from '@qudito/db-sqlite/schema'
 import { createAuth } from '../src'
 import { ensureLocalOwner } from '../src/ensure-local-owner'
 

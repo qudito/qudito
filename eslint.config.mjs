@@ -1,4 +1,4 @@
-// Setu root ESLint flat config (#267 T1).
+// Qudito root ESLint flat config (#267 T1).
 //
 // Scope decisions (see issue #267 for the full plan):
 //  - Type-aware typescript-eslint via `projectService` — auto-discovers the nearest
@@ -43,6 +43,7 @@ const IGNORES = [
   '**/dist/**',
   '**/node_modules/**',
   '**/.astro/**',
+  '**/.qudito/**',
   '**/.setu/**',
   '**/.content-sandbox/**',
   '**/.turbo/**',
@@ -153,7 +154,7 @@ export default tseslint.config(
       parserOptions: {
         // Auto-discovers the nearest tsconfig.json per file — including the small
         // blocks/tsconfig.json added alongside this config (blocks/<tag>/block.ts has
-        // no package.json of its own; that tsconfig's `paths` redirect @setu/core + zod
+        // no package.json of its own; that tsconfig's `paths` redirect @qudito/core + zod
         // to packages/core, mirroring how scripts/gen-blocks.mjs resolves them at
         // runtime via createRequire anchored on packages/core).
         projectService: {
@@ -462,11 +463,11 @@ export default tseslint.config(
       'packages/*-testing/**'
     ],
     plugins: {
-      setu: {
+      qudito: {
         rules: { 'invariant-comment-names-test': invariantCommentNamesTest }
       }
     },
-    rules: { 'setu/invariant-comment-names-test': 'warn' }
+    rules: { 'qudito/invariant-comment-names-test': 'warn' }
   },
 
   // ---- Non-type-aware base for loose root/config scripts (no tsconfig covers these) ----

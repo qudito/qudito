@@ -122,7 +122,7 @@ describe('submitContact', () => {
 })
 
 // #1248: the contact island's API origin. localhost is a dev-only convenience — a production
-// build without PUBLIC_SETU_API_BASE must NOT bake it into static HTML (it would post visitors'
+// build without PUBLIC_QUDITO_API_BASE must NOT bake it into static HTML (it would post visitors'
 // messages to their own machine); null tells the renderer to show an honest unavailable state.
 describe('resolveContactApiBase (#1248)', () => {
   it('uses the configured origin in any mode', () => {

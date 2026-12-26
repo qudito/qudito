@@ -25,7 +25,7 @@ import {
 } from './content-sandbox.mjs'
 
 function makeRoot() {
-  const root = mkdtempSync(path.join(tmpdir(), 'setu-sandbox-'))
+  const root = mkdtempSync(path.join(tmpdir(), 'qudito-sandbox-'))
   const fixture = path.join(root, 'content', 'post', 'en')
   mkdirSync(fixture, { recursive: true })
   writeFileSync(path.join(fixture, 'hello.mdoc'), '# hello\n')
@@ -169,7 +169,7 @@ test('sandboxPath accepts ordinary slugs', () => {
 test('the containment assertion fires even if the name validator is bypassed', () => {
   // Belt-and-braces (#814 scope item 2): a future caller reaching assertContained with a
   // path outside <root>/.content-sandbox/ must be refused regardless of name validation.
-  const root = mkdtempSync(path.join(tmpdir(), 'setu-contain-'))
+  const root = mkdtempSync(path.join(tmpdir(), 'qudito-contain-'))
   try {
     assert.throws(
       () => assertContained(root, path.join(root, 'content')),
@@ -211,7 +211,7 @@ test('a half-built sandbox (no .git) self-heals instead of sticking forever', ()
 })
 
 test('a failed seed leaves no directory behind (atomic build + rename)', () => {
-  const root = mkdtempSync(path.join(tmpdir(), 'setu-atomic-'))
+  const root = mkdtempSync(path.join(tmpdir(), 'qudito-atomic-'))
   try {
     // No content/ at all → git commit finds nothing to commit and exits non-zero.
     assert.throws(() => seedSandbox(root, 'dev'))
@@ -405,7 +405,7 @@ test('an operator-pointed lane sandbox is never reset or seeded by name', () => 
   const lane = () => ({ dir: '/data/site', owned: false, mainRoot: '/main' })
   assert.throws(
     () => rootForSandbox('dev', '/main', { laneSandboxFor: lane }),
-    /SETU_REPO_DIR[\s\S]*\/data\/site/
+    /QUDITO_REPO_DIR[\s\S]*\/data\/site/
   )
 })
 

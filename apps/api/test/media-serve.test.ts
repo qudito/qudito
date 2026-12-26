@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import type { Actor, StoragePort, StoredObject } from '@setu/core'
+import type { Actor, StoragePort, StoredObject } from '@qudito/core'
 import { createUploadApi } from '../src/media'
 
 function memStorage(): StoragePort {

@@ -1,9 +1,9 @@
 import { describe, it, expect, beforeEach } from 'vitest'
 import { render, screen, waitFor } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
-import { createMemoryDataPort, createMemoryIndexPort } from '@setu/db-memory'
-import { createMemoryGitPort } from '@setu/git-memory'
-import type { AuditResult, AuditScanData, GitPort } from '@setu/core'
+import { createMemoryDataPort, createMemoryIndexPort } from '@qudito/db-memory'
+import { createMemoryGitPort } from '@qudito/git-memory'
+import type { AuditResult, AuditScanData, GitPort } from '@qudito/core'
 import { ServicesProvider, servicesFor } from '../src/data/store'
 import { DeployProvider } from '../src/deploy/deploy'
 import { IndexProvider } from '../src/data/index-store'
@@ -30,7 +30,7 @@ const scanData: AuditScanData = {
 
 const seedCache = () =>
   localStorage.setItem(
-    'setu.sitehealth.scan',
+    'qudito.sitehealth.scan',
     JSON.stringify({ scannedAt: new Date().toISOString(), scan: scanData })
   )
 

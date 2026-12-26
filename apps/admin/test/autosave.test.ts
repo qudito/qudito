@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { renderHook } from '@testing-library/react'
-import type { DraftInput, TiptapDoc } from '@setu/core'
+import type { DraftInput, TiptapDoc } from '@qudito/core'
 import { useAutosave } from '../src/editor/useAutosave'
 import type { SaveStatus } from '../src/editor/useAutosave'
 

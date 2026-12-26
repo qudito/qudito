@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import { render, screen } from '@testing-library/react'
-import type { DeployStatus } from '@setu/core'
+import type { DeployStatus } from '@qudito/core'
 import { SiteDeployCard } from '../src/dashboard/widgets/SiteDeployCard'
 
 const statusOf = (over: Partial<DeployStatus> = {}): DeployStatus => ({
@@ -20,16 +20,16 @@ describe('SiteDeployCard (#208)', () => {
   it('shows the url and deployed sha', () => {
     render(
       <SiteDeployCard
-        url="https://maya.setu.site"
+        url="https://maya.qudito.com"
         status={statusOf({ deployedSha: 'a1b2c3d4e5', pending: false })}
       />
     )
-    expect(screen.getByText('maya.setu.site')).toBeInTheDocument()
+    expect(screen.getByText('maya.qudito.com')).toBeInTheDocument()
     expect(screen.getByText(/a1b2c3d/)).toBeInTheDocument()
   })
 
   it('says not deployed when there is no deploy yet', () => {
-    render(<SiteDeployCard url="https://maya.setu.site" status={statusOf()} />)
+    render(<SiteDeployCard url="https://maya.qudito.com" status={statusOf()} />)
     expect(screen.getByText(/Not deployed/)).toBeInTheDocument()
     expect(screen.getByText(/not live yet/i)).toBeInTheDocument()
   })
@@ -37,7 +37,7 @@ describe('SiteDeployCard (#208)', () => {
   it('shows the honest pending count when changes are saved but not live', () => {
     render(
       <SiteDeployCard
-        url="https://maya.setu.site"
+        url="https://maya.qudito.com"
         status={statusOf({
           deployedSha: 'a1b2c3d4e5',
           pending: true,
@@ -57,7 +57,7 @@ describe('SiteDeployCard (#208)', () => {
   it('never says "0 changes pending" when the baseline cannot be resolved (#1158)', () => {
     render(
       <SiteDeployCard
-        url="https://maya.setu.site"
+        url="https://maya.qudito.com"
         status={statusOf({
           deployedSha: 'gone1234567',
           pending: true,
@@ -75,7 +75,7 @@ describe('SiteDeployCard (#208)', () => {
   it('says the status could not be loaded rather than "Not deployed yet" (#1158)', () => {
     render(
       <SiteDeployCard
-        url="https://maya.setu.site"
+        url="https://maya.qudito.com"
         status={null}
         loadError="Couldn't load the deploy status — the server had a problem (500)."
       />
@@ -87,10 +87,10 @@ describe('SiteDeployCard (#208)', () => {
   })
 
   it('links View site to the url', () => {
-    render(<SiteDeployCard url="https://maya.setu.site" status={null} />)
+    render(<SiteDeployCard url="https://maya.qudito.com" status={null} />)
     expect(screen.getByRole('link', { name: /View site/ })).toHaveAttribute(
       'href',
-      'https://maya.setu.site'
+      'https://maya.qudito.com'
     )
   })
 
@@ -98,7 +98,7 @@ describe('SiteDeployCard (#208)', () => {
   // premature "Not deployed yet" flash.
   it('renders skeleton placeholders while loading (#572)', () => {
     const { container } = render(
-      <SiteDeployCard loading url="https://maya.setu.site" status={null} />
+      <SiteDeployCard loading url="https://maya.qudito.com" status={null} />
     )
     expect(screen.getByText(/Site & deploy/)).toBeInTheDocument()
     expect(

@@ -5,8 +5,8 @@ import { join } from 'node:path'
 import Database from 'better-sqlite3'
 import { drizzle } from 'drizzle-orm/better-sqlite3'
 import { migrate } from 'drizzle-orm/better-sqlite3/migrator'
-import { createAuth, PROVISIONING } from '@setu/auth'
-import type { EmailMessage } from '@setu/core'
+import { createAuth, PROVISIONING } from '@qudito/auth'
+import type { EmailMessage } from '@qudito/core'
 import type { UsableEmailTransport } from '../src/capabilities'
 import type { EmailConfig } from '../src/email-config'
 import { createResetEmailGate } from '../src/reset-email-gate'
@@ -38,7 +38,7 @@ const liveConfig = (): EmailConfig => ({
   from: { effective: FROM, source: 'settings', problem: null },
   transport: reading('smtp'),
   templates: undefined,
-  siteTitle: 'Setu'
+  siteTitle: 'Qudito'
 })
 
 const cleanups: Array<() => void> = []

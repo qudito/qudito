@@ -1,28 +1,28 @@
-import { resolveSetuMode } from '../config'
+import { resolveQuditoMode } from '../config'
 
-/** The admin dev server's origin — the LOCAL-mode-only default for `SETU_ADMIN_ORIGIN`. */
+/** The admin dev server's origin — the LOCAL-mode-only default for `QUDITO_ADMIN_ORIGIN`. */
 const LOCAL_ADMIN_ORIGIN = 'http://localhost:5173'
 
 /** The admin SPA's origin, mode-aware. THE single source for "where the admin lives" (#642).
  *
- *  `SETU_ADMIN_ORIGIN` when set and non-empty. Otherwise: `http://localhost:5173` in LOCAL mode
+ *  `QUDITO_ADMIN_ORIGIN` when set and non-empty. Otherwise: `http://localhost:5173` in LOCAL mode
  *  (the admin dev server), and `undefined` everywhere else — deliberately no default, because a
  *  loopback origin is never what an operator meant on a real server (#628).
  *
  *  Two consumers depend on this agreeing with `allowedOrigins` below, and before #642 they could
- *  not: server.ts re-read `SETU_ADMIN_ORIGIN` itself with an UNCONDITIONAL localhost default, so a
+ *  not: server.ts re-read `QUDITO_ADMIN_ORIGIN` itself with an UNCONDITIONAL localhost default, so a
  *  self-hosted boot with the var unset built a password-reset callback pointing at
  *  `http://localhost:5173/reset-password` while the allowlist (correctly) contained nothing — and
  *  better-auth's `originCheck` therefore rejected the server's own reset callback. Deriving both
  *  from this one function makes that class of disagreement unrepresentable.
  */
 export function resolveAdminOrigin(env: {
-  SETU_MODE?: string
-  SETU_ADMIN_ORIGIN?: string
+  QUDITO_MODE?: string
+  QUDITO_ADMIN_ORIGIN?: string
 }): string | undefined {
-  const configured = env.SETU_ADMIN_ORIGIN
+  const configured = env.QUDITO_ADMIN_ORIGIN
   if (configured !== undefined && configured !== '') return configured
-  return resolveSetuMode(env) === 'local' ? LOCAL_ADMIN_ORIGIN : undefined
+  return resolveQuditoMode(env) === 'local' ? LOCAL_ADMIN_ORIGIN : undefined
 }
 
 /** Build the CORS/origin allowlist from env.
@@ -40,17 +40,17 @@ export function resolveAdminOrigin(env: {
  *    visible, diagnosable "the admin can't reach the API" with the fix printed in the boot log,
  *    instead of an invisible hole any page on that loopback port can drive.
  *  - **Loopback API origins** (`http://localhost:<port>` + `http://127.0.0.1:<port>`, where
- *    `<port>` = `SETU_API_PORT`, default 4444): a convenience for curl/tools hitting the api's own
+ *    `<port>` = `QUDITO_API_PORT`, default 4444): a convenience for curl/tools hitting the api's own
  *    loopback address without an Origin header. LOCAL MODE ONLY. On a self-hosted server these let
  *    any page served from those ports — another local app, a dev server, a malicious local
  *    process — issue credentialed cross-origin requests against the API.
- *  - **`SETU_TRUSTED_ORIGINS`**: comma-separated, whitespace-trimmed, empty entries dropped;
+ *  - **`QUDITO_TRUSTED_ORIGINS`**: comma-separated, whitespace-trimmed, empty entries dropped;
  *    honoured in every mode. Wildcard subdomain patterns (`https://*.host`) are passed through
  *    as-is — origin-guard.ts understands the `*.` prefix. This is the supported way to allow an
  *    extra origin (including a loopback one) on a non-local topology: explicit, not implicit.
  */
 function deriveAllowedOrigins(env: NodeJS.ProcessEnv): string[] {
-  const isLocal = resolveSetuMode(env) === 'local'
+  const isLocal = resolveQuditoMode(env) === 'local'
   const origins: string[] = []
 
   const adminOrigin = resolveAdminOrigin(env)
@@ -58,19 +58,19 @@ function deriveAllowedOrigins(env: NodeJS.ProcessEnv): string[] {
     origins.push(adminOrigin)
   } else {
     console.error(
-      '[cors] SETU_ADMIN_ORIGIN is unset outside local mode — the admin origin is NOT allowlisted. ' +
+      '[cors] QUDITO_ADMIN_ORIGIN is unset outside local mode — the admin origin is NOT allowlisted. ' +
         'It is deliberately NOT defaulted to http://localhost:5173, which would put a loopback ' +
-        "origin on a production credentialed CORS allowlist. Set SETU_ADMIN_ORIGIN to the admin's " +
+        "origin on a production credentialed CORS allowlist. Set QUDITO_ADMIN_ORIGIN to the admin's " +
         'public origin.'
     )
   }
 
   if (isLocal) {
-    const apiPort = env.SETU_API_PORT ?? '4444'
+    const apiPort = env.QUDITO_API_PORT ?? '4444'
     origins.push(`http://localhost:${apiPort}`, `http://127.0.0.1:${apiPort}`)
   }
 
-  const trusted = env.SETU_TRUSTED_ORIGINS ?? ''
+  const trusted = env.QUDITO_TRUSTED_ORIGINS ?? ''
   for (const entry of trusted.split(',')) {
     const trimmed = entry.trim()
     if (trimmed !== '') origins.push(trimmed)

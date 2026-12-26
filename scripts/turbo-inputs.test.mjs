@@ -166,12 +166,12 @@ test('every out-of-package read is hashed by each task that loads it', () => {
  *  repo script from a file in its program; the scan above can't tell tsc-followed imports from
  *  runtime fs reads, so these are named). astro.config.mjs is in apps/site's program (`**\/*`
  *  include + astro's allowJs); apps/admin's vite.config.ts is NOT in admin's (src/test only). */
-test('@setu/site#typecheck hashes the scripts astro.config.mjs imports', () => {
-  const inputs = effectiveInputs(turbo, '@setu/site', 'typecheck')
+test('@qudito/site#typecheck hashes the scripts astro.config.mjs imports', () => {
+  const inputs = effectiveInputs(turbo, '@qudito/site', 'typecheck')
   for (const s of ['scripts/dev-port.mjs', 'scripts/dev-allowed-hosts.mjs']) {
     assert.ok(
       covers(inputs, 'apps/site', s),
-      `@setu/site#typecheck is missing ${s}`
+      `@qudito/site#typecheck is missing ${s}`
     )
   }
 })
@@ -201,9 +201,11 @@ for (const pkgDir of PACKAGE_DIRS) {
   })
 }
 
-test('@setu/site#lint runs after @setu/site#typecheck (both rewrite the generated files)', () => {
+test('@qudito/site#lint runs after @qudito/site#typecheck (both rewrite the generated files)', () => {
   assert.ok(
-    turbo.tasks['@setu/site#lint'].dependsOn.includes('@setu/site#typecheck')
+    turbo.tasks['@qudito/site#lint'].dependsOn.includes(
+      '@qudito/site#typecheck'
+    )
   )
 })
 
@@ -211,11 +213,11 @@ test('@setu/site#lint runs after @setu/site#typecheck (both rewrite the generate
  *  turbo's Astro framework detection (dry-run reports `framework: astro`), and these two are read
  *  only by astro.config.mjs's dev `server` block, which `astro build` never starts. */
 const SITE_BUILD_ENV_EXEMPT = new Set([
-  'SETU_SITE_PORT',
-  'SETU_DEV_ALLOWED_HOSTS'
+  'QUDITO_SITE_PORT',
+  'QUDITO_DEV_ALLOWED_HOSTS'
 ])
 
-test('@setu/site#build declares every env var its build code reads', () => {
+test('@qudito/site#build declares every env var its build code reads', () => {
   // The site's own build-time code plus the src of every workspace package it renders through.
   const sitePkg = readJson('apps/site/package.json')
   const roots = [
@@ -242,14 +244,14 @@ test('@setu/site#build declares every env var its build code reads', () => {
       read.add(m[1])
   }
   assert.ok(
-    read.has('SETU_ARCHIVE_PER_PAGE'),
+    read.has('QUDITO_ARCHIVE_PER_PAGE'),
     'scan found nothing — it is vacuous'
   )
-  const env = turbo.tasks['@setu/site#build'].env ?? []
+  const env = turbo.tasks['@qudito/site#build'].env ?? []
   const missing = [...read]
     .filter((v) => !v.startsWith('PUBLIC_') && !SITE_BUILD_ENV_EXEMPT.has(v))
     .filter((v) => !env.includes(v))
-  assert.deepEqual(missing, [], '@setu/site#build `env` is missing these')
+  assert.deepEqual(missing, [], '@qudito/site#build `env` is missing these')
 })
 
 test('every inputs override keeps $TURBO_DEFAULT$', () => {

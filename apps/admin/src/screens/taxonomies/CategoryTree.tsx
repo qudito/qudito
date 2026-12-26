@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import type { CategoryNode } from '@setu/core'
+import type { CategoryNode } from '@qudito/core'
 import {
   Select,
   SelectTrigger,

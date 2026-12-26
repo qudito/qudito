@@ -244,7 +244,7 @@ function SectionCard({
 
 export function DemoDataScreen() {
   // Read inside the component (not module scope) so tests can stub the env.
-  const apiBase = import.meta.env.VITE_SETU_API
+  const apiBase = import.meta.env.VITE_QUDITO_API
   return (
     <>
       <PageHeader
@@ -263,7 +263,7 @@ export function DemoDataScreen() {
               </code>{' '}
               so{' '}
               <code className="rounded bg-secondary px-1.5 py-0.5">
-                VITE_SETU_API
+                VITE_QUDITO_API
               </code>{' '}
               is set, then reload.
             </CardContent>

@@ -1,5 +1,5 @@
-import { DEFAULT_LOCALE, selectPosts } from '@setu/core'
-import type { ContentRow, IndexQuery, PostRow, PostsQuery } from '@setu/core'
+import { DEFAULT_LOCALE, selectPosts } from '@qudito/core'
+import type { ContentRow, IndexQuery, PostRow, PostsQuery } from '@qudito/core'
 import type { QueryAttrs, RunQuery } from './QueryPreview'
 
 // The canvas preview of the Query and Latest Posts blocks (#1245). The published blocks

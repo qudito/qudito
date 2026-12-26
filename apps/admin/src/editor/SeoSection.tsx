@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { resolveSeo } from '@setu/core'
+import { resolveSeo } from '@qudito/core'
 import { useSettings } from '../data/settings-store'
 import { FeaturedImageField } from './FeaturedImageField'
 import { Input } from '@/components/ui/input'
@@ -69,7 +69,7 @@ export function SeoSection({
     onChange(m)
   }
 
-  // Snippet preview — resolve through the SAME @setu/core resolver the site uses, so what the editor
+  // Snippet preview — resolve through the SAME @qudito/core resolver the site uses, so what the editor
   // shows is exactly what ships (title template, site-name suffix, description fallbacks).
   const resolved = resolveSeo(settings, {
     title: seo.title || docTitle,

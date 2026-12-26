@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach } from 'vitest'
-import { contentTypeFor } from '@setu/core'
-import type { ImagePort, VariantSpec } from '@setu/core'
+import { contentTypeFor } from '@qudito/core'
+import type { ImagePort, VariantSpec } from '@qudito/core'
 import { makeTestPng, detectFormat } from './png'
 
 export { makeTestPng, detectFormat } from './png'

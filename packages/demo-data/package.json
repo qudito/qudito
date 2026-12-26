@@ -1,5 +1,5 @@
 {
-  "name": "@setu/demo-data",
+  "name": "@qudito/demo-data",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -20,12 +20,12 @@
     "unseed": "tsx src/cli.ts unseed"
   },
   "dependencies": {
-    "@setu/auth": "workspace:*",
-    "@setu/core": "workspace:*",
-    "@setu/db-sqlite": "workspace:*",
-    "@setu/git-local": "workspace:*",
-    "@setu/image-sharp": "workspace:*",
-    "@setu/storage-local": "workspace:*",
+    "@qudito/auth": "workspace:*",
+    "@qudito/core": "workspace:*",
+    "@qudito/db-sqlite": "workspace:*",
+    "@qudito/git-local": "workspace:*",
+    "@qudito/image-sharp": "workspace:*",
+    "@qudito/storage-local": "workspace:*",
     "zod": "^4.6.6"
   },
   "peerDependencies": {

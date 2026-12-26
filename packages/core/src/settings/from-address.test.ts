@@ -3,8 +3,8 @@ import { sendableFromAddress } from './from-address'
 import { parseSettings, parseSettingsWithWarnings } from './schema'
 
 /**
- * #957: `SETU_FORMS_NOTIFY_FROM` accepted a From header with a display name —
- * `Setu <hello@example.com>`, which is how both transports document one — while
+ * #957: `QUDITO_FORMS_NOTIFY_FROM` accepted a From header with a display name —
+ * `Qudito <hello@example.com>`, which is how both transports document one — while
  * `emailSchema.fromAddress` was `z.string().email()` over the WHOLE value and rejected it. So an
  * operator with a working env var who tried to move it into Settings → Email was told their
  * address was invalid, and got a bare address if they complied.
@@ -20,14 +20,14 @@ describe('sendableFromAddress', () => {
   })
 
   it('accepts the display-name form and keeps the display name', () => {
-    expect(sendableFromAddress('Setu <hello@example.com>')).toBe(
-      'Setu <hello@example.com>'
+    expect(sendableFromAddress('Qudito <hello@example.com>')).toBe(
+      'Qudito <hello@example.com>'
     )
   })
 
   it('accepts a quoted display name', () => {
-    expect(sendableFromAddress('"Setu Mail" <hello@example.com>')).toBe(
-      '"Setu Mail" <hello@example.com>'
+    expect(sendableFromAddress('"Qudito Mail" <hello@example.com>')).toBe(
+      '"Qudito Mail" <hello@example.com>'
     )
   })
 
@@ -41,8 +41,8 @@ describe('sendableFromAddress', () => {
     expect(sendableFromAddress('')).toBeNull()
     expect(sendableFromAddress('   ')).toBeNull()
     expect(sendableFromAddress('not-an-address')).toBeNull()
-    expect(sendableFromAddress('Setu <not-an-address>')).toBeNull()
-    expect(sendableFromAddress('Setu <>')).toBeNull()
+    expect(sendableFromAddress('Qudito <not-an-address>')).toBeNull()
+    expect(sendableFromAddress('Qudito <>')).toBeNull()
   })
 
   // THE security case: a From header is a single line, so a control character anywhere in the
@@ -50,10 +50,10 @@ describe('sendableFromAddress', () => {
   // the whole value unusable. Kill-shot: delete the CONTROL_CHAR guard in from-address.ts and
   // every expectation below flips.
   it('rejects a control character anywhere in the value', () => {
-    expect(sendableFromAddress('Setu\n<hello@example.com>')).toBeNull()
-    expect(sendableFromAddress('Setu\r\nBcc: x@y.co <hello@example.com>')).toBe(
-      null
-    )
+    expect(sendableFromAddress('Qudito\n<hello@example.com>')).toBeNull()
+    expect(
+      sendableFromAddress('Qudito\r\nBcc: x@y.co <hello@example.com>')
+    ).toBe(null)
     // Escapes, not literal control bytes, so the case is visible when reading the file.
     expect(sendableFromAddress('Se\u0000tu <hello@example.com>')).toBeNull()
     // Inside the addr-spec half too, where z.string().email() would have rejected it anyway —
@@ -69,9 +69,9 @@ describe('sendableFromAddress', () => {
 describe('emailSchema.fromAddress shares that rule (#957)', () => {
   it('keeps a stored display-name from-address, with no warning', () => {
     const { settings, warnings } = parseSettingsWithWarnings({
-      email: { fromAddress: 'Setu <hello@example.com>' }
+      email: { fromAddress: 'Qudito <hello@example.com>' }
     })
-    expect(settings.email.fromAddress).toBe('Setu <hello@example.com>')
+    expect(settings.email.fromAddress).toBe('Qudito <hello@example.com>')
     expect(warnings.filter((w) => w.startsWith('email.fromAddress'))).toEqual(
       []
     )
@@ -79,7 +79,7 @@ describe('emailSchema.fromAddress shares that rule (#957)', () => {
 
   it('still drops a malformed stored from-address, with a warning', () => {
     const { settings, warnings } = parseSettingsWithWarnings({
-      email: { fromAddress: 'Setu <not-an-address>' }
+      email: { fromAddress: 'Qudito <not-an-address>' }
     })
     expect(settings.email.fromAddress).toBe('')
     expect(warnings.some((w) => w.startsWith('email.fromAddress'))).toBe(true)
@@ -91,7 +91,7 @@ describe('emailSchema.fromAddress shares that rule (#957)', () => {
   it('drops a stored from-address carrying a control character', () => {
     const { settings, warnings } = parseSettingsWithWarnings({
       email: {
-        fromAddress: 'Setu\r\nBcc: evil@example.com <hello@example.com>'
+        fromAddress: 'Qudito\r\nBcc: evil@example.com <hello@example.com>'
       }
     })
     expect(settings.email.fromAddress).toBe('')

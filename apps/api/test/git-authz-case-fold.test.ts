@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import { createGitApi, writeActionForChanges } from '../src/app'
-import { createMemoryGitPort } from '@setu/git-memory'
-import type { Role } from '@setu/core'
+import { createMemoryGitPort } from '@qudito/git-memory'
+import type { Role } from '@qudito/core'
 import type { ResolveActor } from '../src/auth/resolve-actor'
 
 // #644 — residual of #623/#362: the `PATH_WRITE_ACTION` gate case-folds the request path with

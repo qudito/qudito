@@ -71,7 +71,7 @@ describe('git-local: a failed batch restores the working tree to HEAD (#1155)', 
   })
 
   const seed = (): { dir: string; head: string } => {
-    const d = mkdtempSync(join(tmpdir(), 'setu-git-restore-'))
+    const d = mkdtempSync(join(tmpdir(), 'qudito-git-restore-'))
     cli(d, 'init', '-q', '-b', 'main')
     for (const [p, c] of [
       [EXISTING, 'existing v1\n'],
@@ -264,7 +264,7 @@ describe('git-local: a failed batch restores the working tree to HEAD (#1155)', 
   })
 
   it('a batch on an unborn HEAD (empty repo) that fails removes everything it wrote', async () => {
-    const d = mkdtempSync(join(tmpdir(), 'setu-git-restore-'))
+    const d = mkdtempSync(join(tmpdir(), 'qudito-git-restore-'))
     dir = d
     cli(d, 'init', '-q', '-b', 'main')
     const hook: { current: Fault | undefined } = {

@@ -9,7 +9,7 @@ import {
 
 // #498: the `email` settings group — Git-backed, never holds secrets (epic #497).
 // `fromAddress` is the outbound sender; empty string means "not set, fall back to
-// SETU_FORMS_NOTIFY_FROM" (the precedence itself is server-side — apps/api).
+// QUDITO_FORMS_NOTIFY_FROM" (the precedence itself is server-side — apps/api).
 describe('settings — email', () => {
   it('fills email defaults when absent', () => {
     const s = parseSettings({})
@@ -57,13 +57,13 @@ describe('settings — email', () => {
 })
 
 // #890: `email.provider` — the admin's transport CHOICE (never a credential). Empty string is
-// the default and means "not chosen here, fall back to the SETU_EMAIL_ADAPTER env var", so an
+// the default and means "not chosen here, fall back to the QUDITO_EMAIL_ADAPTER env var", so an
 // existing deployment that never opens the screen behaves exactly as it did before this field
 // existed. The settings-wins-over-env precedence itself is server-side
 // (apps/api/src/capabilities.ts's resolveEmailProvider, pinned order-sensitively by
 // apps/api/test/capabilities.test.ts).
 describe('settings — email.provider', () => {
-  it('defaults to the empty string (= defer to SETU_EMAIL_ADAPTER)', () => {
+  it('defaults to the empty string (= defer to QUDITO_EMAIL_ADAPTER)', () => {
     expect(parseSettings({}).email.provider).toBe('')
     expect(parseSettings({ email: {} }).email.provider).toBe('')
   })

@@ -9,7 +9,7 @@ import './lib/blur-up.css'
 const { src = '', alt = '', caption, align = 'none' } = Astro.props
 const sizes = sizesForAlign(align)
 ---
-<figure class:list={['setu-image', `align-${align}`]}>
+<figure class:list={['qudito-image', `align-${align}`]}>
   <Image src={src} alt={alt} sizes={sizes} />
   {caption && <figcaption>{caption}</figcaption>}
 </figure>

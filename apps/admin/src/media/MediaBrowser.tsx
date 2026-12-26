@@ -4,7 +4,7 @@ import type {
   MediaIndexRow,
   MediaKind,
   MediaSortKey
-} from '@setu/core'
+} from '@qudito/core'
 import { Search } from 'lucide-react'
 import { Input } from '@/components/ui/input'
 import {

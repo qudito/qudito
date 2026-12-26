@@ -2,15 +2,15 @@ import { writeFile } from 'node:fs/promises'
 import { existsSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { join } from 'node:path'
-import { defaultSecurityHeaders, toCloudflareHeadersFile } from '@setu/core'
+import { defaultSecurityHeaders, toCloudflareHeadersFile } from '@qudito/core'
 
 /**
  * The `img-src` extra origin for the CSP: only when media is served from a DIFFERENT origin
- * than the site (e.g. `PUBLIC_SETU_MEDIA=https://media.example.com/media`). A relative media
+ * than the site (e.g. `PUBLIC_QUDITO_MEDIA=https://media.example.com/media`). A relative media
  * path or a same-origin URL needs nothing — `'self'` already covers it. Exported for unit tests.
  *
- * @param {string | undefined} mediaUrl `PUBLIC_SETU_MEDIA` (absolute URL or site-relative path)
- * @param {string | undefined} siteUrl `SETU_SITE_URL` (the build's canonical site origin)
+ * @param {string | undefined} mediaUrl `PUBLIC_QUDITO_MEDIA` (absolute URL or site-relative path)
+ * @param {string | undefined} siteUrl `QUDITO_SITE_URL` (the build's canonical site origin)
  * @returns {string | undefined} the media origin to allow, or undefined when not needed
  */
 export function mediaOriginFor(mediaUrl, siteUrl) {
@@ -68,13 +68,13 @@ export async function emitDefaultHeaders(distRoot, opts = {}) {
  */
 export function securityHeaders() {
   return {
-    name: 'setu:security-headers',
+    name: 'qudito:security-headers',
     hooks: {
       'astro:build:done': async ({ dir, logger }) => {
         await emitDefaultHeaders(fileURLToPath(dir), {
           mediaOrigin: mediaOriginFor(
-            process.env.PUBLIC_SETU_MEDIA,
-            process.env.SETU_SITE_URL
+            process.env.PUBLIC_QUDITO_MEDIA,
+            process.env.QUDITO_SITE_URL
           ),
           logger
         })

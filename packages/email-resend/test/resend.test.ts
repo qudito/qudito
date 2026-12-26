@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest'
-import type { EmailMessage } from '@setu/core'
+import type { EmailMessage } from '@qudito/core'
 import { createResendEmailAdapter } from '../src/index'
 
 describe('resend email adapter', () => {

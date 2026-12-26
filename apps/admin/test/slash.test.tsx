@@ -3,7 +3,7 @@ import { Editor } from '@tiptap/core'
 import StarterKit from '@tiptap/starter-kit'
 import { Callout } from '../src/editor/extensions/Callout'
 import { Passthrough } from '../src/editor/extensions/Passthrough'
-import { createSetuBlock } from '../src/editor/extensions/SetuBlock'
+import { createQuditoBlock } from '../src/editor/extensions/QuditoBlock'
 import { slashBlocks } from '../src/editor/blocks'
 import { registry } from '../src/blocks/registry'
 
@@ -28,13 +28,13 @@ describe('slashBlocks', () => {
     editor.destroy()
   })
 
-  it('a non-callout folder block (Notice) inserts a setuBlock node with the correct tag', () => {
+  it('a non-callout folder block (Notice) inserts a quditoBlock node with the correct tag', () => {
     const editor = new Editor({
       extensions: [
         StarterKit,
         Callout,
         Passthrough,
-        createSetuBlock(registry.blocks)
+        createQuditoBlock(registry.blocks)
       ],
       content: { type: 'doc', content: [{ type: 'paragraph' }] }
     })
@@ -43,7 +43,7 @@ describe('slashBlocks', () => {
     notice!.run(editor, { from: 1, to: 1 })
     const inserted = editor
       .getJSON()
-      .content?.find((n) => n.type === 'setuBlock')
+      .content?.find((n) => n.type === 'quditoBlock')
     expect(inserted).toBeDefined()
     expect(inserted?.attrs?.tag).toBe('notice')
     editor.destroy()

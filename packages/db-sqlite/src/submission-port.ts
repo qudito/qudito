@@ -4,12 +4,12 @@ import Database from 'better-sqlite3'
 import { and, desc, eq, sql } from 'drizzle-orm'
 import { drizzle } from 'drizzle-orm/better-sqlite3'
 import { migrate } from 'drizzle-orm/better-sqlite3/migrator'
-import type { SubmissionPort, Submission, SubmissionInput } from '@setu/core'
+import type { SubmissionPort, Submission, SubmissionInput } from '@qudito/core'
 import {
   foldForSearch,
   normalizeSubmissionPage,
   selectDistinctForms
-} from '@setu/core'
+} from '@qudito/core'
 import { submissions } from './schema'
 
 const migrationsFolder = join(
@@ -20,7 +20,7 @@ const migrationsFolder = join(
 type Row = typeof submissions.$inferSelect
 
 /** SQL function name for core's `foldForSearch`, registered per connection. */
-const FOLD_FN = 'setu_fold'
+const FOLD_FN = 'qudito_fold'
 
 /** Escape LIKE's metacharacters so `q` matches literally under `ESCAPE '\\'`.
  *  The backslash is escaped too, or a literal one in q would escape the next char. */

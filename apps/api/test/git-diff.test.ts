@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import { createGitApi } from '../src/app'
-import { createMemoryGitPort } from '@setu/git-memory'
-import type { DiffPathEntry } from '@setu/core'
+import { createMemoryGitPort } from '@qudito/git-memory'
+import type { DiffPathEntry } from '@qudito/core'
 
 const author = { name: 'T', email: 't@x.com' }
 

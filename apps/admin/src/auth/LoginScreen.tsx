@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import * as z from 'zod'
-import { mountCaptcha } from '@setu/blocks/mount-captcha'
+import { mountCaptcha } from '@qudito/blocks/mount-captcha'
 import {
   Card,
   CardContent,
@@ -73,7 +73,7 @@ function mapResetRequestError(error: AuthClientError): string {
   return "Couldn't send the reset email — please try again."
 }
 
-/** The Setu wordmark atop both login-flow cards — extracted so the forgot-password card shares
+/** The Qudito wordmark atop both login-flow cards — extracted so the forgot-password card shares
  *  the sign-in card's exact header chrome instead of forking a lookalike. */
 function Wordmark() {
   return (
@@ -213,7 +213,7 @@ function ForgotPasswordCard({
         <CardTitle className="text-xl">Reset your password</CardTitle>
         <CardDescription>
           {capabilitiesUnknown
-            ? 'Couldn’t check whether password reset is available — the Setu API didn’t answer. Try again in a moment.'
+            ? 'Couldn’t check whether password reset is available — the Qudito API didn’t answer. Try again in a moment.'
             : !deliverable
               ? 'Password reset isn’t configured for this site — contact your site administrator.'
               : sent
@@ -414,7 +414,7 @@ export function LoginScreen() {
       <Card className="w-full max-w-sm">
         <CardHeader className="items-center text-center">
           <Wordmark />
-          <CardTitle className="text-xl">Sign in to Setu</CardTitle>
+          <CardTitle className="text-xl">Sign in to Qudito</CardTitle>
           <CardDescription>
             Enter your email and password to continue.
           </CardDescription>

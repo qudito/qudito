@@ -1,4 +1,4 @@
-import type { MediaRecord } from '@setu/core'
+import type { MediaRecord } from '@qudito/core'
 import { apiFetch } from '../lib/api-fetch'
 
 /** The request never reached the server (offline, api down, DNS, CORS) — so there is

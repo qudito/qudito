@@ -1,8 +1,8 @@
 /** Behavioural contract suite every content pack must pass (#511) — the same ports
- *  pattern as `@setu/storage-testing` et al.: packs import this from their own vitest
+ *  pattern as `@qudito/storage-testing` et al.: packs import this from their own vitest
  *  file and run it against a small local dataset (fixtures — never the network).
  *
- *  Exported on the `@setu/demo-data/contract-suite` subpath (not the main barrel) so
+ *  Exported on the `@qudito/demo-data/contract-suite` subpath (not the main barrel) so
  *  runtime consumers of packs never pull vitest into their module graph.
  */
 import { describe, it, expect } from 'vitest'

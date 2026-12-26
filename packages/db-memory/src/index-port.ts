@@ -3,7 +3,7 @@ import type {
   IndexMeta,
   IndexPort,
   IndexQuery
-} from '@setu/core'
+} from '@qudito/core'
 import {
   runQuery,
   selectIndexStats,
@@ -15,7 +15,7 @@ import {
   selectEntriesByCategory,
   selectEntriesByTag,
   selectAuditSummary
-} from '@setu/core'
+} from '@qudito/core'
 
 /** In-memory IndexPort (Map-backed). Value semantics via structuredClone. */
 export function createMemoryIndexPort(): IndexPort {

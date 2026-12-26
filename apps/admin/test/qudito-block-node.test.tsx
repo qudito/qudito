@@ -1,15 +1,15 @@
-// apps/admin/test/setu-block-node.test.tsx
+// apps/admin/test/qudito-block-node.test.tsx
 import { describe, it, expect, afterEach } from 'vitest'
 import { render, screen, cleanup } from '@testing-library/react'
 import { useEditor, EditorContent } from '@tiptap/react'
 import StarterKit from '@tiptap/starter-kit'
 import { z } from 'zod'
-import type { ResolvedBlock } from '@setu/core'
+import type { ResolvedBlock } from '@qudito/core'
 import {
-  createSetuBlock,
+  createQuditoBlock,
   resolveMediaAttrs
-} from '../src/editor/extensions/SetuBlock'
-import { Notice, Section } from '@setu/blocks'
+} from '../src/editor/extensions/QuditoBlock'
+import { Notice, Section } from '@qudito/blocks'
 
 afterEach(cleanup)
 
@@ -43,12 +43,12 @@ function Harness({
 }) {
   const editor = useEditor({
     immediatelyRender: false,
-    extensions: [StarterKit, createSetuBlock([notice, widget])],
+    extensions: [StarterKit, createQuditoBlock([notice, widget])],
     content: {
       type: 'doc',
       content: [
         {
-          type: 'setuBlock',
+          type: 'quditoBlock',
           attrs: { tag, mdAttrs: {} },
           content: [{ type: 'paragraph' }]
         }
@@ -59,7 +59,7 @@ function Harness({
   return <EditorContent editor={editor} />
 }
 
-describe('setuBlock node view', () => {
+describe('quditoBlock node view', () => {
   it('renders the block label and body chrome for a known tag', async () => {
     render(<Harness tag="notice" onReady={() => {}} />)
     // The label is shown in the block head
@@ -72,17 +72,17 @@ describe('setuBlock node view', () => {
     expect(await screen.findByText('ghost')).toBeInTheDocument() // label falls back to the tag
     expect(document.querySelector('.block-props')).toBeNull()
   })
-  it('the setuBlock round-trips mdAttrs through getJSON unchanged', async () => {
+  it('the quditoBlock round-trips mdAttrs through getJSON unchanged', async () => {
     let getJSON: () => unknown = () => ({})
     function HarnessWithAttrs() {
       const editor = useEditor({
         immediatelyRender: false,
-        extensions: [StarterKit, createSetuBlock([notice])],
+        extensions: [StarterKit, createQuditoBlock([notice])],
         content: {
           type: 'doc',
           content: [
             {
-              type: 'setuBlock',
+              type: 'quditoBlock',
               attrs: {
                 tag: 'notice',
                 mdAttrs: { tone: 'warn', title: 'Hello' }
@@ -103,12 +103,12 @@ describe('setuBlock node view', () => {
         attrs?: { mdAttrs?: Record<string, unknown> }
       }>
     }
-    const block = json.content.find((n) => n.type === 'setuBlock')
+    const block = json.content.find((n) => n.type === 'quditoBlock')
     expect(block?.attrs?.mdAttrs).toEqual({ tone: 'warn', title: 'Hello' })
   })
 })
 
-describe('setuBlock node view — real core rendering', () => {
+describe('quditoBlock node view — real core rendering', () => {
   it("renders the block's real React core in-canvas when a core is registered", async () => {
     const noticeBlock: ResolvedBlock = {
       tag: 'notice',
@@ -124,13 +124,13 @@ describe('setuBlock node view — real core rendering', () => {
         immediatelyRender: false,
         extensions: [
           StarterKit,
-          createSetuBlock([noticeBlock], { notice: Notice })
+          createQuditoBlock([noticeBlock], { notice: Notice })
         ],
         content: {
           type: 'doc',
           content: [
             {
-              type: 'setuBlock',
+              type: 'quditoBlock',
               attrs: {
                 tag: 'notice',
                 mdAttrs: { tone: 'success', title: 'Hi' }
@@ -151,7 +151,7 @@ describe('setuBlock node view — real core rendering', () => {
   })
 })
 
-describe('setuBlock media-prop resolution (section background image)', () => {
+describe('quditoBlock media-prop resolution (section background image)', () => {
   it('resolveMediaAttrs prefixes media-hinted props with the API origin and leaves the rest', () => {
     const out = resolveMediaAttrs(
       { image: '/media/2026/06/cat.jpg', background: 'soft' },
@@ -176,7 +176,7 @@ describe('setuBlock media-prop resolution (section background image)', () => {
   })
 })
 
-describe('setuBlock node view — section core', () => {
+describe('quditoBlock node view — section core', () => {
   it('renders the real section band (background + padding classes) around the editable body', async () => {
     const sectionBlock: ResolvedBlock = {
       tag: 'section',
@@ -188,7 +188,7 @@ describe('setuBlock node view — section core', () => {
         padding: z.enum(['none', 'sm', 'md', 'lg']).default('md'),
         width: z.enum(['none', 'wide', 'full']).default('none')
       }),
-      component: '@setu/blocks/section.astro',
+      component: '@qudito/blocks/section.astro',
       editor: { label: 'Section', controls: { image: 'media' } }
     }
     function HarnessSection() {
@@ -196,13 +196,13 @@ describe('setuBlock node view — section core', () => {
         immediatelyRender: false,
         extensions: [
           StarterKit,
-          createSetuBlock([sectionBlock], { section: Section })
+          createQuditoBlock([sectionBlock], { section: Section })
         ],
         content: {
           type: 'doc',
           content: [
             {
-              type: 'setuBlock',
+              type: 'quditoBlock',
               attrs: {
                 tag: 'section',
                 mdAttrs: { background: 'soft', padding: 'lg', width: 'wide' }

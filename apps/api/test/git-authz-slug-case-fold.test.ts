@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import { createGitApi, writeActionForChanges } from '../src/app'
-import { createMemoryGitPort } from '@setu/git-memory'
-import type { Role } from '@setu/core'
+import { createMemoryGitPort } from '@qudito/git-memory'
+import type { Role } from '@qudito/core'
 import type { ResolveActor } from '../src/auth/resolve-actor'
 
 // #648 — the residual #647 left open and asserted as a KNOWN GAP rather than assumed closed.

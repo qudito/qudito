@@ -1,11 +1,11 @@
 import { describe, it, expect, vi } from 'vitest'
 import { render, screen, fireEvent, waitFor } from '@testing-library/react'
-import { createMediaIndexService } from '@setu/core'
-import { createMemoryMediaIndexPort } from '@setu/db-memory'
+import { createMediaIndexService } from '@qudito/core'
+import { createMemoryMediaIndexPort } from '@qudito/db-memory'
 import { MediaIndexProvider } from '../src/data/media-index-store'
 import { NotificationProvider } from '../src/ui/notify'
 import { MediaPickerModal } from '../src/editor/MediaPickerModal'
-import type { MediaRecord } from '@setu/core'
+import type { MediaRecord } from '@qudito/core'
 
 // An upload that always rejects, so we can assert the modal SURFACES the failure
 // (rather than swallowing it to console.error — the #756 regression).

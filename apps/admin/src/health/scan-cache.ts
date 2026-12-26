@@ -1,4 +1,4 @@
-import type { AuditScanData } from '@setu/core'
+import type { AuditScanData } from '@qudito/core'
 
 /** The last Site Health content scan, cached on THIS machine (#593). The scan is
  *  derived, on-demand data (like Yoast/Screaming Frog's crawl) — not content — so
@@ -10,7 +10,7 @@ export interface CachedScan {
   scan: AuditScanData
 }
 
-const KEY = 'setu.sitehealth.scan'
+const KEY = 'qudito.sitehealth.scan'
 
 export function loadCachedScan(): CachedScan | null {
   try {

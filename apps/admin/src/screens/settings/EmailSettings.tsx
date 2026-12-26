@@ -3,8 +3,8 @@ import {
   parseSettings,
   DEFAULT_SETTINGS,
   sendableFromAddress
-} from '@setu/core'
-import type { EmailSettings as EmailValues } from '@setu/core'
+} from '@qudito/core'
+import type { EmailSettings as EmailValues } from '@qudito/core'
 import { useServices, OWNER_AUTHOR } from '../../data/store'
 import { useNotify } from '../../ui/notify'
 import { connectionError } from '../../ui/error-message'
@@ -32,13 +32,13 @@ import {
 } from '@/components/ui/select'
 
 const SETTINGS_PATH = 'settings.json'
-const apiBase = import.meta.env.VITE_SETU_API ?? ''
+const apiBase = import.meta.env.VITE_QUDITO_API ?? ''
 
 type TransportId = 'console' | 'resend' | 'smtp'
 
 /** Mirrors apps/api/src/email.ts's EmailStatus — presence booleans only, never key material. */
 interface EmailStatus {
-  /** The RESOLVED provider selection (settings win, SETU_EMAIL_ADAPTER is the fallback). */
+  /** The RESOLVED provider selection (settings win, QUDITO_EMAIL_ADAPTER is the fallback). */
   transport: string
   /** Which of the two chose it — drives the "chosen here / from the environment" hint. */
   providerSource: 'settings' | 'env' | 'default'
@@ -48,7 +48,7 @@ interface EmailStatus {
   effectiveTransport: TransportId
   deliverable: boolean
   mode: string
-  /** #953: `problem` says why a SET `SETU_FORMS_NOTIFY_FROM` was rejected. Without it this screen
+  /** #953: `problem` says why a SET `QUDITO_FORMS_NOTIFY_FROM` was rejected. Without it this screen
    *  rendered "not set — add one below…" over an env var that IS set, which #942 turned from a
    *  half-truth into a flat falsehood by making the rejected value resolve to null. */
   from: {
@@ -83,14 +83,14 @@ const isTransportId = (v: string): v is TransportId =>
   v === 'console' || v === 'resend' || v === 'smtp'
 
 const FROM_ERROR =
-  'Enter a valid email address, e.g. hello@example.com — or Setu <hello@example.com> to include a display name.'
+  'Enter a valid email address, e.g. hello@example.com — or Qudito <hello@example.com> to include a display name.'
 /**
  * #957: the same rule the settings schema and the api resolver use, not a third copy of it. The
  * field used to be `z.union([z.literal(''), z.string().email()])` over the whole value, so it
- * refused `Setu <hello@example.com>` — the display-name form both transports document, and the one
- * an operator moving a working `SETU_FORMS_NOTIFY_FROM` into Settings already had.
+ * refused `Qudito <hello@example.com>` — the display-name form both transports document, and the one
+ * an operator moving a working `QUDITO_FORMS_NOTIFY_FROM` into Settings already had.
  *
- * Empty is a valid stored value: "not set here — fall back to SETU_FORMS_NOTIFY_FROM". The
+ * Empty is a valid stored value: "not set here — fall back to QUDITO_FORMS_NOTIFY_FROM". The
  * comparison is `=== v` so the field accepts only what would actually be SENT, matching
  * `emailSchema.fromAddress`; the caller passes the trimmed value, so padding is not a rejection the
  * admin can hit. Pinned by apps/admin/test/email-settings.test.tsx ("accepts a from-address with a
@@ -132,7 +132,7 @@ function ProviderStatus({
   failed: boolean
   onRetry: () => void
   /** The transport shown in the picker — the pending settings value, falling back to whatever
-   *  the server currently resolves (which may come from SETU_EMAIL_ADAPTER). */
+   *  the server currently resolves (which may come from QUDITO_EMAIL_ADAPTER). */
   provider: string
   onProviderChange: (next: TransportId) => void
   providerDirty: boolean
@@ -150,7 +150,7 @@ function ProviderStatus({
         ) : failed || status === null ? (
           <div className="space-y-2">
             <p className="text-sm text-destructive">
-              Couldn&rsquo;t load email delivery status. The Setu API may be
+              Couldn&rsquo;t load email delivery status. The Qudito API may be
               unreachable.
             </p>
             <Button type="button" variant="outline" size="sm" onClick={onRetry}>
@@ -195,8 +195,8 @@ function ProviderStatus({
                   {status.providerSource === 'settings'
                     ? 'Chosen here, in Settings.'
                     : status.providerSource === 'env'
-                      ? 'Currently set by the server’s SETU_EMAIL_ADAPTER variable — choosing one here overrides it.'
-                      : 'No provider configured anywhere yet — Setu defaults to the console.'}
+                      ? 'Currently set by the server’s QUDITO_EMAIL_ADAPTER variable — choosing one here overrides it.'
+                      : 'No provider configured anywhere yet — Qudito defaults to the console.'}
                 </p>
               )}
             </div>
@@ -247,7 +247,7 @@ function ProviderStatus({
               </StatusRow>
             )}
             {status.transport === 'smtp' && (
-              <StatusRow label="SMTP connection (SETU_SMTP_*)">
+              <StatusRow label="SMTP connection (QUDITO_SMTP_*)">
                 {status.secrets.smtpConfigured
                   ? 'configured via env ✓'
                   : 'not configured ✗'}
@@ -259,14 +259,14 @@ function ProviderStatus({
                 ? `${status.from.effective} — from ${
                     status.from.source === 'settings'
                       ? 'Settings (this screen)'
-                      : 'the server environment (SETU_FORMS_NOTIFY_FROM)'
+                      : 'the server environment (QUDITO_FORMS_NOTIFY_FROM)'
                   }`
                 : status.from.problem !== null
                   ? // #953: "not set" would be affirmatively FALSE here — the server variable is
                     // set, it was rejected. The reason goes in the destructive line below, in the
                     // same register as the SMTP/Resend "selected but not usable" lines.
                     'set on the server, but not usable'
-                  : 'not set — add one below, or set SETU_FORMS_NOTIFY_FROM on the server'}
+                  : 'not set — add one below, or set QUDITO_FORMS_NOTIFY_FROM on the server'}
             </StatusRow>
             {status.from.problem !== null && (
               <p className="text-sm text-destructive">
@@ -398,7 +398,7 @@ export function EmailSettings() {
         templatesFingerprint(published.templates))
 
   // #890: what the picker shows. The stored value wins when set; otherwise the server's
-  // resolved selection (which came from SETU_EMAIL_ADAPTER) — so an instance that has never
+  // resolved selection (which came from QUDITO_EMAIL_ADAPTER) — so an instance that has never
   // used this screen still shows the transport it is actually using, rather than a blank
   // control claiming nothing is configured.
   const shownProvider = values.provider || (status?.transport ?? '')
@@ -557,9 +557,11 @@ export function EmailSettings() {
             <p id="email-from-help" className="text-xs text-muted-foreground">
               The sender for every email this site sends — password resets and
               form notifications. Write{' '}
-              <code className="font-mono">Setu &lt;hello@example.com&gt;</code>{' '}
+              <code className="font-mono">
+                Qudito &lt;hello@example.com&gt;
+              </code>{' '}
               to show a name beside the address. Overrides the server&rsquo;s
-              SETU_FORMS_NOTIFY_FROM variable; leave empty to fall back to it.
+              QUDITO_FORMS_NOTIFY_FROM variable; leave empty to fall back to it.
             </p>
           </div>
           <p className="text-xs text-muted-foreground">

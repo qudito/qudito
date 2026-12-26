@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import type { ResolvedControl } from '@setu/core'
+import type { ResolvedControl } from '@qudito/core'
 import { Label } from '@/components/ui/label'
 import { controlRegistry } from './controls/registry'
 import { humanizeLabel } from './humanize-label'

@@ -11,7 +11,7 @@ import { apiFetch } from '@/lib/api-fetch'
 import { BUILT_IN_COLLECTIONS } from './collections'
 import type { CollectionDescriptor } from './collections'
 
-const apiBase = import.meta.env.VITE_SETU_API ?? ''
+const apiBase = import.meta.env.VITE_QUDITO_API ?? ''
 
 // Function-property syntax (not method syntax): consumers destructure `reload`; method
 // syntax trips unbound-method at every call site. Same reason as taxonomy-store.tsx.

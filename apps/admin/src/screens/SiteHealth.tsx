@@ -4,8 +4,8 @@ import type {
   HealthCategory,
   HealthState,
   RubricItem
-} from '@setu/core'
-import { RUBRIC } from '@setu/core'
+} from '@qudito/core'
+import { RUBRIC } from '@qudito/core'
 import { PageHeader } from '../shell/PageHeader'
 import { PageBody } from '../shell/PageBody'
 import { Badge } from '@/components/ui/badge'
@@ -364,7 +364,7 @@ export function SiteHealthView({
       <ProbePanel probe={probe} probeState={probeState} />
       <SectionApplicabilityPanel health={health} toggle={toggle} />
       <Section title="Fix now (you)" results={fixNow} toggle={toggle} />
-      <Section title="On Setu's roadmap" results={roadmap} toggle={toggle} />
+      <Section title="On Qudito's roadmap" results={roadmap} toggle={toggle} />
       <Section title="To verify (you)" results={toVerify} toggle={toggle} />
       <Section title="Passing" results={passing} toggle={toggle} />
       <Section title="Not applicable" results={notApplicable} toggle={toggle} />

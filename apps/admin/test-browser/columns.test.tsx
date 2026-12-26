@@ -10,7 +10,7 @@ import { Callout } from '../src/editor/extensions/Callout'
 import { selectedBlockOf } from '../src/editor/useSelectedBlock'
 // The real block stylesheet — the grid-paint assertion below tests the actual CSS
 // the canvas (and site) load, not a test-local imitation.
-import '@setu/blocks/columns.css'
+import '@qudito/blocks/columns.css'
 
 // ---------------------------------------------------------------------------------
 // Columns (#181) — the first MULTI-SLOT nested container (Shape B, #121). Real-browser
@@ -40,7 +40,7 @@ function Harness({ content }: { content: JSONContent }) {
     extensions: [StarterKit, Callout, Columns, Column],
     content,
     editorProps: {
-      attributes: { class: 'setu-prose', 'aria-label': 'Content editor' }
+      attributes: { class: 'qudito-prose', 'aria-label': 'Content editor' }
     }
   })
   currentEditor = editor

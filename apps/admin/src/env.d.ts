@@ -6,10 +6,10 @@
 // casts are cleaned up alongside (typescript-eslint's `no-unnecessary-type-assertion`
 // flags a cast that no longer changes the expression's type).
 interface ImportMetaEnv {
-  /** The @setu/api origin (set by `pnpm dev`; see root package.json). */
-  readonly VITE_SETU_API?: string
-  /** The @setu/site origin, used for "View on site" links. */
-  readonly VITE_SETU_SITE?: string
+  /** The @qudito/api origin (set by `pnpm dev`; see root package.json). */
+  readonly VITE_QUDITO_API?: string
+  /** The @qudito/site origin, used for "View on site" links. */
+  readonly VITE_QUDITO_SITE?: string
 }
 
 interface ImportMeta {
@@ -19,4 +19,4 @@ interface ImportMeta {
 /** Git branch of the checkout this bundle was served from, injected by vite (#779).
  *  Empty string in `vite build` output — the dev badge is dev-only and carries no branch or
  *  path information into a production bundle. */
-declare const __SETU_DEV_BRANCH__: string
+declare const __QUDITO_DEV_BRANCH__: string

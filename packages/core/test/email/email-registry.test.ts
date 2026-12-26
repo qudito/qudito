@@ -121,13 +121,13 @@ describe('shipped defaults are byte-identical to the pre-#499 output', () => {
       {},
       passwordResetValues({ url })
     )
-    expect(out.subject).toBe('Reset your Setu password')
+    expect(out.subject).toBe('Reset your Qudito password')
     expect(out.html)
-      .toBe(`<p>We received a request to reset the password for your Setu account.</p>
+      .toBe(`<p>We received a request to reset the password for your Qudito account.</p>
 <p><a href="${url}">Reset your password</a></p>
 <p>This link will expire soon. If you didn't request this, you can safely ignore this email.</p>`)
     expect(out.text)
-      .toBe(`We received a request to reset the password for your Setu account.
+      .toBe(`We received a request to reset the password for your Qudito account.
 
 Reset your password: ${url}
 
@@ -192,7 +192,7 @@ describe('override resolution', () => {
       { subject: '', html: '   \n  ' },
       values
     )
-    expect(out.subject).toBe('Reset your Setu password')
+    expect(out.subject).toBe('Reset your Qudito password')
     expect(out.html).toContain('We received a request')
   })
 
@@ -211,7 +211,7 @@ describe('override resolution', () => {
       { subject: 'x'.repeat(EMAIL_TEMPLATE_MAX_SUBJECT + 1) },
       values
     )
-    expect(out.subject).toBe('Reset your Setu password')
+    expect(out.subject).toBe('Reset your Qudito password')
   })
 
   it('a non-string field falls back to the default', () => {
@@ -220,7 +220,7 @@ describe('override resolution', () => {
       { subject: 42 as unknown as string },
       values
     )
-    expect(out.subject).toBe('Reset your Setu password')
+    expect(out.subject).toBe('Reset your Qudito password')
   })
 
   it('one bad field does not take the good ones with it', () => {
@@ -229,7 +229,7 @@ describe('override resolution', () => {
       { subject: '', html: '<p>Custom {{reset_url}}</p>' },
       values
     )
-    expect(out.subject).toBe('Reset your Setu password')
+    expect(out.subject).toBe('Reset your Qudito password')
     expect(out.html).toBe('<p>Custom https://x/reset</p>')
   })
 })
@@ -250,7 +250,7 @@ describe('the render-time floor', () => {
       { subject: '{{Reset_Url}}' },
       values
     )
-    expect(out.subject).toBe('Reset your Setu password')
+    expect(out.subject).toBe('Reset your Qudito password')
   })
 
   // The shapes that strip to nothing are the ones the grammar MATCHES (`\w+`) but cannot resolve.
@@ -260,7 +260,7 @@ describe('the render-time floor', () => {
     expect(
       renderEmailTemplate(PASSWORD_RESET_EMAIL, { subject: '{{nope}}' }, values)
         .subject
-    ).toBe('Reset your Setu password')
+    ).toBe('Reset your Qudito password')
   })
 
   // A token that IS in the vocabulary but has no value renders as nothing too, so the floor
@@ -271,7 +271,7 @@ describe('the render-time floor', () => {
       { subject: '{{user_name}}' },
       passwordResetValues({ url: 'https://x/reset' })
     )
-    expect(out.subject).toBe('Reset your Setu password')
+    expect(out.subject).toBe('Reset your Qudito password')
   })
 
   it('a subject that survives the render is still the admin’s', () => {
@@ -330,7 +330,7 @@ describe('the render-time floor', () => {
       { subject: '{{Reset_Url}}', html: '<p>Custom {{reset_url}}</p>' },
       values
     )
-    expect(out.subject).toBe('Reset your Setu password')
+    expect(out.subject).toBe('Reset your Qudito password')
     expect(out.html).toBe('<p>Custom https://x/reset</p>')
   })
 
@@ -618,11 +618,11 @@ describe('the shipped defaults’ rendered preview', () => {
 
   const EXPECTED: Record<string, RenderedEmail> = {
     'password-reset': {
-      subject: 'Reset your Setu password',
-      html: `<p>We received a request to reset the password for your Setu account.</p>
+      subject: 'Reset your Qudito password',
+      html: `<p>We received a request to reset the password for your Qudito account.</p>
 <p><a href="${RESET_URL}">Reset your password</a></p>
 <p>This link will expire soon. If you didn't request this, you can safely ignore this email.</p>`,
-      text: `We received a request to reset the password for your Setu account.
+      text: `We received a request to reset the password for your Qudito account.
 
 Reset your password: ${RESET_URL}
 

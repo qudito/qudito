@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { format } from 'date-fns'
 import { Calendar as CalendarIcon, X } from 'lucide-react'
-import { parseFrontmatterDate, formatFrontmatterDate } from '@setu/core'
+import { parseFrontmatterDate, formatFrontmatterDate } from '@qudito/core'
 import { Button } from '@/components/ui/button'
 import {
   Popover,

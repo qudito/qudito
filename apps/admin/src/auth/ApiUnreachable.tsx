@@ -20,7 +20,7 @@ export const AUTO_RETRY_DELAYS_MS = [2000, 4000, 8000, 15000, 30000] as const
  *  `/api/capabilities` read (#1165), and Bootstrap for a failed startup read (#1181), so one outage
  *  looks the same — and recovers on its own — whichever request hit it first. Distinct from
  *  AuthNotConfigured on purpose: a failed read says nothing about how the server is configured, so
- *  telling the visitor to set SETU_AUTH_SECRET would send them to fix the wrong thing. Same card
+ *  telling the visitor to set QUDITO_AUTH_SECRET would send them to fix the wrong thing. Same card
  *  layout as AuthNotConfigured; offers Retry and also retries itself with backoff. Exercised by
  *  apps/admin/test/session-gate.test.tsx ("API unreachable" cases) and
  *  apps/admin/test/bootstrap-api-unreachable.test.tsx. */
@@ -77,7 +77,7 @@ export function ApiUnreachable({
     <div className="flex min-h-svh items-center justify-center p-6">
       <Card className="w-full max-w-md" role="alert">
         <CardHeader className="text-center">
-          <CardTitle>Can&apos;t reach the Setu API</CardTitle>
+          <CardTitle>Can&apos;t reach the Qudito API</CardTitle>
           <CardDescription>{description}</CardDescription>
         </CardHeader>
         <CardContent className="grid gap-4 text-center text-sm text-muted-foreground">

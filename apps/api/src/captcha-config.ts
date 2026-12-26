@@ -1,7 +1,7 @@
-import { createNoopCaptcha, type CaptchaPort } from '@setu/core'
-import { createTurnstileCaptcha } from '@setu/captcha-turnstile'
-import { createRecaptchaCaptcha } from '@setu/captcha-recaptcha'
-import { resolveSetuMode } from './config'
+import { createNoopCaptcha, type CaptchaPort } from '@qudito/core'
+import { createTurnstileCaptcha } from '@qudito/captcha-turnstile'
+import { createRecaptchaCaptcha } from '@qudito/captcha-recaptcha'
+import { resolveQuditoMode } from './config'
 import { noCaptchaProviderNotice } from './captcha-notice'
 import {
   SUPPORTED_CAPTCHA_PROVIDERS,
@@ -20,12 +20,12 @@ const ENV_NAMES: Record<
   { secret: string; siteKey: string }
 > = {
   turnstile: {
-    secret: 'SETU_TURNSTILE_SECRET',
-    siteKey: 'SETU_TURNSTILE_SITE_KEY'
+    secret: 'QUDITO_TURNSTILE_SECRET',
+    siteKey: 'QUDITO_TURNSTILE_SITE_KEY'
   },
   recaptcha: {
-    secret: 'SETU_RECAPTCHA_SECRET',
-    siteKey: 'SETU_RECAPTCHA_SITE_KEY'
+    secret: 'QUDITO_RECAPTCHA_SECRET',
+    siteKey: 'QUDITO_RECAPTCHA_SITE_KEY'
   }
 }
 
@@ -51,7 +51,7 @@ export function captchaSecretEnvName(provider: CaptchaProviderId): string {
   return ENV_NAMES[provider].secret
 }
 
-/** `SETU_RECAPTCHA_MIN_SCORE`: unset or blank → `undefined` (the adapter's 0.5 default applies);
+/** `QUDITO_RECAPTCHA_MIN_SCORE`: unset or blank → `undefined` (the adapter's 0.5 default applies);
  *  otherwise a plain decimal in [0, 1]. Anything else throws — a typo here must not silently become
  *  0 (accept everything) the way `Number('')` did. */
 export function parseRecaptchaMinScore(
@@ -62,7 +62,7 @@ export function parseRecaptchaMinScore(
   const n = /^\d+(\.\d+)?$|^\.\d+$/.test(trimmed) ? Number(trimmed) : NaN
   if (!Number.isFinite(n) || n < 0 || n > 1)
     throw new CaptchaConfigError(
-      `SETU_RECAPTCHA_MIN_SCORE must be a number from 0 to 1 (got "${trimmed}"). ` +
+      `QUDITO_RECAPTCHA_MIN_SCORE must be a number from 0 to 1 (got "${trimmed}"). ` +
         'Unset it to use the default of 0.5.'
     )
   return n
@@ -70,22 +70,22 @@ export function parseRecaptchaMinScore(
 
 /** Read and validate captcha config. Throws `CaptchaConfigError` for an unsupported provider
  *  (including `recaptcha-v3`, which is not wired end to end yet — #1175) or an invalid
- *  `SETU_RECAPTCHA_MIN_SCORE`. A provider with an unset secret is NOT an error here: what that
+ *  `QUDITO_RECAPTCHA_MIN_SCORE`. A provider with an unset secret is NOT an error here: what that
  *  means depends on the topology, and `createFormsCaptcha` decides it. */
 export function resolveCaptchaConfig(env: CaptchaEnv): CaptchaConfig {
-  parseRecaptchaMinScore(env.SETU_RECAPTCHA_MIN_SCORE)
-  const raw = (env.SETU_CAPTCHA_PROVIDER ?? '').trim()
+  parseRecaptchaMinScore(env.QUDITO_RECAPTCHA_MIN_SCORE)
+  const raw = (env.QUDITO_CAPTCHA_PROVIDER ?? '').trim()
   if (raw === '') return { provider: null }
   const supported = SUPPORTED_CAPTCHA_PROVIDERS.join(' | ')
   if (raw === 'recaptcha-v3')
     throw new CaptchaConfigError(
-      'SETU_CAPTCHA_PROVIDER=recaptcha-v3 is not supported yet: the contact form and the admin ' +
+      'QUDITO_CAPTCHA_PROVIDER=recaptcha-v3 is not supported yet: the contact form and the admin ' +
         'sign-in screen render only checkbox-style widgets, so a v3 site cannot produce a token. ' +
         `Use one of: ${supported} (reCAPTCHA v2 is "recaptcha").`
     )
   if (!(SUPPORTED_CAPTCHA_PROVIDERS as readonly string[]).includes(raw))
     throw new CaptchaConfigError(
-      `SETU_CAPTCHA_PROVIDER="${raw}" is not a supported provider. Use one of: ${supported}, ` +
+      `QUDITO_CAPTCHA_PROVIDER="${raw}" is not a supported provider. Use one of: ${supported}, ` +
         'or unset it.'
     )
   const provider = raw as CaptchaProviderId
@@ -105,7 +105,7 @@ const rejectAll: CaptchaPort = {
 /** The CaptchaPort `POST /forms/submit` verifies with.
  *
  *  - no provider → pass-through, with the #918 notice outside local mode (captcha-notice.ts);
- *  - provider selected, secret unset → REJECT every submission, unless `resolveSetuMode(env)` is
+ *  - provider selected, secret unset → REJECT every submission, unless `resolveQuditoMode(env)` is
  *    'local'. Keyed on the mode rather than NODE_ENV for the same reason as the #918 branch: the
  *    api's start script sets no NODE_ENV, so a NODE_ENV check passed everything through on a plain
  *    self-hosted boot;
@@ -125,18 +125,18 @@ export function createFormsCaptcha(
   }
   if (!config.secret) {
     const secretEnv = captchaSecretEnvName(config.provider)
-    if (resolveSetuMode(env) === 'local') {
+    if (resolveQuditoMode(env) === 'local') {
       log.warn(
         `[captcha] provider "${config.provider}" is selected but ${secretEnv} is unset — local ` +
           'mode, so form submissions pass through unverified and sign-in/password reset run ' +
-          'without captcha. Any other SETU_MODE rejects every submission in this state.'
+          'without captcha. Any other QUDITO_MODE rejects every submission in this state.'
       )
       return createNoopCaptcha()
     }
     log.error(
       `[captcha] provider "${config.provider}" is selected but ${secretEnv} is unset — ` +
         'rejecting every form submission until it is set. Sign-in and password reset run ' +
-        `without captcha in this state. Set ${secretEnv}, or unset SETU_CAPTCHA_PROVIDER.`
+        `without captcha in this state. Set ${secretEnv}, or unset QUDITO_CAPTCHA_PROVIDER.`
     )
     return rejectAll
   }

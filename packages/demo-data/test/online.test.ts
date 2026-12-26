@@ -9,7 +9,7 @@ import { createAicPack, fetchAicSample } from '../src/index'
  *  public API. Excluded by default — every other test in this package is
  *  fixture-only. Run with:
  *
- *      DEMO_DATA_ONLINE=1 pnpm --filter @setu/demo-data test
+ *      DEMO_DATA_ONLINE=1 pnpm --filter @qudito/demo-data test
  */
 describe.runIf(process.env.DEMO_DATA_ONLINE === '1')(
   'online: real AIC API through the pack',

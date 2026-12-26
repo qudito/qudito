@@ -8,14 +8,14 @@ import { seedUsers, E2E_USERS, type E2ERole } from '../lib/seed-users'
 import { authDir, storageStateFor } from '../lib/auth-state'
 
 const dirname = path.dirname(fileURLToPath(import.meta.url))
-// The api opened SETU_SUBMISSIONS_DB = <SETU_REPO_DIR>/.setu/submissions.db, and
-// playwright.config.ts sets SETU_REPO_DIR = <repoRoot>/.content-sandbox/e2e.
+// The api opened QUDITO_SUBMISSIONS_DB = <QUDITO_REPO_DIR>/.qudito/submissions.db, and
+// playwright.config.ts sets QUDITO_REPO_DIR = <repoRoot>/.content-sandbox/e2e.
 const repoRoot = path.resolve(dirname, '..', '..')
 const dbFile = path.join(
   repoRoot,
   '.content-sandbox',
   'e2e',
-  '.setu',
+  '.qudito',
   'submissions.db'
 )
 

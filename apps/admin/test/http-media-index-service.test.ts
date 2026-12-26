@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { createMemoryMediaIndexPort } from '@setu/db-memory'
-import type { MediaIndexQuery, MediaIndexRow, MediaRecord } from '@setu/core'
+import { createMemoryMediaIndexPort } from '@qudito/db-memory'
+import type { MediaIndexQuery, MediaIndexRow, MediaRecord } from '@qudito/core'
 import { createHttpMediaIndexService } from '../src/data/http-media-index-service'
 
 const row = (

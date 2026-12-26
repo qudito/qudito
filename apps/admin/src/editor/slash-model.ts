@@ -1,7 +1,7 @@
 import type { Editor, Range } from '@tiptap/core'
 import type { IconName } from '../ui/Icon'
-import { BLOCK_CATEGORIES, BLOCK_CATEGORY_LABELS } from '@setu/core'
-import type { BlockCategory } from '@setu/core'
+import { BLOCK_CATEGORIES, BLOCK_CATEGORY_LABELS } from '@qudito/core'
+import type { BlockCategory } from '@qudito/core'
 
 /** One insertable block in the slash menu. `run` performs the insertion. */
 export interface SlashBlock {

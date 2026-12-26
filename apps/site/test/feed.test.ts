@@ -39,7 +39,7 @@ describe('selectFeedPosts', () => {
     row('post/en/a', '2024-01-01'),
     row('post/en/b', '2024-03-01'),
     row('page/en/about', '2024-09-01'), // page → excluded
-    // A vestigial frontmatter `status` field is NOT Setu's draft signal — committed content is
+    // A vestigial frontmatter `status` field is NOT Qudito's draft signal — committed content is
     // published; drafts live only in the DB. So this stays IN the feed (matches the site + lifecycle).
     row('post/en/legacy-status', '2024-12-01', { status: 'draft' }),
     row('post/en/hidden', '2024-12-01', { published: false }), // published:false → excluded (the real signal)

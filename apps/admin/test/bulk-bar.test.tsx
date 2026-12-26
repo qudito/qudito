@@ -6,10 +6,10 @@ import {
   waitFor,
   within
 } from '@testing-library/react'
-import type { ContentRow } from '@setu/core'
-import { contentPath, serializeMdoc } from '@setu/core'
-import { createMemoryGitPort } from '@setu/git-memory'
-import { createMemoryDataPort } from '@setu/db-memory'
+import type { ContentRow } from '@qudito/core'
+import { contentPath, serializeMdoc } from '@qudito/core'
+import { createMemoryGitPort } from '@qudito/git-memory'
+import { createMemoryDataPort } from '@qudito/db-memory'
 import { ServicesProvider, servicesFor } from '../src/data/store'
 import { DeployProvider } from '../src/deploy/deploy'
 import { IndexProvider } from '../src/data/index-store'
@@ -97,7 +97,7 @@ describe('BulkBar', () => {
     fireEvent.change(input, { target: { value: 'news' } })
     fireEvent.keyDown(input, { key: 'Enter' })
     expect(await screen.findByText(/Added .*news.* to 2/i)).toBeTruthy()
-    const { parseMdoc } = await import('@setu/core')
+    const { parseMdoc } = await import('@qudito/core')
     const a = parseMdoc(
       (await git.readFile(
         contentPath({ collection: 'post', locale: 'en', slug: 'a' })
@@ -158,7 +158,7 @@ describe('BulkBar', () => {
 
     expect(await screen.findByText(/Added category to 2/i)).toBeTruthy()
 
-    const { parseMdoc } = await import('@setu/core')
+    const { parseMdoc } = await import('@qudito/core')
     const a = parseMdoc(
       (await git.readFile(
         contentPath({ collection: 'post', locale: 'en', slug: 'a' })

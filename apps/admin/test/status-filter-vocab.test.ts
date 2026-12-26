@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { isIndexStatusFilter, INDEX_STATUS_FILTERS } from '@setu/core'
+import { isIndexStatusFilter, INDEX_STATUS_FILTERS } from '@qudito/core'
 import {
   STATUS_FILTER_MENU,
   statusFilterLabel

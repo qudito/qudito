@@ -157,7 +157,7 @@ export function sessionDeleteAfterHook(emit: (e: AuthEvent) => void) {
   ): Promise<void> => {
     // #632: `/admin/stop-impersonating` ends the impersonated session via
     // `internalAdapter.deleteSession` -> `deleteWithHooks('session')`
-    // (1.7.7 `dist/db/internal-adapter.mjs:451,481` — Setu has no secondaryStorage, so the
+    // (1.7.7 `dist/db/internal-adapter.mjs:451,481` — Qudito has no secondaryStorage, so the
     // preserved-session branch at :474 never runs; the route at `dist/plugins/admin/routes.mjs:630-648`),
     // so this hook fires with the FULL pre-delete row — including `impersonatedBy`. That row, not
     // `context.context.session`, is the reliable source here: stop-impersonating uses

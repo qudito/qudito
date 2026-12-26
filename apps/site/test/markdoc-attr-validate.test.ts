@@ -56,7 +56,7 @@ describe('named block-attribute validation (#1126)', () => {
     expect(msg).toContain('{% query %} attribute "collection"')
     expect(msg).toContain('"post", "page", "product"')
     expect(msg).toContain('got "widgets"')
-    expect(msg).toContain('setu.config')
+    expect(msg).toContain('qudito.config')
   })
 
   it('names the block, attribute and allowed values for a bad enum value', () => {

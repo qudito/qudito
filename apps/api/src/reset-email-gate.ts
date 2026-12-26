@@ -1,6 +1,6 @@
 import { AsyncLocalStorage } from 'node:async_hooks'
-import type { EmailPort } from '@setu/core'
-import type { ResetEmailRequest } from '@setu/auth'
+import type { EmailPort } from '@qudito/core'
+import type { ResetEmailRequest } from '@qudito/auth'
 import type { UsableEmailTransport } from './capabilities'
 import type { EmailConfig } from './email-config'
 
@@ -8,7 +8,7 @@ export interface ResetEmailPreconditions {
   /** The resolved from-address, or undefined when none is configured. */
   from: string | undefined
   /** The admin SPA origin the reset link points at, or undefined outside local mode with
-   *  SETU_ADMIN_ORIGIN unset. */
+   *  QUDITO_ADMIN_ORIGIN unset. */
   adminOrigin: string | undefined
   /** The adapter that would ACTUALLY send — `usableEmailTransport(...).effective`, not the
    *  selection. A selection whose secret is missing degrades to 'console' here, which is the
@@ -115,7 +115,7 @@ export type ResetSendOutcome =
 
 /** The two live reset-email entry points, built together so they answer from one reading rule. */
 export interface ResetEmailGate {
-  /** @setu/auth's `email.sendReset` hook (server.ts's `email:` option). Since #958 it owns the
+  /** @qudito/auth's `email.sendReset` hook (server.ts's `email:` option). Since #958 it owns the
    *  BODY as well as the dispatch, which is what lets one reset cost one settings read. */
   sendReset: (request: ResetEmailRequest) => Promise<void>
   /** Why the NEXT send would be refused, or `null` when it would go out — what
@@ -184,14 +184,14 @@ export function createResetEmailGate(opts: {
   resolveConfig: () => EmailConfig
   /** The body, rendered from the reading the gate just judged — server.ts passes
    *  `emailTemplates.renderWith(config, …)`, the admin's stored override applied with no second
-   *  read. Omitted → @setu/auth's shipped default (`request.defaultContent()`), which is what the
+   *  read. Omitted → @qudito/auth's shipped default (`request.defaultContent()`), which is what the
    *  harnesses that care only about the gate use. */
   render?: (
     config: EmailConfig,
     request: ResetEmailRequest
   ) => { subject: string; html: string; text?: string }
   /** The from-address resolved at BOOT — server.ts's `notifyFrom`. Since #958 it is the ONLY
-   *  boot-time from-address on this path (@setu/auth's `email` option no longer carries one, for
+   *  boot-time from-address on this path (@qudito/auth's `email` option no longer carries one, for
    *  the reason its doc gives). Used when the live reading has none, so an admin who
    *  clears `email.fromAddress` in Settings → Email does not silently take account recovery down:
    *  the from-address has no bearing on the credential-leak risk (that is the transport check

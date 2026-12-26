@@ -1,7 +1,7 @@
 /** Resolve the origin that root-relative media paths (`/media/...`) are prefixed
  *  with when rendering the site.
  *
- *  - `PUBLIC_SETU_MEDIA` set → that origin (a CDN or a separate media host),
+ *  - `PUBLIC_QUDITO_MEDIA` set → that origin (a CDN or a separate media host),
  *    trailing slash trimmed. This is how production points at wherever media is
  *    actually served.
  *  - unset, in dev → `http://localhost:4444` (the dev media API, which runs on its

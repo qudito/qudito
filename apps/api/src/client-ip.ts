@@ -9,9 +9,9 @@
  *
  *  Three levels, each opting in to strictly more trust than the last:
  *
- *  1. **Default (no `SETU_TRUSTED_PROXIES`): the socket peer wins and EVERY header is ignored.**
+ *  1. **Default (no `QUDITO_TRUSTED_PROXIES`): the socket peer wins and EVERY header is ignored.**
  *     Unforgeable, because it is the TCP peer, not a claim.
- *  2. **`SETU_TRUSTED_PROXIES=<ip>[,<ip>…]`: the two HOP-LIST headers become readable — and only
+ *  2. **`QUDITO_TRUSTED_PROXIES=<ip>[,<ip>…]`: the two HOP-LIST headers become readable — and only
  *     those — when the socket peer is one of the declared addresses.** Those are `x-forwarded-for`
  *     and, since #934, the RFC 7239 `Forwarded` header. Both are walked from the RIGHT: a client
  *     can prepend anything to either list, so only the hops a trusted proxy appended mean anything,
@@ -21,14 +21,14 @@
  *     that could move that append boundary (an unbalanced quote in `Forwarded`) refuses the whole
  *     header rather than guessing. `x-forwarded-for` wins when both are present; the reasoning for
  *     that tie-break is at the read site below.
- *  3. **`SETU_TRUSTED_PROXY_HEADER=<name>`: additionally believe one named single-valued header**
+ *  3. **`QUDITO_TRUSTED_PROXY_HEADER=<name>`: additionally believe one named single-valued header**
  *     (`cf-connecting-ip`, `x-real-ip`, …), which only the operator can know their proxy actually
  *     SETS rather than forwards. Naming either hop-list header here is a no-op: a hop list has no
  *     single value to believe, and trusting the whole string would hand a client the key.
  *
  *  **Why level 3 is a separate opt-in and not folded into level 2** (this was a real hole, caught
  *  in review of PR #933 and fixed here): a generic reverse proxy forwards unknown request headers
- *  verbatim. So an operator who sets `SETU_TRUSTED_PROXIES=127.0.0.1` for an nginx/Caddy/Traefik
+ *  verbatim. So an operator who sets `QUDITO_TRUSTED_PROXIES=127.0.0.1` for an nginx/Caddy/Traefik
  *  front — the exact configuration added to make per-IP limiting work — would, if this module
  *  believed `cf-connecting-ip` from any declared proxy, hand every caller a fresh bucket per
  *  request via one extra `curl -H` flag. Unlike `x-forwarded-for`, a single-valued header has no
@@ -36,7 +36,7 @@
  *  construction — it can only be safe by declaration. Cloudflare deployments lose nothing by
  *  leaving level 3 off: Cloudflare also appends the visitor address to `x-forwarded-for`, so the
  *  level-2 right-walk already resolves it. Pinned by apps/api/test/client-ip.test.ts
- *  ("SETU_TRUSTED_PROXIES alone does NOT make a single-valued header believable").
+ *  ("QUDITO_TRUSTED_PROXIES alone does NOT make a single-valued header believable").
  *
  *  **#934 — why `Forwarded` had to be a THIRD structured source and not a level-3 opt-in.** Before
  *  it, a deployment whose front sets only the standard header resolved every request to the proxy's
@@ -46,7 +46,7 @@
  *  SINGLE-VALUED headers; being a hop list, it belongs at level 2 with the same walk and cap.
  *
  *  **The accepted zero-config consequence:** run behind a reverse proxy or CDN *without* setting
- *  `SETU_TRUSTED_PROXIES` and every request arrives from the proxy's own address, so the whole
+ *  `QUDITO_TRUSTED_PROXIES` and every request arrives from the proxy's own address, so the whole
  *  internet collapses into ONE per-IP bucket. That is a deliberate trade, not an oversight: the
  *  failure is over-limiting (fail-closed), the fix is one env var, and layer 1 — the
  *  caller-independent notification ceiling in rate-limit.ts — is the bound that actually protects
@@ -114,7 +114,7 @@ export function normalizeIp(raw: string | undefined): string | undefined {
   return v.startsWith('::ffff:') ? v.slice('::ffff:'.length) : v
 }
 
-/** Parse `SETU_TRUSTED_PROXIES` — a comma- and/or whitespace-separated list of the addresses this
+/** Parse `QUDITO_TRUSTED_PROXIES` — a comma- and/or whitespace-separated list of the addresses this
  *  server's own front proxies connect FROM. Unset/blank declares none, which is what keeps the
  *  zero-config default header-blind. */
 export function parseTrustedProxies(raw: string | undefined): string[] {
@@ -124,7 +124,7 @@ export function parseTrustedProxies(raw: string | undefined): string[] {
     .filter((p): p is string => p !== undefined)
 }
 
-/** Parse `SETU_TRUSTED_PROXY_HEADER` — the ONE extra header name this deployment declares its
+/** Parse `QUDITO_TRUSTED_PROXY_HEADER` — the ONE extra header name this deployment declares its
  *  proxy sets (not merely forwards). Unset, blank, malformed, or more than one name → undefined,
  *  which leaves the strictly safer `x-forwarded-for`-only behaviour in force. `x-forwarded-for`
  *  itself is accepted and is a no-op, since it is already read at level 2. */

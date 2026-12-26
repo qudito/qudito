@@ -8,7 +8,7 @@ import { generateMarkdocTagsInclude } from '../src/blocks/generate-markdoc'
 
 // Latest Posts is the query block's preset-first sibling (#192): bodyless (self-closing),
 // round-tripping as a dedicated leaf `latestPostsBlock` node — NOT the generic body-bearing
-// setuBlock (which would inject an empty paragraph and re-emit an open/close tag pair).
+// quditoBlock (which would inject an empty paragraph and re-emit an open/close tag pair).
 
 const KNOWN = { knownBlockTags: new Set(['latest-posts']) }
 
@@ -52,10 +52,10 @@ describe('latest-posts block round-trip', () => {
 })
 
 describe('latest-posts contract', () => {
-  it('ships in STANDARD_BLOCKS with a @setu/blocks renderer', () => {
+  it('ships in STANDARD_BLOCKS with a @qudito/blocks renderer', () => {
     const entry = STANDARD_BLOCKS.find((b) => b.tag === 'latest-posts')
     expect(entry).toBeDefined()
-    expect(entry!.renderer).toBe('@setu/blocks/latest-posts.astro')
+    expect(entry!.renderer).toBe('@qudito/blocks/latest-posts.astro')
   })
 
   it('slots into the dynamic slash-menu group with the agreed keywords', () => {
@@ -123,7 +123,7 @@ describe('markdoc codegen with a hyphenated tag', () => {
     const registry = buildRegistry([
       {
         tag: 'latest-posts',
-        component: '@setu/blocks/latest-posts.astro',
+        component: '@qudito/blocks/latest-posts.astro',
         contract: latestPostsBlock.contract
       }
     ])

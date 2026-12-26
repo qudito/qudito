@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { createMemoryDataPort, createMemoryIndexPort } from '@setu/db-memory'
-import { createMemoryGitPort } from '@setu/git-memory'
+import { createMemoryDataPort, createMemoryIndexPort } from '@qudito/db-memory'
+import { createMemoryGitPort } from '@qudito/git-memory'
 import { createIndexService } from './index-service'
 
 const mdoc = (title: string) => `---\ntitle: ${title}\n---\n\nbody\n`

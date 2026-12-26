@@ -1,4 +1,4 @@
-// Setu ESLint rule: `setu/invariant-comment-names-test` (#961).
+// Qudito ESLint rule: `qudito/invariant-comment-names-test` (#961).
 //
 // CLAUDE.md §3.2 / §4 #21: a comment that asserts an invariant as FACT must name the
 // literal test path that fails when the invariant breaks, or be worded as intent

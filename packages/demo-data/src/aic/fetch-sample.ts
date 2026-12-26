@@ -6,7 +6,7 @@
  */
 import { mkdir, writeFile } from 'node:fs/promises'
 import path from 'node:path'
-import { safeFetch } from '@setu/core'
+import { safeFetch } from '@qudito/core'
 import { nodeResolveHost } from './fetch-dump'
 
 export const AIC_API_ARTWORKS_URL = 'https://api.artic.edu/api/v1/artworks'

@@ -11,8 +11,8 @@ import type {
   IndexService,
   IndexStats,
   MediaUsage
-} from '@setu/core'
-import { EMPTY_AUDIT_SUMMARY, INDEX_VERSION } from '@setu/core'
+} from '@qudito/core'
+import { EMPTY_AUDIT_SUMMARY, INDEX_VERSION } from '@qudito/core'
 import {
   contentPath,
   indexKey,
@@ -22,7 +22,7 @@ import {
   rowToContentRow,
   runQuery,
   tagMatchesPrefix
-} from '@setu/core'
+} from '@qudito/core'
 
 /** Server-backed IndexService for the admin (#464 Increment B).
  *
@@ -345,7 +345,7 @@ export function createHttpIndexService(
   // counted. They still appear in "Resume editing" (this browser's personal
   // recent work) via query()'s draft overlay — just not in the totals.
   // WordPress-aligned: autosave doesn't bump the Drafts count, a real Save
-  // Draft does — and Setu's Save Draft commits to git, so it still counts.
+  // Draft does — and Qudito's Save Draft commits to git, so it still counts.
   // (Same no-overlay stance as categoryCounts/tagCounts below.) Offline → the
   // stale-while-offline cache answers.
   async function stats(): Promise<IndexStats> {

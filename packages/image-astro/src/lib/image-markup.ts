@@ -1,4 +1,4 @@
-import type { MediaManifest } from '@setu/core'
+import type { MediaManifest } from '@qudito/core'
 
 export interface ImageSource {
   type: string

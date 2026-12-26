@@ -1,5 +1,5 @@
 /** One gallery item as rendered (mirrors the zod contract in
- *  @setu/core blocks/standard/gallery.ts). */
+ *  @qudito/core blocks/standard/gallery.ts). */
 export interface GalleryImage {
   src: string
   alt?: string

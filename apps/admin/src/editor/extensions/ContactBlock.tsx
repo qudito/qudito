@@ -12,7 +12,7 @@ import { Switch } from '@/components/ui/switch'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Button } from '@/components/ui/button'
-import { CONTACT_DEFAULT_TEXT, type ContactText } from '@setu/core'
+import { CONTACT_DEFAULT_TEXT, type ContactText } from '@qudito/core'
 import {
   DEFAULT_SUCCESS_MESSAGE,
   coerceBool,
@@ -100,7 +100,7 @@ function ContactView({ node, updateAttributes, selected }: ReactNodeViewProps) {
   return (
     <NodeViewWrapper>
       <div
-        className={`setu-contact-block setu-canvas-card rounded-lg border bg-card p-4${selected ? ' is-selected' : ''}`}
+        className={`qudito-contact-block qudito-canvas-card rounded-lg border bg-card p-4${selected ? ' is-selected' : ''}`}
         data-contact
         contentEditable={false}
       >

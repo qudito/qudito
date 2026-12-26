@@ -64,7 +64,7 @@ export interface HistoryPanelProps {
  *  collide with a 40-hex commit sha. */
 const UNSAVED_ROW = 'unsaved'
 
-/** WordPress-revisions as a Setu editor side panel (#466 design comment):
+/** WordPress-revisions as a Qudito editor side panel (#466 design comment):
  *  revision list (author, relative date, subject; HEAD pinned first), a
  *  field-row + word-level diff of the selected revision, and one-click restore
  *  behind a confirm dialog.

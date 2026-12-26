@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { parseSettingsWithWarnings } from '@setu/core'
-import type { SiteSettings } from '@setu/core'
+import { parseSettingsWithWarnings } from '@qudito/core'
+import type { SiteSettings } from '@qudito/core'
 import { contentRepoRoot } from './content-root'
 
 /** settings.json lives at the content-repo root (sibling of `content/`). */
@@ -21,6 +21,6 @@ export function loadSiteSettings(): SiteSettings {
   const { settings, warnings } = parseSettingsWithWarnings(raw)
   // A reset key silently changes what the site publishes (permalink patterns own every
   // URL), so say so at build time rather than shipping the default in silence (#656).
-  for (const w of warnings) console.warn(`[setu] settings.json: ${w}`)
+  for (const w of warnings) console.warn(`[qudito] settings.json: ${w}`)
   return settings
 }

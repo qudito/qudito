@@ -45,7 +45,7 @@ export function UnhandledRejectionReporter() {
       if (now - lastReportedAt.current < UNHANDLED_REJECTION_WINDOW_MS) return
       lastReportedAt.current = now
       console.error(
-        '[setu] unhandled promise rejection',
+        '[qudito] unhandled promise rejection',
         (event as Event & { reason?: unknown }).reason
       )
       notify.error(UNHANDLED_REJECTION_MESSAGE)

@@ -1,5 +1,5 @@
 import { Resend } from 'resend'
-import type { EmailPort, EmailMessage } from '@setu/core'
+import type { EmailPort, EmailMessage } from '@qudito/core'
 
 /**
  * Per-request options the adapter passes alongside the message.
@@ -19,7 +19,7 @@ interface ResendSendOptions {
    *  the SDK's `CreateEmailRequestOptions`: TypeScript's weak-type detection rejects an argument
    *  type whose properties are all unknown to the target, so a `{ signal?: AbortSignal }`-only
    *  shape fails to typecheck against `new Resend(...)` (verified — `pnpm --filter
-   *  @setu/email-resend typecheck` reports "has no properties in common" without this line). */
+   *  @qudito/email-resend typecheck` reports "has no properties in common" without this line). */
   headers?: Record<string, string>
 }
 
@@ -50,7 +50,7 @@ interface ResendLike {
  *
  * 15 s is in the same seconds range as `SMTP_TIMEOUT_DEFAULTS` and generous for a single HTTPS
  * round trip to an API (Resend's own p99 is well under a second); an operator on a pathological
- * link raises it with `SETU_RESEND_TIMEOUT_MS`. Unlike the SMTP adapter this is ONE budget rather
+ * link raises it with `QUDITO_RESEND_TIMEOUT_MS`. Unlike the SMTP adapter this is ONE budget rather
  * than four phases, because there is one call and no protocol conversation to time separately.
  * Pinned by packages/email-resend/test/request-timeout.test.ts.
  */
@@ -60,7 +60,7 @@ export interface ResendEmailAdapterOptions {
   apiKey: string
   /** #930: ms budget for one `emails.send` call. Falls back to
    *  {@link RESEND_REQUEST_TIMEOUT_DEFAULT}, never to "however long fetch waits". Parsed from
-   *  SETU_RESEND_TIMEOUT_MS by apps/api/src/capabilities.ts and passed in by server.ts. */
+   *  QUDITO_RESEND_TIMEOUT_MS by apps/api/src/capabilities.ts and passed in by server.ts. */
   requestTimeoutMs?: number
   /** Test seam: injected client replaces the real SDK one. */
   client?: ResendLike

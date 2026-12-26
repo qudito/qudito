@@ -1,7 +1,7 @@
-// Guard for #809 gap 1: `@setu/api#typecheck` / `@setu/api#test` in turbo.json enumerate
+// Guard for #809 gap 1: `@qudito/api#typecheck` / `@qudito/api#test` in turbo.json enumerate
 // their upstream edges BY HAND (the `^` shorthand would re-enter the #310 dependency cycle),
 // so the list silently drifts from apps/api/package.json every time a workspace dep is added.
-// It had already drifted twice (@setu/auth, @setu/demo-data) before this test existed —
+// It had already drifted twice (@qudito/auth, @qudito/demo-data) before this test existed —
 // a missing edge means turbo never folds that package's hash into api's, so editing it
 // replays a stale cached pass. This test is the thing that keeps the two in sync.
 import { test } from 'node:test'
@@ -62,7 +62,7 @@ test('stripJsonComments strips // comments but not // inside strings', () => {
   })
 })
 
-test('@setu/api#typecheck, #test and #lint depend on every workspace dep in apps/api/package.json', () => {
+test('@qudito/api#typecheck, #test and #lint depend on every workspace dep in apps/api/package.json', () => {
   const turbo = JSON.parse(
     stripJsonComments(readFileSync(path.join(repoRoot, 'turbo.json'), 'utf8'))
   )
@@ -82,10 +82,10 @@ test('@setu/api#typecheck, #test and #lint depend on every workspace dep in apps
     'expected apps/api to declare workspace deps'
   )
 
-  // `lint` joined the list in #819: @setu/api#lint enumerates the same edges by hand for the
+  // `lint` joined the list in #819: @qudito/api#lint enumerates the same edges by hand for the
   // same #310-cycle reason, so it drifts the same way and needs the same guard.
   for (const task of ['typecheck', 'test', 'lint']) {
-    const key = `@setu/api#${task}`
+    const key = `@qudito/api#${task}`
     const dependsOn = turbo.tasks?.[key]?.dependsOn
     assert.ok(
       Array.isArray(dependsOn),

@@ -60,7 +60,7 @@ const tileLink = 'rounded hover:bg-accent'
  *
  *  #598: Live and Staged are separate tiles. A single "Published" tile summed
  *  both, which reads as "on the site" — but a staged entry is committed and NOT
- *  yet deployed, and blurring that is precisely the saved≠live confusion Setu
+ *  yet deployed, and blurring that is precisely the saved≠live confusion Qudito
  *  refuses to ship (card #7).
  *
  *  #604 — THE RULE: the number on a tile and the number on the page it opens

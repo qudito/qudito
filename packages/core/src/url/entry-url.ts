@@ -47,7 +47,7 @@ export function entryUrlPath(
   return resolvePermalink(ref, pattern, { uncategorized }).path
 }
 
-/** The single home of Setu's trailing-slash URL policy, at the PATH level: append `/` unless the
+/** The single home of Qudito's trailing-slash URL policy, at the PATH level: append `/` unless the
  *  path already ends with one (the root `/` and already-slashed paths are preserved). The site
  *  serves directory-format pages (`<path>/index.html` → served at `<path>/`), so every URL that
  *  refers to an entry — the self-canonical, hreflang alternates, the sitemap `<loc>`, the RSS item

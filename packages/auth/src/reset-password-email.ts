@@ -2,7 +2,7 @@ import {
   renderEmailTemplate,
   passwordResetValues,
   PASSWORD_RESET_EMAIL
-} from '@setu/core'
+} from '@qudito/core'
 
 /** #364 review fix: better-auth's `/reset-password/:token` callback route treats an EMPTY
  *  `callbackURL` query param as invalid — `if (!token || !callbackURL) throw ctx.redirect(

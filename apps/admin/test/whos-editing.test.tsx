@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import { render, screen } from '@testing-library/react'
-import type { Lock } from '@setu/core'
+import type { Lock } from '@qudito/core'
 import { WhosEditing } from '../src/dashboard/widgets/WhosEditing'
 
 const lock = (over: Partial<Lock> = {}): Lock => ({

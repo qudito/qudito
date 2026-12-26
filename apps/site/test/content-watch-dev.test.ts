@@ -20,7 +20,7 @@ import {
 /**
  * The #1018 guard: `astro dev` must reflect content changes WITHOUT a restart.
  *
- * `SETU_CONTENT_DIR` points outside the Astro project root, so Vite's watcher never saw it and
+ * `QUDITO_CONTENT_DIR` points outside the Astro project root, so Vite's watcher never saw it and
  * the dev server served a boot-time snapshot — publishing an entry 404'd, and editing one showed
  * stale text, with a success toast either way. An honest publish was indistinguishable from a
  * failed one.
@@ -56,7 +56,7 @@ beforeAll(async () => {
   rmSync(join(siteAppDir, '.astro'), { recursive: true, force: true })
 
   // A throwaway content repo: `content/` plus the siblings contentRepoRoot expects.
-  tmpRoot = mkdtempSync(join(tmpdir(), 'setu-content-watch-'))
+  tmpRoot = mkdtempSync(join(tmpdir(), 'qudito-content-watch-'))
   cpSync(join(repoRoot, 'content'), join(tmpRoot, 'content'), {
     recursive: true
   })
@@ -65,7 +65,7 @@ beforeAll(async () => {
   })
   contentDir = join(tmpRoot, 'content')
 
-  server = await startDevServer({ SETU_CONTENT_DIR: contentDir })
+  server = await startDevServer({ QUDITO_CONTENT_DIR: contentDir })
   await waitForResponse(
     `${server.origin}/page/about`,
     (res) => res.status === 200,

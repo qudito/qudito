@@ -3,7 +3,7 @@ import Database from 'better-sqlite3'
 import { drizzle, type BetterSQLite3Database } from 'drizzle-orm/better-sqlite3'
 import { migrate } from 'drizzle-orm/better-sqlite3/migrator'
 import { eq } from 'drizzle-orm'
-import { user as userTable } from '@setu/db-sqlite/schema'
+import { user as userTable } from '@qudito/db-sqlite/schema'
 import { createAuth, PROVISIONING } from '../src'
 
 /** #364 rank guard — server-side enforcement that a maintainer (or below) can only manage users
@@ -616,7 +616,7 @@ describe('rank guard (databaseHooks + widened maintainer statements, #364)', () 
 
   describe('#364 triage (b): /admin/update-user is maintainer-inaccessible entirely', () => {
     // Unlike /admin/set-role and /admin/ban-user (widened for maintainer), /admin/update-user's
-    // underlying `update` statement is deliberately withheld from `setuAdminRoles.maintainer`
+    // underlying `update` statement is deliberately withheld from `quditoAdminRoles.maintainer`
     // (see rank-guard.ts's file doc: "/admin/remove-user (delete) and /admin/set-user-password are
     // deliberately NOT included here ... withhold delete and set-password entirely" — update-user
     // is withheld the same way). better-auth's own `hasPermission` check 403s a maintainer before

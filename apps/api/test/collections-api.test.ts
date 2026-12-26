@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import { z } from 'zod'
-import { resolveConfig } from '@setu/core'
+import { resolveConfig } from '@qudito/core'
 import { createCollectionsApi } from '../src/collections-api'
 import type { ResolvedActor } from '../src/auth/resolve-actor'
 

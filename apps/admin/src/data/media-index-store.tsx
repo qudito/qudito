@@ -1,6 +1,6 @@
 import { createContext, useContext } from 'react'
 import type { ReactNode } from 'react'
-import type { MediaIndexService } from '@setu/core'
+import type { MediaIndexService } from '@qudito/core'
 import { useServices } from './store'
 
 const Ctx = createContext<MediaIndexService | null>(null)

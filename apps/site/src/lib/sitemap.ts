@@ -7,7 +7,7 @@ import {
   taxonomyArchivePath,
   taxonomyTermLocales,
   type PostRow
-} from '@setu/core'
+} from '@qudito/core'
 import { resolveHomepageEntry } from './homepage'
 import { toPostRow } from './post-row'
 import { absoluteMediaUrl } from './url'
@@ -70,7 +70,7 @@ const xmlEscape = (s: string): string =>
  *  which otherwise splits the canonical/translation-cluster signal. Takes an absolute href; the
  *  root `/` is preserved. Enforced by apps/site/test/url-consistency.test.ts +
  *  apps/site/test/seo-head.test.ts (the built canonical). */
-// The trailing-slash policy primitive now lives in @setu/core (`ensureTrailingSlashPath`, imported
+// The trailing-slash policy primitive now lives in @qudito/core (`ensureTrailingSlashPath`, imported
 // above) so the theme + block renderers, which cannot import from apps/site, share the exact same
 // rule for their internal navigation links (#889). Re-exported so the site's own importers
 // (feed.ts) keep their `from './sitemap'` path unchanged.

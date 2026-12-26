@@ -4,9 +4,9 @@
    Ported faithfully from design/admin/editor.css.
    All var(--…) verified against tokens.css — no substitutions needed.
    ============================================================ */
-@import '@setu/blocks/callout.css';
-@import '@setu/blocks/notice.css';
-@import '@setu/blocks/columns.css';
+@import '@qudito/blocks/callout.css';
+@import '@qudito/blocks/notice.css';
+@import '@qudito/blocks/columns.css';
 
 /* ---- EDITOR ROOT ---- */
 .editor {
@@ -52,13 +52,13 @@
      that admin chrome must reference brand via --primary still holds.) */
   --accent: var(--primary);
 }
-/* Each block node is a direct child of .setu-prose; React node-view blocks (the
+/* Each block node is a direct child of .qudito-prose; React node-view blocks (the
    image) wrap their <figure class="align-{x}"> in a <div data-node-view-wrapper>,
    so we size/cap the WRAPPER via :has() (and the bare-child case too, for safety).
    Non-aligned blocks (and wrappers of an align-none figure) cap at the post measure;
    aligned figures break out using the pane width — no vw/cqw escape. */
 .ed-title,
-.setu-prose
+.qudito-prose
   > :not(:has(.align-left)):not(:has(.align-right)):not(:has(.align-wide)):not(
     :has(.align-full)
   ):not(.align-left):not(.align-right):not(.align-wide):not(.align-full):not(
@@ -71,65 +71,65 @@
   max-width: var(--measure-post);
   margin-inline: auto;
 }
-.setu-prose > :has(.align-wide),
-.setu-prose > .align-wide {
+.qudito-prose > :has(.align-wide),
+.qudito-prose > .align-wide {
   width: min(var(--measure-page), 100%);
   margin-inline: auto;
 }
-.setu-prose > :has(.align-full),
-.setu-prose > .align-full {
+.qudito-prose > :has(.align-full),
+.qudito-prose > .align-full {
   width: 100%;
 }
 /* Hero/video width breakout in the canvas — mirrors the image align rules so width is WYSIWYG. */
-.setu-prose > :has(.blk-hero.w-wide),
-.setu-prose > :has(.blk-video.w-wide) {
+.qudito-prose > :has(.blk-hero.w-wide),
+.qudito-prose > :has(.blk-video.w-wide) {
   width: min(var(--measure-page), 100%);
   margin-inline: auto;
 }
-.setu-prose > :has(.blk-hero.w-full),
-.setu-prose > :has(.blk-video.w-full) {
+.qudito-prose > :has(.blk-hero.w-full),
+.qudito-prose > :has(.blk-video.w-full) {
   width: 100%;
 }
 /* Gallery width breakout in the canvas — same WYSIWYG mirror as the hero (#177 audit:
    theme-default breaks .blk-gallery.w-wide/.w-full out on the site, so the canvas must too). */
-.setu-prose > :has(.blk-gallery.w-wide) {
+.qudito-prose > :has(.blk-gallery.w-wide) {
   width: min(var(--measure-page), 100%);
   margin-inline: auto;
 }
-.setu-prose > :has(.blk-gallery.w-full) {
+.qudito-prose > :has(.blk-gallery.w-full) {
   width: 100%;
 }
 /* Section width breakout in the canvas — same WYSIWYG mirroring as the hero. A full-bleed
    band keeps its grouped content aligned to the page measure (mirrors the theme's
    .prose .blk-section.w-full padding rule, with the pane standing in for the viewport). */
-.setu-prose > :has(.blk-section.w-wide) {
+.qudito-prose > :has(.blk-section.w-wide) {
   width: min(var(--measure-page), 100%);
   margin-inline: auto;
 }
-.setu-prose > :has(.blk-section.w-full) {
+.qudito-prose > :has(.blk-section.w-full) {
   width: 100%;
 }
-.setu-prose .blk-section.w-full {
+.qudito-prose .blk-section.w-full {
   padding-inline: max(
     var(--blk-section-pad-x, 1.25rem),
     calc((100% - var(--measure-page)) / 2)
   );
 }
-.setu-prose > :has(.align-left),
-.setu-prose > .align-left {
+.qudito-prose > :has(.align-left),
+.qudito-prose > .align-left {
   float: left;
   max-width: 50%;
   margin: 0.3rem 1.25rem 1rem 0;
 }
-.setu-prose > :has(.align-right),
-.setu-prose > .align-right {
+.qudito-prose > :has(.align-right),
+.qudito-prose > .align-right {
   float: right;
   max-width: 50%;
   margin: 0.3rem 0 1rem 1.25rem;
 }
 
 /* ---- CALLOUT EDITOR-ONLY CHROME ---- */
-/* Structural callout styles are now in @setu/blocks/callout.css (imported above). */
+/* Structural callout styles are now in @qudito/blocks/callout.css (imported above). */
 .callout-title::placeholder {
   color: var(--text-4);
   font-weight: 600;
@@ -160,7 +160,7 @@
    Unlike the callout's floating toolbar, these are config UI — show them inline + always, in
    normal flow, wrapped (a multi-field block doesn't fit the single-row floating bar). Without
    this, the form is display:none with no reveal rule, so the block looks uneditable. */
-.setu-block > .block-props {
+.qudito-block > .block-props {
   position: static;
   top: auto;
   display: flex;
@@ -177,23 +177,23 @@
    The spacer is not in this selector list because it has no card to ring; it carries the
    same ring on its own inner element instead — see the #1093 rule beside its dashed
    treatment below, and why the dashed border alone was not enough. */
-.setu-block.is-selected,
-.setu-canvas-card.is-selected,
-.setu-image.is-selected {
+.qudito-block.is-selected,
+.qudito-canvas-card.is-selected,
+.qudito-image.is-selected {
   outline: 2px solid var(--ring);
   outline-offset: 2px;
 }
 /* The outline follows the element's own corner radius; the card views already carry
    one (rounded-lg), these two don't. */
-.setu-block.is-selected,
-.setu-image.is-selected {
+.qudito-block.is-selected,
+.qudito-image.is-selected {
   border-radius: var(--r-sm);
 }
 /* Fallback ring (#786). The rules above are a convention every current view happens to
    follow; nothing enforces it, so the next bespoke node view that forgets `is-selected`
    reproduces #778 with a green suite. ProseMirror puts `.ProseMirror-selectednode` on
    the OUTER node-view wrapper of any selected node, so this catches whatever the view
-   itself did not — including nodes with no Setu class at all. `:not(:has(.is-selected))`
+   itself did not — including nodes with no Qudito class at all. `:not(:has(.is-selected))`
    keeps it strictly a fallback: a view that already paints its own state (every atom
    today, the spacer's dashed treatment included) is left exactly as #778 shaped it, with
    no second outer ring. */
@@ -436,10 +436,10 @@
    ============================================================ */
 
 /* Tiptap renders semantic tags; map the design's block typography onto them. */
-.setu-prose {
+.qudito-prose {
   outline: none;
 }
-.setu-prose p {
+.qudito-prose p {
   font-size: 19px;
   line-height: 1.75;
   color: var(--text);
@@ -447,7 +447,7 @@
   letter-spacing: -0.003em;
   margin: 0;
 }
-.setu-prose h1 {
+.qudito-prose h1 {
   font-size: 31px;
   line-height: 1.25;
   font-weight: 700;
@@ -455,7 +455,7 @@
   margin: 30px 0 8px;
   color: var(--text);
 }
-.setu-prose h2 {
+.qudito-prose h2 {
   font-size: 25px;
   line-height: 1.3;
   font-weight: 700;
@@ -463,7 +463,7 @@
   margin: 28px 0 6px;
   color: var(--text);
 }
-.setu-prose h3 {
+.qudito-prose h3 {
   font-size: 20px;
   line-height: 1.35;
   font-weight: 650;
@@ -471,17 +471,17 @@
   margin: 20px 0 4px;
   color: var(--text);
 }
-.setu-prose ul {
+.qudito-prose ul {
   list-style: disc;
   margin: 6px 0;
   padding-left: 26px;
 }
-.setu-prose ol {
+.qudito-prose ol {
   list-style: decimal;
   margin: 6px 0;
   padding-left: 26px;
 }
-.setu-prose li {
+.qudito-prose li {
   font-size: 19px;
   line-height: 1.7;
   padding: 1px 0;
@@ -489,11 +489,11 @@
 }
 /* ProseMirror wraps each item's text in a <p>; zero its padding so list items
  *  aren't spaced apart by the paragraph rule above. */
-.setu-prose li > p {
+.qudito-prose li > p {
   margin: 0;
   padding: 0;
 }
-.setu-prose li::marker {
+.qudito-prose li::marker {
   color: var(--text-4);
 }
 /* ---- Task list (checklist) ----
@@ -501,74 +501,74 @@
  *  NOTE: data-type="taskList" is on the <ul>, NOT on the <li> — so target the items as the
  *  task list's DIRECT children (`> li`); using `>` keeps nested bullet/ordered lists inside a
  *  task item from picking up the flex layout. */
-.setu-prose ul[data-type='taskList'] {
+.qudito-prose ul[data-type='taskList'] {
   list-style: none;
   margin: 6px 0;
   padding-left: 2px;
 }
-.setu-prose ul[data-type='taskList'] > li {
+.qudito-prose ul[data-type='taskList'] > li {
   display: flex;
   align-items: flex-start;
   gap: 10px;
   padding: 2px 0;
 }
-.setu-prose ul[data-type='taskList'] > li > label {
+.qudito-prose ul[data-type='taskList'] > li > label {
   flex-shrink: 0;
   margin-top: 6px;
   user-select: none;
 }
-.setu-prose ul[data-type='taskList'] > li > label > input[type='checkbox'] {
+.qudito-prose ul[data-type='taskList'] > li > label > input[type='checkbox'] {
   width: 17px;
   height: 17px;
   cursor: pointer;
   accent-color: var(--accent-strong);
 }
-.setu-prose ul[data-type='taskList'] > li > div {
+.qudito-prose ul[data-type='taskList'] > li > div {
   flex: 1;
   min-width: 0;
 }
-.setu-prose ul[data-type='taskList'] > li > div > p {
+.qudito-prose ul[data-type='taskList'] > li > div > p {
   margin: 0;
   padding: 0;
 }
-.setu-prose ul[data-type='taskList'] > li[data-checked='true'] > div {
+.qudito-prose ul[data-type='taskList'] > li[data-checked='true'] > div {
   color: var(--text-3);
   text-decoration: line-through;
 }
 /* a task list nested under any list item gets a clear indent step (the top-level one
  *  relies on the checkbox for its left inset, nested ones need an explicit one). */
-.setu-prose li ul[data-type='taskList'] {
+.qudito-prose li ul[data-type='taskList'] {
   margin: 4px 0 0;
   padding-left: 24px;
 }
 /* ---- Tables ---- */
-.setu-prose table {
+.qudito-prose table {
   border-collapse: collapse;
   width: 100%;
   margin: 12px 0;
   font-size: 16px;
   table-layout: fixed;
 }
-.setu-prose th,
-.setu-prose td {
+.qudito-prose th,
+.qudito-prose td {
   border: 1px solid var(--border-strong);
   padding: 8px 11px;
   vertical-align: top;
   position: relative;
 }
-.setu-prose th {
+.qudito-prose th {
   background: var(--bg-sunken);
   font-weight: 650;
   text-align: left;
 }
-.setu-prose th > p,
-.setu-prose td > p {
+.qudito-prose th > p,
+.qudito-prose td > p {
   margin: 0;
   padding: 0;
   font-size: 16px;
   line-height: 1.5;
 }
-.setu-prose .selectedCell::after {
+.qudito-prose .selectedCell::after {
   content: '';
   position: absolute;
   inset: 0;
@@ -609,7 +609,7 @@
   outline: 2px solid var(--ring);
   outline-offset: 1px;
 }
-.setu-prose blockquote {
+.qudito-prose blockquote {
   font-size: 22px;
   line-height: 1.55;
   font-style: italic;
@@ -618,7 +618,7 @@
   border-left: 3px solid var(--primary);
   margin: 8px 0;
 }
-.setu-prose pre {
+.qudito-prose pre {
   background: var(--bg-sunken);
   border: 1px solid var(--border);
   border-radius: var(--r-sm);
@@ -630,22 +630,22 @@
   font-family: var(--font-mono);
   margin: 10px 0;
 }
-.setu-prose code {
+.qudito-prose code {
   font-family: var(--font-mono);
   font-size: 0.9em;
 }
-.setu-prose hr {
+.qudito-prose hr {
   border: none;
   height: 1px;
   background: var(--border-strong);
   margin: 18px 0;
 }
-.setu-prose a {
+.qudito-prose a {
   color: var(--accent-strong);
   text-decoration: underline;
 }
 /* Placeholder (from @tiptap/extension-placeholder). */
-.setu-prose p.is-editor-empty:first-child::before {
+.qudito-prose p.is-editor-empty:first-child::before {
   content: attr(data-placeholder);
   color: var(--text-4);
   float: left;
@@ -696,7 +696,7 @@
    fires on `:hover` and `.is-selected` alike, so a hovered spacer painted the ENTIRE
    selection affordance and nothing told the user which block the inspector rail was
    editing. The hover treatment is unchanged — this adds the one thing hover does not
-   give, and it is the same `--ring` outline `.setu-block.is-selected` gives every other
+   give, and it is the same `--ring` outline `.qudito-block.is-selected` gives every other
    atom (#778), so the spacer stops being the exception.
 
    `outline-offset` is 4px rather than the 2px used up there: the resize handle hangs
@@ -1014,7 +1014,7 @@
 }
 
 /* Shortcut tooltips (scoped tippy theme) */
-.tippy-box[data-theme~='setu'] {
+.tippy-box[data-theme~='qudito'] {
   background: var(--text);
   color: var(--canvas);
   font-family: var(--font-ui);
@@ -1023,7 +1023,7 @@
   padding: 1px 2px;
   border-radius: var(--r-sm, 6px);
 }
-.tippy-box[data-theme~='setu'] .tippy-content {
+.tippy-box[data-theme~='qudito'] .tippy-content {
   padding: 4px 8px;
 }
 
@@ -1112,7 +1112,7 @@
 }
 
 /* {% image %} editor block (#5b) */
-.setu-image-block {
+.qudito-image-block {
   margin: 1.25rem 0;
   display: flex;
   flex-direction: column;
@@ -1121,28 +1121,28 @@
 /* The shared .block-props toolbar defaults to position:absolute + display:none (callout reveals it
    via .blk-callout:focus-within). The image block is an atom with no editable body to focus, so show
    its toolbar in normal flow, always — a control bar above the image. */
-.setu-image-block .block-props {
+.qudito-image-block .block-props {
   position: static;
   top: auto;
   display: flex;
   flex-wrap: wrap;
 }
-.setu-image-block .sib-img {
+.qudito-image-block .sib-img {
   display: block;
   max-width: 100%;
   height: auto;
   border-radius: var(--r-md, 8px);
 }
-/* The figure itself now floats/breaks out (see .setu-prose > .align-* above); the
+/* The figure itself now floats/breaks out (see .qudito-prose > .align-* above); the
    image fills its figure. wide/full stretch the image to the broken-out band. */
-.setu-image-block.align-wide .sib-img,
-.setu-image-block.align-full .sib-img {
+.qudito-image-block.align-wide .sib-img,
+.qudito-image-block.align-full .sib-img {
   width: 100%;
 }
-.setu-image-block.align-full .sib-img {
+.qudito-image-block.align-full .sib-img {
   border-radius: 0;
 }
-.setu-image-block .sib-caption {
+.qudito-image-block .sib-caption {
   border: none;
   background: transparent;
   text-align: center;
@@ -1151,11 +1151,11 @@
   width: 100%;
   padding: 0.15rem 0;
 }
-.setu-image-block .sib-caption:focus {
+.qudito-image-block .sib-caption:focus {
   outline: none;
   box-shadow: 0 1px 0 var(--primary, #4f46e5);
 }
-.setu-image-block .bp-align {
+.qudito-image-block .bp-align {
   border: 1px solid var(--border);
   background: var(--popover);
   color: var(--muted-foreground);
@@ -1165,20 +1165,20 @@
   cursor: pointer;
   text-transform: capitalize;
 }
-.setu-image-block .bp-align:hover {
+.qudito-image-block .bp-align:hover {
   background: var(--surface-hover);
   color: var(--popover-foreground);
 }
-.setu-image-block .bp-align.on {
+.qudito-image-block .bp-align.on {
   background: color-mix(in oklch, var(--primary) 12%, transparent);
   color: var(--primary);
   border-color: color-mix(in oklch, var(--primary) 30%, transparent);
 }
-.setu-image-block .bp-align:focus-visible {
+.qudito-image-block .bp-align:focus-visible {
   outline: 2px solid var(--ring);
   outline-offset: 1px;
 }
-.setu-image-block .sib-alt {
+.qudito-image-block .sib-alt {
   border: 1px solid var(--border);
   border-radius: var(--r-sm);
   padding: 0.15rem 0.4rem;
@@ -1187,12 +1187,12 @@
   background: transparent;
   color: var(--popover-foreground);
 }
-.setu-image-block .sib-alt:focus {
+.qudito-image-block .sib-alt:focus {
   outline: none;
   border-color: var(--ring);
   box-shadow: 0 0 0 2px var(--ring);
 }
-.setu-image-block .bp-replace {
+.qudito-image-block .bp-replace {
   border: 1px solid var(--border);
   background: var(--popover);
   color: var(--muted-foreground);
@@ -1201,11 +1201,11 @@
   padding: 0.15rem 0.5rem;
   cursor: pointer;
 }
-.setu-image-block .bp-replace:hover {
+.qudito-image-block .bp-replace:hover {
   background: var(--surface-hover);
   color: var(--popover-foreground);
 }
-.setu-image-block .bp-replace:focus-visible {
+.qudito-image-block .bp-replace:focus-visible {
   outline: 2px solid var(--ring);
   outline-offset: 1px;
 }
@@ -1213,12 +1213,12 @@
 /* ---- COLUMNS BLOCK (canvas affordances; grid itself comes from columns.css) ---- */
 /* Column slots get a quiet dashed boundary in the editor so empty slots are visible
    and clickable targets; the published site renders no chrome at all. */
-.setu-prose [data-column] {
+.qudito-prose [data-column] {
   outline: 1px dashed var(--border);
   outline-offset: 4px;
   border-radius: 4px;
   min-height: 1.6em;
 }
-.setu-prose [data-columns]:focus-within > [data-column] {
+.qudito-prose [data-columns]:focus-within > [data-column] {
   outline-color: var(--border-strong);
 }

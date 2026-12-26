@@ -1,4 +1,4 @@
-// Guard for #1112: the four `@setu/site#*` tasks in turbo.json each override `inputs`, and an
+// Guard for #1112: the four `@qudito/site#*` tasks in turbo.json each override `inputs`, and an
 // override REPLACES turbo's defaults — `$TURBO_DEFAULT$` reaches only `apps/site/`, so every
 // content-repo-root file the site reads at build time has to be listed BY HAND.
 //
@@ -28,10 +28,10 @@ const turbo = JSON.parse(
 )
 
 const SITE_TASKS = [
-  '@setu/site#build',
-  '@setu/site#test',
-  '@setu/site#typecheck',
-  '@setu/site#lint'
+  '@qudito/site#build',
+  '@qudito/site#test',
+  '@qudito/site#typecheck',
+  '@qudito/site#lint'
 ]
 
 /** Every content-repo-root path `apps/site` reads during a build, as an `inputs` entry. Add to

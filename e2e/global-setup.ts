@@ -7,7 +7,7 @@
 // it runs before the api starts serving `/git/head`).
 //
 // The e2e media upload dir is safe here: `createLocalStorage` (used by
-// apps/api/src/server.ts) never touches SETU_MEDIA_DIR at construction or
+// apps/api/src/server.ts) never touches QUDITO_MEDIA_DIR at construction or
 // server startup — every fs op (`put`/`get`/`exists`/`list`) is lazy and
 // per-request, and `put` itself `mkdir -p`s the dir on first write. The
 // earliest anything reads this dir is a test's own request, which can't
@@ -20,7 +20,7 @@ import { fileURLToPath } from 'node:url'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const repoRoot = path.resolve(__dirname, '..')
-const mediaDir = path.join(repoRoot, '.setu', 'e2e-uploads')
+const mediaDir = path.join(repoRoot, '.qudito', 'e2e-uploads')
 
 export default function globalSetup() {
   rmSync(mediaDir, { recursive: true, force: true })

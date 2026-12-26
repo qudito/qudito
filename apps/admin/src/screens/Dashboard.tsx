@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Plus } from 'lucide-react'
-import type { ContentRow, Lock } from '@setu/core'
+import type { ContentRow, Lock } from '@qudito/core'
 import { useServices } from '../data/store'
 import { useIndex } from '../data/index-store'
 import { useCan } from '../auth/actor'

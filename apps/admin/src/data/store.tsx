@@ -12,26 +12,26 @@ import type {
   ReadService,
   SubmissionPort,
   TiptapDoc
-} from '@setu/core'
+} from '@qudito/core'
 import {
   createAuthoringService,
   createBulkService,
   createMediaIndexService,
   createPublishService,
   createReadService
-} from '@setu/core'
+} from '@qudito/core'
 import { registry } from '../blocks/registry'
 import {
   createMemoryDataPort,
   createMemoryIndexPort,
   createMemoryMediaIndexPort,
   createMemorySubmissionPort
-} from '@setu/db-memory'
-import { createMemoryGitPort } from '@setu/git-memory'
+} from '@qudito/db-memory'
+import { createMemoryGitPort } from '@qudito/git-memory'
 
 /** Editor identity stamped on bulk commits: fallback identity; the api stamps the real session
  *  user on commit routes (#382). */
-export const OWNER_AUTHOR = { name: 'Local', email: 'local@setu.dev' }
+export const OWNER_AUTHOR = { name: 'Local', email: 'local@qudito.com' }
 
 const doc = (text: string): TiptapDoc => ({
   type: 'doc',

@@ -16,6 +16,6 @@ describe('ThemeToggle', () => {
     )
     fireEvent.click(screen.getByRole('button', { name: /theme/i }))
     expect(document.documentElement.getAttribute('data-theme')).toBe('dark')
-    expect(localStorage.getItem('setu-theme')).toBe('dark')
+    expect(localStorage.getItem('qudito-theme')).toBe('dark')
   })
 })

@@ -23,13 +23,13 @@ import '@fontsource-variable/jetbrains-mono'
 import './index.css'
 
 // Topology decision (#248 Task 6): SessionGate — and real Better Auth sessions generally — only
-// make sense when the admin talks to a real api (VITE_SETU_API set). In the no-API in-browser
+// make sense when the admin talks to a real api (VITE_QUDITO_API set). In the no-API in-browser
 // mode (Bootstrap's fallback: no server, content lives entirely in IndexedDB — e.g. a pure static
 // preview build) there is no api to hold a session, no capabilities.auth to consult, and nothing
 // to authenticate against, so the gate is skipped entirely and ActorProvider keeps its existing
 // single local-owner default. Toggling this per-build (not per-request) is intentional: which
 // topology the admin is compiled for is a build-time fact, not something that changes at runtime.
-const hasApi = !!import.meta.env.VITE_SETU_API
+const hasApi = !!import.meta.env.VITE_QUDITO_API
 
 /** Wraps children in SessionGate only in the API-connected topology; otherwise passes children
  *  through under the existing local-owner ActorProvider untouched. */

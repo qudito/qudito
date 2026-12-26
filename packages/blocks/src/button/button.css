@@ -1,4 +1,4 @@
-.setu-button {
+.qudito-button {
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
@@ -8,15 +8,15 @@
   text-decoration: none;
   transition: opacity 0.15s ease;
 }
-.setu-button--primary {
+.qudito-button--primary {
   background: var(--accent);
   color: var(--on-accent);
 }
-.setu-button--secondary {
+.qudito-button--secondary {
   background: transparent;
   color: var(--accent);
   border: 1px solid var(--accent);
 }
-.setu-button:hover {
+.qudito-button:hover {
   opacity: 0.9;
 }

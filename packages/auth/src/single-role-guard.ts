@@ -1,8 +1,8 @@
 import { APIError } from '@better-auth/core/error'
 import type { GenericEndpointContext } from '@better-auth/core'
-import { isSingleKnownRole, parseRoleSet } from '@setu/core'
+import { isSingleKnownRole, parseRoleSet } from '@qudito/core'
 
-/** #630 — "a Setu user holds exactly ONE role", enforced at the write boundary.
+/** #630 — "a Qudito user holds exactly ONE role", enforced at the write boundary.
  *
  *  ## The inconsistency this closes
  *
@@ -21,7 +21,7 @@ import { isSingleKnownRole, parseRoleSet } from '@setu/core'
  *
  *  ## The contract chosen, and why
  *
- *  **Single-role, enforced on write; comma-tolerant on read.** Setu models `Role` as a closed
+ *  **Single-role, enforced on write; comma-tolerant on read.** Qudito models `Role` as a closed
  *  four-value union with a strict rank ladder (`packages/core/src/authz/`) — `Actor.role`,
  *  `PermissionMatrix`, `DEFAULT_ROLES`, `outranks` all assume one value, and a SET has no
  *  well-defined rank, so "parse comma sets everywhere" would mean inventing rank-of-a-set
@@ -32,7 +32,7 @@ import { isSingleKnownRole, parseRoleSet } from '@setu/core'
  *
  *  ## Where better-auth's set-role actually lands (verified, not assumed)
  *
- *  Blocking it "at the boundary" cannot mean tightening our own Zod — Setu never proxies these
+ *  Blocking it "at the boundary" cannot mean tightening our own Zod — Qudito never proxies these
  *  writes. better-auth's admin plugin owns three routes that persist `role`, and its
  *  `setRoleBodySchema` accepts `z.string() | z.array(z.string())`:
  *   - `/admin/set-role` and `/admin/update-user` -> `internalAdapter.updateUser` -> the
@@ -96,7 +96,7 @@ export function singleRoleGuardCreateHook() {
  *  better-auth declares `role` as `input: false` in its admin-plugin schema, so `parseInputData`
  *  throws `FIELD_NOT_ALLOWED` (400) before `internalAdapter.updateUser` is ever called and this
  *  hook never sees a role from that route. That path is held by the DEPENDENCY, not by anything in
- *  Setu; packages/auth/test/rank-guard.test.ts pins it so a better-auth upgrade that relaxes the
+ *  Qudito; packages/auth/test/rank-guard.test.ts pins it so a better-auth upgrade that relaxes the
  *  filter fails CI instead of silently reopening self-escalation.
  *
  *  It IS gated on `context` being present, matching every sibling guard's "bootstrap/internal call

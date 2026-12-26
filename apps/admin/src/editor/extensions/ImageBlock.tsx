@@ -101,7 +101,7 @@ function ImageBlockView({
   return (
     <NodeViewWrapper>
       <figure
-        className={`setu-image-block align-${align}`}
+        className={`qudito-image-block align-${align}`}
         contentEditable={false}
       >
         <div
@@ -187,12 +187,12 @@ export const ImageBlock = Node.create({
     }
   },
   parseHTML() {
-    return [{ tag: 'figure[data-setu-image-block]' }]
+    return [{ tag: 'figure[data-qudito-image-block]' }]
   },
   renderHTML({ HTMLAttributes }) {
     return [
       'figure',
-      mergeAttributes(HTMLAttributes, { 'data-setu-image-block': '' })
+      mergeAttributes(HTMLAttributes, { 'data-qudito-image-block': '' })
     ]
   },
   addNodeView() {

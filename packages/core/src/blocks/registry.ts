@@ -10,7 +10,7 @@ export interface BlockEntry {
 }
 
 /** The block registry — the single source the editor, round-trip, and codegen consume,
- *  replacing the hand-maintained `setu.config.blocks` array. */
+ *  replacing the hand-maintained `qudito.config.blocks` array. */
 export interface BlockRegistry {
   blocks: ResolvedBlock[]
   blocksByTag: Map<string, ResolvedBlock>

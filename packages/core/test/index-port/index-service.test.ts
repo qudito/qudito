@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest'
-import { createMemoryDataPort } from '@setu/db-memory'
-import { createMemoryGitPort } from '@setu/git-memory'
-import { createMemoryIndexPort } from '@setu/db-memory'
+import { createMemoryDataPort } from '@qudito/db-memory'
+import { createMemoryGitPort } from '@qudito/git-memory'
+import { createMemoryIndexPort } from '@qudito/db-memory'
 import type { DraftInput, TiptapDoc } from '../../src/index'
 import { createIndexService, INDEX_VERSION } from '../../src/index'
 

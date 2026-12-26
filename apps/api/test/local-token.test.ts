@@ -25,7 +25,7 @@ function makeDir() {
 }
 
 function readHandshake(dir: string) {
-  return readFileSync(join(dir, '.setu', 'handshake-url'), 'utf8').trim()
+  return readFileSync(join(dir, '.qudito', 'handshake-url'), 'utf8').trim()
 }
 
 function build(dir: string, persist?: (dir: string, url: string) => void) {
@@ -55,12 +55,15 @@ describe('buildLocalTokenOptions (real provider wiring)', () => {
       lane: 'feature-x'
     })
     const laneFile = () =>
-      readFileSync(join(dir, '.setu', 'handshake-url.feature-x'), 'utf8').trim()
+      readFileSync(
+        join(dir, '.qudito', 'handshake-url.feature-x'),
+        'utf8'
+      ).trim()
     opts.persistUrl()
-    expect(laneFile()).toBe(`${ADMIN_ORIGIN}/#setu-token=${opts.getToken()}`)
+    expect(laneFile()).toBe(`${ADMIN_ORIGIN}/#qudito-token=${opts.getToken()}`)
     opts.consume()
-    expect(laneFile()).toBe(`${ADMIN_ORIGIN}/#setu-token=${opts.getToken()}`)
-    expect(existsSync(join(dir, '.setu', 'handshake-url'))).toBe(false)
+    expect(laneFile()).toBe(`${ADMIN_ORIGIN}/#qudito-token=${opts.getToken()}`)
+    expect(existsSync(join(dir, '.qudito', 'handshake-url'))).toBe(false)
   })
 
   it('refuses an unsafe lane name at build time, not at the first write', () => {
@@ -84,13 +87,13 @@ describe('buildLocalTokenOptions (real provider wiring)', () => {
     opts.persistUrl() // boot write (server.ts calls this once at startup)
     const boot = opts.getToken()
     expect(boot).toBe(opts.token)
-    expect(readHandshake(dir)).toBe(`${ADMIN_ORIGIN}/#setu-token=${boot}`)
+    expect(readHandshake(dir)).toBe(`${ADMIN_ORIGIN}/#qudito-token=${boot}`)
 
     opts.consume()
     const rotated = opts.getToken()
     expect(rotated).not.toBe(boot)
     // The file follows the rotation immediately — the on-disk link is never the dead token.
-    expect(readHandshake(dir)).toBe(`${ADMIN_ORIGIN}/#setu-token=${rotated}`)
+    expect(readHandshake(dir)).toBe(`${ADMIN_ORIGIN}/#qudito-token=${rotated}`)
   })
 
   it('persist failure: consume() still rotates (never throws), the file stays stale, and the NEXT getToken() heals it', () => {
@@ -115,14 +118,14 @@ describe('buildLocalTokenOptions (real provider wiring)', () => {
     expect(() => opts.consume()).not.toThrow()
     expect(errorSpy).toHaveBeenCalled()
     // The file is now STALE — it still holds the consumed (dead) boot token.
-    expect(readHandshake(dir)).toBe(`${ADMIN_ORIGIN}/#setu-token=${boot}`)
+    expect(readHandshake(dir)).toBe(`${ADMIN_ORIGIN}/#qudito-token=${boot}`)
 
     // Self-healing: getToken() runs at the start of EVERY exchange attempt (including ones that
     // will 401 on the dead token), so the locked-out owner's own retry rewrites the file once the
     // disk condition clears.
     const current = opts.getToken()
     expect(current).not.toBe(boot)
-    expect(readHandshake(dir)).toBe(`${ADMIN_ORIGIN}/#setu-token=${current}`)
+    expect(readHandshake(dir)).toBe(`${ADMIN_ORIGIN}/#qudito-token=${current}`)
 
     // Healed means healed: a subsequent getToken() is a plain read, no further writes needed.
     const writesSoFar = readHandshake(dir)
@@ -144,6 +147,6 @@ describe('buildLocalTokenOptions (real provider wiring)', () => {
     opts.getToken() // heal attempt also fails — must not clear the pending flag
     failing = false
     const current = opts.getToken() // now it heals
-    expect(readHandshake(dir)).toBe(`${ADMIN_ORIGIN}/#setu-token=${current}`)
+    expect(readHandshake(dir)).toBe(`${ADMIN_ORIGIN}/#qudito-token=${current}`)
   })
 })

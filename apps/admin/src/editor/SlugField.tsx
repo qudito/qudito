@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
-import type { RenameResult, ResolvedPermalinkConfig } from '@setu/core'
-import { resolvePermalink } from '@setu/core'
+import type { RenameResult, ResolvedPermalinkConfig } from '@qudito/core'
+import { resolvePermalink } from '@qudito/core'
 import { Check, X } from 'lucide-react'
 import { Input } from '../components/ui/input'
 import { Label } from '../components/ui/label'

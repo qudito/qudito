@@ -14,7 +14,7 @@ import { HeroBlock } from '../src/editor/extensions/HeroBlock'
 // ---------------------------------------------------------------------------------
 // Factory smoke + the jsdom-blind class (#562, CLAUDE.md §4 #3): the five atom node
 // views were copies of the hero Node.create; this file proves the shared factory that
-// replaces them (a) builds a working atom node whose generic view renders a @setu/blocks
+// replaces them (a) builds a working atom node whose generic view renders a @qudito/blocks
 // core from mdAttrs, mounted against a REAL Tiptap editor in real chromium, and (b) does
 // NOT introduce the historical selection-driven render loop — a factory-produced atom,
 // once selected, survives a no-op transaction storm without an unbounded re-render or a
@@ -24,7 +24,7 @@ import { HeroBlock } from '../src/editor/extensions/HeroBlock'
 
 afterEach(cleanup)
 
-// A minimal @setu/blocks-shaped core: reads props derived from mdAttrs and renders real
+// A minimal @qudito/blocks-shaped core: reads props derived from mdAttrs and renders real
 // DOM — the same contract the Hero/Gallery/Video cores fulfil, without pulling their CSS.
 function StubCore({ label, note }: { label: string; note?: string }) {
   return (
@@ -37,7 +37,7 @@ function StubCore({ label, note }: { label: string; note?: string }) {
 
 const TestAtom = createAtomBlock({
   name: 'testAtomBlock',
-  dataAttr: 'data-setu-test-atom-block',
+  dataAttr: 'data-qudito-test-atom-block',
   view: atomCoreView('test-atom', StubCore, (md) => ({
     label: typeof md['label'] === 'string' ? md['label'] : 'Untitled',
     note: typeof md['note'] === 'string' ? md['note'] : undefined
@@ -56,8 +56,8 @@ function Harness({
   renderCount += 1
   const editor = useEditor({ immediatelyRender: false, extensions, content })
   ;(
-    window as unknown as { __setuTestEditor?: Editor | null }
-  ).__setuTestEditor = editor
+    window as unknown as { __quditoTestEditor?: Editor | null }
+  ).__quditoTestEditor = editor
   return <EditorContent editor={editor} />
 }
 
@@ -83,9 +83,11 @@ describe('createAtomBlock — factory-produced atom node (real browser)', () => 
       .element(page.getByRole('heading', { name: 'Hello factory' }))
       .toBeInTheDocument()
     await expect.element(page.getByText('from mdAttrs')).toBeInTheDocument()
-    // The shared `.setu-block` wrapper carries the block's markdoc tag as data-tag —
+    // The shared `.qudito-block` wrapper carries the block's markdoc tag as data-tag —
     // the inspector rail keys off this exactly as it did for the hand-written views.
-    const wrapper = document.querySelector('.setu-block[data-tag="test-atom"]')
+    const wrapper = document.querySelector(
+      '.qudito-block[data-tag="test-atom"]'
+    )
     expect(wrapper).toBeTruthy()
   })
 
@@ -133,8 +135,8 @@ describe('createAtomBlock — factory-produced atom node (real browser)', () => 
       .element(page.getByRole('heading', { name: 'Selectable atom' }))
       .toBeInTheDocument()
 
-    const editor = (window as unknown as { __setuTestEditor?: Editor })
-      .__setuTestEditor
+    const editor = (window as unknown as { __quditoTestEditor?: Editor })
+      .__quditoTestEditor
     if (!editor) throw new Error('test editor was not exposed on window')
 
     // Select the atom node (the path that historically triggered the loop once a
@@ -198,8 +200,8 @@ describe('createAtomBlock — a real converted atom (HeroBlock) in real browser'
       .element(page.getByText('Built by the factory'))
       .toBeInTheDocument()
 
-    const editor = (window as unknown as { __setuTestEditor?: Editor })
-      .__setuTestEditor
+    const editor = (window as unknown as { __quditoTestEditor?: Editor })
+      .__quditoTestEditor
     if (!editor) throw new Error('test editor was not exposed on window')
     editor.view.dispatch(
       editor.state.tr.setSelection(NodeSelection.create(editor.state.doc, 2))

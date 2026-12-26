@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import { readFileSync, readdirSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
-import { STANDARD_BLOCKS } from '@setu/core'
+import { STANDARD_BLOCKS } from '@qudito/core'
 
 /**
  * Regression guard for the "undefined component in preview" crash class.

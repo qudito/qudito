@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react'
-import type { DraftInput } from '@setu/core'
+import type { DraftInput } from '@qudito/core'
 
 /** `pending` = a change is waiting for its save (debounce scheduled, or queued behind
  *  an in-flight save of an OLDER buffer) — the newest edit is not backed up yet, so the

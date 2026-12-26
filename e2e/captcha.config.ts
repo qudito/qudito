@@ -6,7 +6,7 @@ import { defineConfig, devices } from '@playwright/test'
 // `pnpm e2e:captcha`, never by `pnpm e2e`.
 //
 // Why separate: webServer env is config-global, and this lane needs the api booted with
-// SETU_CAPTCHA_PROVIDER=turnstile while the main lane deliberately stays captcha-off. It also
+// QUDITO_CAPTCHA_PROVIDER=turnstile while the main lane deliberately stays captcha-off. It also
 // talks to real Cloudflare endpoints (the widget script from challenges.cloudflare.com and the
 // server-side siteverify call), so unlike the hermetic main lane it can flake on external
 // network. It therefore rides the existing optional-lane pattern: CI runs it on the full scope
@@ -56,29 +56,29 @@ function apiEnv(opts: {
 }) {
   return {
     // Same topology declaration rationale as playwright.config.ts (#643).
-    SETU_MODE: 'local',
-    SETU_API_PORT: String(opts.apiPort),
-    SETU_REPO_DIR: path.join(repoRoot, '.content-sandbox', opts.sandbox),
+    QUDITO_MODE: 'local',
+    QUDITO_API_PORT: String(opts.apiPort),
+    QUDITO_REPO_DIR: path.join(repoRoot, '.content-sandbox', opts.sandbox),
     // The real site config, exactly as `pnpm dev` derives it (scripts/dev-lanes.mjs laneEnv). Unset,
-    // resolveSetuConfigPath looks for <SETU_REPO_DIR>/setu.config.ts, which the sandbox lacks, and
+    // resolveQuditoConfigPath looks for <QUDITO_REPO_DIR>/qudito.config.ts, which the sandbox lacks, and
     // the api boots its write-path field gate on FALLBACK_CONFIG instead (#975, #1200).
-    SETU_CONFIG_PATH: path.join(repoRoot, 'apps', 'site', 'setu.config.ts'),
-    SETU_MEDIA_DIR: path.join(repoRoot, '.setu', `${opts.sandbox}-uploads`),
+    QUDITO_CONFIG_PATH: path.join(repoRoot, 'apps', 'site', 'qudito.config.ts'),
+    QUDITO_MEDIA_DIR: path.join(repoRoot, '.qudito', `${opts.sandbox}-uploads`),
     // CORS/origin allowlist must name the real admin origin (see playwright.config.ts).
-    SETU_ADMIN_ORIGIN: opts.adminUrl,
+    QUDITO_ADMIN_ORIGIN: opts.adminUrl,
     // Deterministic auth lane (same as the main config): these specs sign in repeatedly and
     // Better Auth's /sign-in/email limit (3/10s) shares one loopback bucket.
-    SETU_AUTH_RATELIMIT_ENABLED: 'false',
+    QUDITO_AUTH_RATELIMIT_ENABLED: 'false',
     // The lane's whole point:
-    SETU_CAPTCHA_PROVIDER: 'turnstile',
-    SETU_TURNSTILE_SITE_KEY: SITEKEY_ALWAYS_PASS,
-    SETU_TURNSTILE_SECRET: opts.turnstileSecret,
+    QUDITO_CAPTCHA_PROVIDER: 'turnstile',
+    QUDITO_TURNSTILE_SITE_KEY: SITEKEY_ALWAYS_PASS,
+    QUDITO_TURNSTILE_SECRET: opts.turnstileSecret,
     // Email must report deliverable=true or the forgot-password card renders its honest
     // not-configured copy instead of the form this lane exists to exercise
     // (emailCapabilityFromEnv requires transport 'resend' + a from-address).
     //
     // No reset email is ever sent, and the guard is the ADDRESS THE SPECS SUBMIT, not this dummy
-    // key: captcha-nobody-e2e@setu.test has no account, and better-auth's unknown-email branch
+    // key: captcha-nobody-e2e@qudito.test has no account, and better-auth's unknown-email branch
     // returns its uniform success BEFORE any send is attempted (1.6.24
     // dist/api/routes/password.mjs's !user early return); the fail lane is additionally rejected
     // by the captcha gate before the route runs. Do NOT lean on the bogus key to catch a stray
@@ -86,8 +86,8 @@ function apiEnv(opts: {
     // (dist/context/create-context.mjs: catches, logs, still returns { status: true }), so a
     // spec that accidentally submitted a REAL account's email would still see the uniform
     // success copy and pass. Keep the specs on account-less addresses.
-    SETU_EMAIL_ADAPTER: 'resend',
-    SETU_FORMS_NOTIFY_FROM: 'Setu E2E <e2e@setu.test>',
+    QUDITO_EMAIL_ADAPTER: 'resend',
+    QUDITO_FORMS_NOTIFY_FROM: 'Qudito E2E <e2e@qudito.test>',
     RESEND_API_KEY: 're_e2e_dummy_never_called'
   }
 }
@@ -148,7 +148,7 @@ export default defineConfig({
     {
       // Sandbox reset rides the webServer command (Playwright starts webServer BEFORE
       // globalSetup — see playwright.config.ts's citation).
-      command: `node scripts/content-sandbox.mjs reset e2e-captcha && pnpm --filter @setu/api dev`,
+      command: `node scripts/content-sandbox.mjs reset e2e-captcha && pnpm --filter @qudito/api dev`,
       url: `${passApiUrl}/git/head`,
       cwd: repoRoot,
       env: apiEnv({
@@ -161,19 +161,19 @@ export default defineConfig({
       timeout: 60_000
     },
     {
-      command: `pnpm --filter @setu/admin exec vite --port ${PASS_ADMIN_PORT} --strictPort`,
+      command: `pnpm --filter @qudito/admin exec vite --port ${PASS_ADMIN_PORT} --strictPort`,
       url: passAdminUrl,
       cwd: repoRoot,
       env: {
-        VITE_SETU_API: passApiUrl,
-        VITE_SETU_SITE: 'http://localhost:4321',
-        SETU_ADMIN_DEV_BADGE: 'off'
+        VITE_QUDITO_API: passApiUrl,
+        VITE_QUDITO_SITE: 'http://localhost:4321',
+        QUDITO_ADMIN_DEV_BADGE: 'off'
       },
       reuseExistingServer: !process.env.CI,
       timeout: 30_000
     },
     {
-      command: `node scripts/content-sandbox.mjs reset e2e-captcha-fail && pnpm --filter @setu/api dev`,
+      command: `node scripts/content-sandbox.mjs reset e2e-captcha-fail && pnpm --filter @qudito/api dev`,
       url: `${failApiUrl}/git/head`,
       cwd: repoRoot,
       env: apiEnv({
@@ -186,13 +186,13 @@ export default defineConfig({
       timeout: 60_000
     },
     {
-      command: `pnpm --filter @setu/admin exec vite --port ${FAIL_ADMIN_PORT} --strictPort`,
+      command: `pnpm --filter @qudito/admin exec vite --port ${FAIL_ADMIN_PORT} --strictPort`,
       url: failAdminUrl,
       cwd: repoRoot,
       env: {
-        VITE_SETU_API: failApiUrl,
-        VITE_SETU_SITE: 'http://localhost:4321',
-        SETU_ADMIN_DEV_BADGE: 'off'
+        VITE_QUDITO_API: failApiUrl,
+        VITE_QUDITO_SITE: 'http://localhost:4321',
+        QUDITO_ADMIN_DEV_BADGE: 'off'
       },
       reuseExistingServer: !process.env.CI,
       timeout: 30_000

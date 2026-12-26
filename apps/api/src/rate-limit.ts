@@ -158,16 +158,16 @@ export function createNotifyCeiling(opts: {
           `form notifications are SATURATED: the outbound ceiling (${opts.max} per ${window}) ` +
             `is refusing sends, so notification emails are OFF until the window clears. ` +
             `Submissions are still being saved and are readable in the admin. If this is ` +
-            `legitimate volume, raise SETU_FORMS_NOTIFY_MAX_PER_WINDOW / ` +
-            `SETU_FORMS_NOTIFY_WINDOW_MS; if it is abuse, note that a captcha provider ` +
-            `(SETU_CAPTCHA_PROVIDER) is what stops it at the door.`
+            `legitimate volume, raise QUDITO_FORMS_NOTIFY_MAX_PER_WINDOW / ` +
+            `QUDITO_FORMS_NOTIFY_WINDOW_MS; if it is abuse, note that a captcha provider ` +
+            `(QUDITO_CAPTCHA_PROVIDER) is what stops it at the door.`
         )
       }
       return (
         `the outbound notification ceiling is in force (at most ${opts.max} form ` +
         `notifications per ${window} from this server) — the submission was saved, only its ` +
-        `email was skipped. Raise SETU_FORMS_NOTIFY_MAX_PER_WINDOW / ` +
-        `SETU_FORMS_NOTIFY_WINDOW_MS if this is legitimate volume.`
+        `email was skipped. Raise QUDITO_FORMS_NOTIFY_MAX_PER_WINDOW / ` +
+        `QUDITO_FORMS_NOTIFY_WINDOW_MS if this is legitimate volume.`
       )
     }
     limiter.record(KEY)

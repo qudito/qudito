@@ -12,9 +12,9 @@ import {
 } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
-import { createLocalGitAdapter } from '@setu/git-local'
-import { createLocalStorage } from '@setu/storage-local'
-import type { ImagePort } from '@setu/core'
+import { createLocalGitAdapter } from '@qudito/git-local'
+import { createLocalStorage } from '@qudito/storage-local'
+import type { ImagePort } from '@qudito/core'
 import { buildDemoEngine } from '../src/demo-wiring'
 import type { DemoRunContext } from '../src/demo'
 
@@ -27,7 +27,7 @@ afterEach(() => {
 const git = (cwd: string, args: string[]) =>
   execFileSync(
     'git',
-    ['-c', 'user.name=Test', '-c', 'user.email=test@setu.local', ...args],
+    ['-c', 'user.name=Test', '-c', 'user.email=test@qudito.local', ...args],
     { cwd, encoding: 'utf8' }
   )
 
@@ -78,14 +78,14 @@ function makeRig() {
   git(sandbox, ['add', '-A'])
   git(sandbox, ['commit', '-q', '-m', 'seed sandbox'])
 
-  const mediaDir = path.join(root, '.setu', 'uploads')
+  const mediaDir = path.join(root, '.qudito', 'uploads')
   mkdirSync(mediaDir, { recursive: true })
 
   const gitPort = createLocalGitAdapter({ dir: sandbox })
   const engine = buildDemoEngine({
     sandboxDir: sandbox,
     mediaDir,
-    submissionsDb: path.join(sandbox, '.setu', 'submissions.db'),
+    submissionsDb: path.join(sandbox, '.qudito', 'submissions.db'),
     git: gitPort,
     storage: createLocalStorage({ dir: mediaDir, baseUrl: '/media' }),
     image: {} as ImagePort, // resets never touch the image seam

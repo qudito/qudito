@@ -112,7 +112,7 @@ describe('the shipped fixture shape', () => {
     const doc = markdocToTiptap(src, { knownBlockTags: known })
     expect(doc.content).toHaveLength(1)
     const block = doc.content[0]!
-    expect(block.type).toBe('setuBlock')
+    expect(block.type).toBe('quditoBlock')
     expect(block.attrs).toEqual({
       tag: 'button',
       mdAttrs: { href: '/signup', variant: 'primary' },
@@ -163,7 +163,7 @@ describe('the shipped fixture shape', () => {
 
 describe('a tag mixed with other inline content in one paragraph', () => {
   // The Tiptap schema has no inline node for a block-level tag: `paragraph` is `inline*`
-  // and `setuBlock`/`callout` are `group: 'block'`. So the paragraph degrades to a VISIBLE
+  // and `quditoBlock`/`callout` are `group: 'block'`. So the paragraph degrades to a VISIBLE
   // passthrough rather than dropping the tag — the #664 escape hatch, reached from the
   // inline side.
   const src = 'Text with {% button href="/x" %}Go{% /button %} inline.'

@@ -1,7 +1,7 @@
 import {
   runCaptchaPortContract,
   CAPTCHA_CONTRACT_SECRET
-} from '@setu/captcha-testing'
+} from '@qudito/captcha-testing'
 import { createTurnstileCaptcha } from '../src/index'
 
 runCaptchaPortContract({

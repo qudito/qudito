@@ -58,7 +58,7 @@ describe('settings permalinks group', () => {
   })
 })
 
-describe('setu.config permalinks key', () => {
+describe('qudito.config permalinks key', () => {
   it('accepts valid per-collection patterns', () => {
     const r = resolveConfig({ permalinks: { post: 'blog/:year/:slug' } })
     expect(r.permalinks).toEqual({ post: 'blog/:year/:slug' })

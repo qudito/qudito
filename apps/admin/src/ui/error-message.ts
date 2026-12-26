@@ -1,5 +1,5 @@
-import { SubmissionApiError } from '@setu/submission-http'
-import { GitApiError } from '@setu/git-http'
+import { SubmissionApiError } from '@qudito/submission-http'
+import { GitApiError } from '@qudito/git-http'
 
 export function connectionError(action: string): string {
   return `Couldn't ${action}. Check your connection and try again.`

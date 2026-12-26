@@ -1,12 +1,12 @@
 import { useMemo, useState } from 'react'
-import type { ContentRow, EntryRef } from '@setu/core'
+import type { ContentRow, EntryRef } from '@qudito/core'
 import {
   buildTree,
   bulkAddCategory,
   bulkRemoveCategory,
   bulkAddTag,
   bulkRemoveTag
-} from '@setu/core'
+} from '@qudito/core'
 import { useServices } from '../data/store'
 import { useIndex } from '../data/index-store'
 import { useTaxonomy } from '../data/taxonomy-store'

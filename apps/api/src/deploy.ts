@@ -1,6 +1,6 @@
 import { Hono } from 'hono'
 import { createMiddleware } from 'hono/factory'
-import { createAuthz, DEFAULT_ROLES } from '@setu/core'
+import { createAuthz, DEFAULT_ROLES } from '@qudito/core'
 import type {
   Action,
   Actor,
@@ -9,7 +9,7 @@ import type {
   DeployJobStore,
   DeployState,
   DeployStatus
-} from '@setu/core'
+} from '@qudito/core'
 import { authMiddleware } from './auth/middleware'
 import type { ResolveActor } from './auth/resolve-actor'
 import { explainBuildFailure } from './build-failure'

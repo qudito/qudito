@@ -1,9 +1,9 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, render, screen, waitFor } from '@testing-library/react'
 import { useEffect, useState } from 'react'
-import type { ContentRow, TiptapDoc } from '@setu/core'
-import { createMemoryGitPort } from '@setu/git-memory'
-import { createMemoryDataPort } from '@setu/db-memory'
+import type { ContentRow, TiptapDoc } from '@qudito/core'
+import { createMemoryGitPort } from '@qudito/git-memory'
+import { createMemoryDataPort } from '@qudito/db-memory'
 import { ServicesProvider, servicesFor } from '../src/data/store'
 import { DeployProvider } from '../src/deploy/deploy'
 import {

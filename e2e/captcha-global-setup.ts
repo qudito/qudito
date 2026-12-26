@@ -2,7 +2,7 @@
 //
 // Runs AFTER the webServer processes are healthy (same playwright sequencing citation as
 // e2e/global-setup.ts), so each api has already booted and created its
-// `<SETU_REPO_DIR>/.setu/submissions.db` — seedUsers opens that same file directly, exactly like
+// `<QUDITO_REPO_DIR>/.qudito/submissions.db` — seedUsers opens that same file directly, exactly like
 // specs/auth.setup.ts does for the main lane. Both sandboxes get seeded:
 //   - e2e-captcha (pass lane): the sign-in happy path logs in as the seeded admin.
 //   - e2e-captcha-fail (fail lane): the sign-in negative uses CORRECT credentials on purpose —
@@ -22,7 +22,7 @@ export default async function globalSetup() {
         repoRoot,
         '.content-sandbox',
         sandbox,
-        '.setu',
+        '.qudito',
         'submissions.db'
       )
     )

@@ -8,8 +8,8 @@
 //   - .github/workflows/ci.yml's "Determine affected scope" step (#1206) runs this file as a CLI.
 //     `inputs` only affect HASHING; PR task SELECTION is turbo's `--filter "...[<sha>]"`, which
 //     maps a changed file to the package that OWNS it and walks the package dependency graph.
-//     So a change to apps/site/src/preview/preview.astro selects @setu/site and its dependents,
-//     never @setu/admin#test, which reads it. The CI step forces a full run when the diff touches
+//     So a change to apps/site/src/preview/preview.astro selects @qudito/site and its dependents,
+//     never @qudito/admin#test, which reads it. The CI step forces a full run when the diff touches
 //     a path some OTHER package reads and the filter would not reach that reader.
 //
 // CLI: `git diff --name-only <base> HEAD | node scripts/cross-package-reads.mjs` prints one line

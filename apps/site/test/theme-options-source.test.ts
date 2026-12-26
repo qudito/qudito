@@ -6,7 +6,7 @@ import { loadThemeOptions, mergeThemeOptions } from '../src/lib/site-config'
 
 const created: string[] = []
 afterEach(() => {
-  delete process.env.SETU_CONTENT_DIR
+  delete process.env.QUDITO_CONTENT_DIR
   for (const dir of created.splice(0))
     rmSync(dir, { recursive: true, force: true })
 })
@@ -32,7 +32,7 @@ describe('mergeThemeOptions', () => {
 
 describe('loadThemeOptions (reads the committed theme-options.json)', () => {
   function sandbox(values: object | null): string {
-    const root = mkdtempSync(path.join(tmpdir(), 'setu-theme-'))
+    const root = mkdtempSync(path.join(tmpdir(), 'qudito-theme-'))
     created.push(root)
     mkdirSync(path.join(root, 'content'), { recursive: true })
     if (values !== null) {
@@ -41,8 +41,8 @@ describe('loadThemeOptions (reads the committed theme-options.json)', () => {
         JSON.stringify(values)
       )
     }
-    // site reads <SETU_CONTENT_DIR>/../theme-options.json
-    process.env.SETU_CONTENT_DIR = path.join(root, 'content')
+    // site reads <QUDITO_CONTENT_DIR>/../theme-options.json
+    process.env.QUDITO_CONTENT_DIR = path.join(root, 'content')
     return root
   }
 

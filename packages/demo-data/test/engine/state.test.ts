@@ -60,7 +60,7 @@ describe('checkpoint', () => {
     const dir = await tmp()
     const checkpoint = emptyCheckpoint('abc')
     checkpoint.images['101'] = { mediaKey: '1906/01/x', status: 'done' }
-    checkpoint.chunksDone.push('demo-author-1@demo.setu.test#0')
+    checkpoint.chunksDone.push('demo-author-1@demo.qudito.test#0')
     await saveCheckpoint(dir, checkpoint)
     expect(await loadCheckpoint(dir, 'abc')).toEqual(checkpoint)
   })
@@ -76,9 +76,9 @@ describe('checkpoint', () => {
   it('treats a missing or corrupt file as a fresh checkpoint', async () => {
     const dir = await tmp()
     expect(await loadCheckpoint(dir, 'abc')).toEqual(emptyCheckpoint('abc'))
-    await mkdir(path.join(dir, '.setu'), { recursive: true })
+    await mkdir(path.join(dir, '.qudito'), { recursive: true })
     await writeFile(
-      path.join(dir, '.setu', CHECKPOINT_FILE),
+      path.join(dir, '.qudito', CHECKPOINT_FILE),
       '{not json',
       'utf8'
     )
@@ -90,7 +90,7 @@ describe('checkpoint', () => {
     await saveCheckpoint(dir, emptyCheckpoint('abc'))
     await clearCheckpoint(dir)
     await expect(
-      readFile(path.join(dir, '.setu', CHECKPOINT_FILE), 'utf8')
+      readFile(path.join(dir, '.qudito', CHECKPOINT_FILE), 'utf8')
     ).rejects.toThrow()
   })
 })
@@ -100,7 +100,7 @@ describe('manifest', () => {
     const base = mergeManifest(emptyManifest(), {
       posts: [{ collection: 'post', locale: 'en', slug: 'a', packId: '1' }],
       mediaKeys: ['1906/01/a'],
-      users: [{ email: 'demo-admin-1@demo.setu.test', role: 'admin' }],
+      users: [{ email: 'demo-admin-1@demo.qudito.test', role: 'admin' }],
       categories: ['textiles']
     })
     const merged = mergeManifest(base, {
@@ -110,16 +110,16 @@ describe('manifest', () => {
       ],
       mediaKeys: ['1906/01/a', '1907/02/b'],
       users: [
-        { email: 'demo-admin-1@demo.setu.test', role: 'admin' }, // dupe
-        { email: 'demo-author-1@demo.setu.test', role: 'author' }
+        { email: 'demo-admin-1@demo.qudito.test', role: 'admin' }, // dupe
+        { email: 'demo-author-1@demo.qudito.test', role: 'author' }
       ],
       categories: ['textiles', 'prints']
     })
     expect(merged.posts.map((p) => p.slug)).toEqual(['a', 'b'])
     expect(merged.mediaKeys).toEqual(['1906/01/a', '1907/02/b'])
     expect(merged.users.map((u) => u.email)).toEqual([
-      'demo-admin-1@demo.setu.test',
-      'demo-author-1@demo.setu.test'
+      'demo-admin-1@demo.qudito.test',
+      'demo-author-1@demo.qudito.test'
     ])
     expect(merged.categories).toEqual(['textiles', 'prints'])
   })
@@ -132,7 +132,7 @@ describe('manifest', () => {
     })
     await saveManifest(dir, manifest)
     expect(await loadManifest(dir)).toEqual(manifest)
-    await writeFile(path.join(dir, '.setu', MANIFEST_FILE), 'nope', 'utf8')
+    await writeFile(path.join(dir, '.qudito', MANIFEST_FILE), 'nope', 'utf8')
     expect(await loadManifest(dir)).toEqual(emptyManifest())
   })
 

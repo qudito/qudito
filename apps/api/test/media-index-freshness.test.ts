@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import type { Actor, StoragePort, StoredObject } from '@setu/core'
-import { createMediaIndexService } from '@setu/core'
-import { createMemoryMediaIndexPort } from '@setu/db-memory'
+import type { Actor, StoragePort, StoredObject } from '@qudito/core'
+import { createMediaIndexService } from '@qudito/core'
+import { createMemoryMediaIndexPort } from '@qudito/db-memory'
 import { createUploadApi, listMediaRecords } from '../src/media'
 
 /** Upload-time freshness for the server media index (#464 Increment B).

@@ -1,11 +1,11 @@
 import { describe, it, expect, vi } from 'vitest'
-import { createMemorySubmissionPort } from '@setu/db-memory'
+import { createMemorySubmissionPort } from '@qudito/db-memory'
 import {
   createSubmissionService,
   SUBMISSIONS_PAGE_DEFAULT,
   SUBMISSIONS_PAGE_MAX
-} from '@setu/core'
-import type { Actor, Role } from '@setu/core'
+} from '@qudito/core'
+import type { Actor, Role } from '@qudito/core'
 import {
   createFormsApi,
   DEFAULT_SUBMIT_RATE,
@@ -692,7 +692,7 @@ describe('createFormsApi — per-IP submit rate limit (#918)', () => {
     expect((await submissions.listSubmissions()).total).toBe(2)
   })
 
-  it('believes the single-valued header only once SETU_TRUSTED_PROXY_HEADER declares it', async () => {
+  it('believes the single-valued header only once QUDITO_TRUSTED_PROXY_HEADER declares it', async () => {
     const { app } = limited({
       max: 1,
       socketIp: () => '198.51.100.1',
@@ -821,7 +821,7 @@ describe('createFormsApi — per-IP submit rate limit (#918)', () => {
       const { app } = limited({ max: 1, onSubmitLimited: (m) => seen.push(m) })
       await submitFrom(app)
       await submitFrom(app)
-      expect(seen[0]).toContain('SETU_TRUSTED_PROXIES')
+      expect(seen[0]).toContain('QUDITO_TRUSTED_PROXIES')
       expect(seen[0]).toContain('one bucket')
     })
 
@@ -836,7 +836,7 @@ describe('createFormsApi — per-IP submit rate limit (#918)', () => {
       await submitFrom(app, { 'x-forwarded-for': '203.0.113.7' })
       await submitFrom(app, { 'x-forwarded-for': '203.0.113.7' })
       expect(seen).toHaveLength(1)
-      expect(seen[0]).not.toContain('SETU_TRUSTED_PROXIES')
+      expect(seen[0]).not.toContain('QUDITO_TRUSTED_PROXIES')
       expect(seen[0]).toContain('203.0.113.7')
     })
 

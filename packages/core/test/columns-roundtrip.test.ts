@@ -5,7 +5,7 @@ import type { TiptapDoc } from '../src/index'
 // Round-trip coverage for the columns block (#181) — the first multi-slot nested
 // container (Shape B). `{% columns %}` maps to a bespoke `columns` Tiptap node whose
 // children are `column` nodes; anything structurally invalid (wrong child types,
-// out-of-range column count) falls back to the generic setuBlock chrome so no
+// out-of-range column count) falls back to the generic quditoBlock chrome so no
 // hand-authored content is ever silently dropped or rewritten.
 
 const known = new Set(['columns', 'column', 'callout', 'image', 'hero'])
@@ -119,18 +119,18 @@ Text.
     expect(tiptapToMarkdoc(doc)).toBe(src)
   })
 
-  it('falls back to generic setuBlock when children are not all columns', () => {
+  it('falls back to generic quditoBlock when children are not all columns', () => {
     const src = `{% columns layout="50-50" %}
 Stray paragraph directly inside columns.
 {% /columns %}
 `
     const doc = markdocToTiptap(src, { knownBlockTags: known })
-    expect(doc.content[0]!.type).toBe('setuBlock')
+    expect(doc.content[0]!.type).toBe('quditoBlock')
     expect(doc.content[0]!.attrs?.tag).toBe('columns')
     expect(tiptapToMarkdoc(doc)).toBe(src)
   })
 
-  it('falls back to generic setuBlock on an out-of-range column count', () => {
+  it('falls back to generic quditoBlock on an out-of-range column count', () => {
     const one = `{% columns layout="50-50" %}
 {% column %}
 Only one.
@@ -138,7 +138,7 @@ Only one.
 {% /columns %}
 `
     const doc = markdocToTiptap(one, { knownBlockTags: known })
-    expect(doc.content[0]!.type).toBe('setuBlock')
+    expect(doc.content[0]!.type).toBe('quditoBlock')
     expect(tiptapToMarkdoc(doc)).toBe(one)
   })
 
@@ -148,7 +148,7 @@ Loose column.
 {% /column %}
 `
     const doc = markdocToTiptap(src, { knownBlockTags: known })
-    expect(doc.content[0]!.type).toBe('setuBlock')
+    expect(doc.content[0]!.type).toBe('quditoBlock')
     expect(tiptapToMarkdoc(doc)).toBe(src)
   })
 

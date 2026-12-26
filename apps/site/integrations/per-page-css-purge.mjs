@@ -258,7 +258,7 @@ export function formatPurgeReport(s) {
  */
 export function perPageCssPurge(opts = {}) {
   return {
-    name: 'setu:per-page-css-purge',
+    name: 'qudito:per-page-css-purge',
     hooks: {
       'astro:build:done': async ({ dir, logger }) => {
         const blocksDir = fileURLToPath(

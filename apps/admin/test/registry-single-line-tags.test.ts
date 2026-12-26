@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { markdocToTiptap, tiptapToMarkdoc } from '@setu/core'
+import { markdocToTiptap, tiptapToMarkdoc } from '@qudito/core'
 import { registry } from '../src/blocks/registry'
 
 /**

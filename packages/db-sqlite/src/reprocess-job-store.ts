@@ -3,7 +3,7 @@ import type {
   ReprocessJob,
   ReprocessJobStore,
   ReprocessStatus
-} from '@setu/core'
+} from '@qudito/core'
 
 interface Row {
   id: string

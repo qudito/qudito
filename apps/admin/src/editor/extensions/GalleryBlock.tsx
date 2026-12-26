@@ -1,5 +1,5 @@
-import { Gallery, galleryImagesOf } from '@setu/blocks'
-import type { GalleryProps } from '@setu/blocks'
+import { Gallery, galleryImagesOf } from '@qudito/blocks'
+import type { GalleryProps } from '@qudito/blocks'
 import { resolveMediaSrc } from '../media-src'
 import { attrStringOrUndefined } from '../attr-string'
 import { createAtomBlock, atomCoreView } from './atom-block'
@@ -32,6 +32,6 @@ function galleryProps(
  *  shared canvas view come from the atom-block factory (#562). */
 export const GalleryBlock = createAtomBlock({
   name: 'galleryBlock',
-  dataAttr: 'data-setu-gallery-block',
+  dataAttr: 'data-qudito-gallery-block',
   view: atomCoreView('gallery', Gallery, galleryProps)
 })

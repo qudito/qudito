@@ -90,7 +90,7 @@ describe('Settings → Forms → Spam protection status', () => {
     stubStatus(ok({ provider: 'turnstile', secretConfigured: false }))
     render(<FormsSettings apiBase={API} />)
     expect(await screen.findByText(/secret missing/i)).toBeInTheDocument()
-    expect(screen.getByText('SETU_TURNSTILE_SECRET')).toBeInTheDocument()
+    expect(screen.getByText('QUDITO_TURNSTILE_SECRET')).toBeInTheDocument()
     expect(
       screen.getByText(/every form submission is rejected/i)
     ).toBeInTheDocument()

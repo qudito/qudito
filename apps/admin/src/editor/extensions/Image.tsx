@@ -5,7 +5,7 @@ import { resolveMediaSrc } from '../media-src'
 import { useMirroredField } from '../useMirroredField'
 
 function ImageView({ node, updateAttributes, selected }: NodeViewProps) {
-  const apiBase = import.meta.env.VITE_SETU_API
+  const apiBase = import.meta.env.VITE_QUDITO_API
   const src = String(node.attrs.src ?? '')
   const alt = String(node.attrs.alt ?? '')
   // Alt is a free-text input: mirror its value in local state so a clear right after
@@ -15,7 +15,7 @@ function ImageView({ node, updateAttributes, selected }: NodeViewProps) {
   return (
     <NodeViewWrapper
       as="span"
-      className={`setu-image${selected ? ' is-selected' : ''}`}
+      className={`qudito-image${selected ? ' is-selected' : ''}`}
       contentEditable={false}
     >
       {/* Not natively draggable: a native img drag duplicates the node through the
@@ -28,7 +28,7 @@ function ImageView({ node, updateAttributes, selected }: NodeViewProps) {
       />
       {selected && (
         <input
-          className="setu-image-alt"
+          className="qudito-image-alt"
           type="text"
           placeholder="Alt text…"
           value={altField.value}

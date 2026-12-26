@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { X } from 'lucide-react'
-import { parseSettings, DEFAULT_SETTINGS } from '@setu/core'
-import type { IdentitySettings as IdentityValues } from '@setu/core'
+import { parseSettings, DEFAULT_SETTINGS } from '@qudito/core'
+import type { IdentitySettings as IdentityValues } from '@qudito/core'
 import { useServices, OWNER_AUTHOR } from '../../data/store'
 import { useNotify } from '../../ui/notify'
 import { connectionError } from '../../ui/error-message'
@@ -25,7 +25,7 @@ import {
 } from '@/components/ui/select'
 
 const SETTINGS_PATH = 'settings.json'
-const apiBase = import.meta.env.VITE_SETU_API ?? ''
+const apiBase = import.meta.env.VITE_QUDITO_API ?? ''
 const SEPARATORS = ['·', '-', '–', '—', '|', '•', '/']
 
 const sameIdentity = (a: IdentityValues, b: IdentityValues) =>

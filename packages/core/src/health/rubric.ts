@@ -1399,7 +1399,7 @@ export const RUBRIC: RubricItem[] = [
       'IDNs let domain names contain non-ASCII characters. They are encoded as Punycode on the wire and rendered as Unicode in the browser, subject to anti-spoofing rules.',
     url: 'https://specification.website/spec/i18n/idn-support'
   },
-  // --- Setu-specific (not in the spec checklist) ---
+  // --- Qudito-specific (not in the spec checklist) ---
   {
     id: 'seo.homepage',
     category: 'seo',

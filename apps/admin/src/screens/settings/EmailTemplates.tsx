@@ -11,7 +11,7 @@ import {
   type EmailTemplateOverride,
   type EmailTemplateOverrides,
   type EmailTypeDefinition
-} from '@setu/core'
+} from '@qudito/core'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -26,7 +26,7 @@ import { Badge } from '@/components/ui/badge'
  * subject/heading/content editor with its "available placeholders" hint, upgraded from a hint
  * to a clickable palette and a real preview.
  *
- * The load-bearing property is PREVIEW PARITY: the preview is produced by @setu/core's
+ * The load-bearing property is PREVIEW PARITY: the preview is produced by @qudito/core's
  * `renderEmailTemplate` — literally the function apps/api calls on every send — over the type's
  * own `sampleValues`. There is no UI-side rendering path that could drift from the mail that
  * goes out; apps/admin/test/email-templates.test.tsx asserts the frame's srcDoc IS core's
@@ -148,10 +148,10 @@ export function nearMissBracesIn(tpl: string): string[] {
   return [...out]
 }
 
-/** Says what is wrong, why it is wrong, and what Setu would do instead — the token grammar is
+/** Says what is wrong, why it is wrong, and what Qudito would do instead — the token grammar is
  *  case-sensitive, which is the overwhelmingly likely cause. */
 const EMPTY_RENDER_ERROR = (part: 'subject' | 'body'): string =>
-  `This renders to nothing, so Setu would send the shipped ${part} instead. Token names are case-sensitive — check them against the list below.`
+  `This renders to nothing, so Qudito would send the shipped ${part} instead. Token names are case-sensitive — check them against the list below.`
 
 /** Stable serialization for the dirty-compare: key order in a JSON object is not meaningful,
  *  so sort before stringifying or a reordered save would look like a change. */
@@ -351,8 +351,8 @@ function TemplateCard({
                     : preview.htmlSource === 'stored'
                       ? // The third arm: the body IS overridden, but there are no words in it to
                         // extract, so saying "once you change the HTML" would be false — they did.
-                        'This body has no text to extract, so the plain-text version sent alongside it is the one Setu ships. Add some words outside the markup and it will follow this HTML instead.'
-                      : 'The plain-text version sent alongside it is the one Setu ships — it only follows this HTML once you change the HTML. You can see it under the preview.'}
+                        'This body has no text to extract, so the plain-text version sent alongside it is the one Qudito ships. Add some words outside the markup and it will follow this HTML instead.'
+                      : 'The plain-text version sent alongside it is the one Qudito ships — it only follows this HTML once you change the HTML. You can see it under the preview.'}
               </p>
             )}
           </div>
@@ -542,9 +542,9 @@ export function EmailTemplates({
       <div className="space-y-1">
         <h2 className="text-base font-medium">Email templates</h2>
         <p className="max-w-prose text-sm text-muted-foreground">
-          Customize what Setu&rsquo;s emails say. Changes apply to the next
+          Customize what Qudito&rsquo;s emails say. Changes apply to the next
           email as soon as you save — no rebuild or redeploy. Reset a template
-          at any time to go back to the one Setu ships.
+          at any time to go back to the one Qudito ships.
         </p>
       </div>
       {EMAIL_TYPES.list().map((def) => (

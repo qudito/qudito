@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, afterEach } from 'vitest'
 import { render, screen, waitFor, fireEvent } from '@testing-library/react'
-import { createMemoryDataPort } from '@setu/db-memory'
-import { createMemoryGitPort } from '@setu/git-memory'
+import { createMemoryDataPort } from '@qudito/db-memory'
+import { createMemoryGitPort } from '@qudito/git-memory'
 import { bootstrapServices, seedDrafts } from '../src/data/store'
 
 describe('bootstrapServices seed-on-empty', () => {
@@ -47,7 +47,7 @@ describe('bootstrapServices seed-on-empty', () => {
 // never resolves and the whole admin hangs forever on "Loading…" (confirmed live by the owner
 // during UAT). These tests assert the fix: a bounded timeout + fallback to in-memory adapters, so
 // the app always renders even when IndexedDB is broken.
-vi.mock('@setu/db-idb', () => ({
+vi.mock('@qudito/db-idb', () => ({
   createIdbDataPort: vi.fn(),
   createIdbIndexPort: vi.fn().mockResolvedValue({
     ensureBuilt: vi.fn().mockResolvedValue(undefined),
@@ -59,13 +59,13 @@ vi.mock('@setu/db-idb', () => ({
 
 // The apiBase fallback keeps the server-backed GitPort (only the IDB-backed pieces degrade to
 // memory), and `bootstrapServices` → `seedIfEmpty` calls `git.headSha()` before it can render. The
-// real `@setu/git-http` port would fire that at http://localhost:4444 — unreachable under test, so
+// real `@qudito/git-http` port would fire that at http://localhost:4444 — unreachable under test, so
 // the fetch throws `ECONNREFUSED`, propagates out of Bootstrap's async effect unguarded, and
 // `setServices` never runs (app stuck on "Loading…", no toast). That network round-trip is NOT the
 // behavior these tests exercise (IDB resilience + toast ordering), so we stub the HTTP GitPort the
 // same way the IDB ports above are stubbed — headSha resolves empty so seeding proceeds in-memory.
-vi.mock('@setu/git-http', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('@setu/git-http')>()),
+vi.mock('@qudito/git-http', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@qudito/git-http')>()),
   createHttpGitPort: vi.fn(() => ({
     headSha: vi.fn().mockResolvedValue(null),
     readFile: vi.fn().mockResolvedValue(null),
@@ -94,8 +94,8 @@ describe('Bootstrap — IndexedDB resilience (server-backed / apiBase branch)', 
   })
 
   it('falls back to in-memory services and still renders children when the IDB open hangs forever', async () => {
-    vi.stubEnv('VITE_SETU_API', 'http://localhost:4444')
-    const { createIdbDataPort } = await import('@setu/db-idb')
+    vi.stubEnv('VITE_QUDITO_API', 'http://localhost:4444')
+    const { createIdbDataPort } = await import('@qudito/db-idb')
     vi.mocked(createIdbDataPort).mockReturnValue(new Promise(() => {}) as never) // never resolves
 
     const { Bootstrap } = await import('../src/data/Bootstrap')
@@ -114,8 +114,8 @@ describe('Bootstrap — IndexedDB resilience (server-backed / apiBase branch)', 
   }, 10000)
 
   it('falls back to in-memory services when the IDB open rejects outright, and notifies only after children have rendered', async () => {
-    vi.stubEnv('VITE_SETU_API', 'http://localhost:4444')
-    const { createIdbDataPort } = await import('@setu/db-idb')
+    vi.stubEnv('VITE_QUDITO_API', 'http://localhost:4444')
+    const { createIdbDataPort } = await import('@qudito/db-idb')
     vi.mocked(createIdbDataPort).mockRejectedValue(
       new Error('IDB unavailable (private mode)')
     )
@@ -161,11 +161,11 @@ describe('Bootstrap — IndexedDB resilience (server-backed / apiBase branch)', 
   // on "Loading…" forever — the one failure the reporter (a child of Bootstrap) cannot see. Now
   // Bootstrap renders its own error + retry.
   it('renders its own error + retry instead of hanging on "Loading…" when bootstrap fails outright', async () => {
-    vi.stubEnv('VITE_SETU_API', 'http://localhost:4444')
-    const { createIdbDataPort } = await import('@setu/db-idb')
+    vi.stubEnv('VITE_QUDITO_API', 'http://localhost:4444')
+    const { createIdbDataPort } = await import('@qudito/db-idb')
     vi.mocked(createIdbDataPort).mockRejectedValue(new Error('IDB unavailable'))
     // Make the fallback path's bootstrapServices throw: its seedIfEmpty awaits git.headSha().
-    const { createHttpGitPort } = await import('@setu/git-http')
+    const { createHttpGitPort } = await import('@qudito/git-http')
     vi.mocked(createHttpGitPort).mockReturnValue({
       headSha: vi.fn().mockRejectedValue(new Error('api unreachable')),
       readFile: vi.fn().mockResolvedValue(null),
@@ -186,7 +186,7 @@ describe('Bootstrap — IndexedDB resilience (server-backed / apiBase branch)', 
     // #1181: an unreadable API is reported as exactly that (the shared can't-reach card), not as
     // a generic startup failure. apps/admin/test/bootstrap-api-unreachable.test.tsx covers it.
     const retry = await screen.findByRole('button', { name: /^retry$/i })
-    expect(screen.getByText(/can.t reach the setu api/i)).toBeInTheDocument()
+    expect(screen.getByText(/can.t reach the qudito api/i)).toBeInTheDocument()
     // The app never rendered — this is a hard failure, not a degraded success.
     expect(screen.queryByText('App rendered')).not.toBeInTheDocument()
 

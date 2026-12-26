@@ -13,8 +13,8 @@ import {
   calloutVariants,
   CALLOUT_ICONS,
   calloutIcon
-} from '@setu/blocks'
-import type { BlockIconName } from '@setu/blocks'
+} from '@qudito/blocks'
+import type { BlockIconName } from '@qudito/blocks'
 import { useToolbarRoving } from '../useToolbarRoving'
 import { useMirroredField } from '../useMirroredField'
 import { attrString } from '../attr-string'
@@ -179,7 +179,7 @@ export const Callout = Node.create({
         parseHTML: () => ({})
       },
       // #967: `{% callout %}body{% /callout %}` on one line. Declared for the same reason
-      // as SetuBlock's copy — see the comment there. Round-trip covered by
+      // as QuditoBlock's copy — see the comment there. Round-trip covered by
       // packages/core/test/single-line-tag-roundtrip.test.ts, the schema declaration by
       // apps/admin/test/editor-schema.test.tsx.
       inlineBody: {

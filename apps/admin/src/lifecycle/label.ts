@@ -1,4 +1,4 @@
-import type { Lifecycle } from '@setu/core'
+import type { Lifecycle } from '@qudito/core'
 
 const STATE_LABEL: Record<Lifecycle['state'], string> = {
   draft: 'Draft',

@@ -63,9 +63,9 @@ export { sectionClasses } from './section/section-classes'
 export type BlockCore = ComponentType<any>
 
 /** Block tag -> its React visual core, for the editor's generic in-canvas rendering
- *  (`createSetuBlock`). Excludes callout (its own bespoke node view) and the atom blocks
+ *  (`createQuditoBlock`). Excludes callout (its own bespoke node view) and the atom blocks
  *  hero/gallery/video: the converters route those tags to dedicated atom nodes
- *  (heroBlock/galleryBlock/videoBlock), so the generic setuBlock path never resolves
+ *  (heroBlock/galleryBlock/videoBlock), so the generic quditoBlock path never resolves
  *  them — their cores are consumed directly by the atom-block factory instead (#562). */
 export const blockCores: Record<string, BlockCore> = {
   notice: Notice,

@@ -1,10 +1,10 @@
 import { describe, it, expect, vi, afterEach } from 'vitest'
 import { render, screen, fireEvent, within } from '@testing-library/react'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
-import type { Actor, TiptapDoc } from '@setu/core'
-import { contentPath, serializeMdoc } from '@setu/core'
-import { createMemoryDataPort } from '@setu/db-memory'
-import { createMemoryGitPort } from '@setu/git-memory'
+import type { Actor, TiptapDoc } from '@qudito/core'
+import { contentPath, serializeMdoc } from '@qudito/core'
+import { createMemoryDataPort } from '@qudito/db-memory'
+import { createMemoryGitPort } from '@qudito/git-memory'
 import { ActorProvider } from '../src/auth/actor'
 import { ServicesProvider, servicesFor } from '../src/data/store'
 import type { Services } from '../src/data/store'
@@ -53,14 +53,14 @@ function stubCapabilities(history: boolean) {
               {
                 sha: SHA_HEAD,
                 author: 'E2E Admin',
-                email: 'admin@setu.test',
+                email: 'admin@qudito.test',
                 date: new Date().toISOString(),
                 subject: 'Publish post/en/hello'
               },
               {
                 sha: 'b'.repeat(40),
                 author: 'E2E Author',
-                email: 'author@setu.test',
+                email: 'author@qudito.test',
                 date: new Date(Date.now() - 3_600_000).toISOString(),
                 subject: 'Save draft post/en/hello'
               }

@@ -1,12 +1,12 @@
 /** Shared fakes for the engine integration tests (#512): a synthetic pack, a
  *  no-network fetch, a stub ImagePort, and an in-memory UserStore — plus a
  *  REAL temp git repo (the engine's git seam is exercised through the actual
- *  @setu/git-local adapter) and the real disk StoragePort. */
+ *  @qudito/git-local adapter) and the real disk StoragePort. */
 import { execFileSync } from 'node:child_process'
 import { mkdtemp, mkdir, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
-import type { GeneratedVariant, ImagePort, VariantSpec } from '@setu/core'
+import type { GeneratedVariant, ImagePort, VariantSpec } from '@qudito/core'
 import type {
   ContentPack,
   PackDataset,
@@ -186,7 +186,7 @@ export function makeFakeUserStore(): FakeUserStore {
 export function git(cwd: string, args: string[]): string {
   return execFileSync(
     'git',
-    ['-c', 'user.name=Test', '-c', 'user.email=test@setu.local', ...args],
+    ['-c', 'user.name=Test', '-c', 'user.email=test@qudito.local', ...args],
     { cwd, encoding: 'utf8' }
   )
 }

@@ -40,7 +40,7 @@ export function selectPosts(rows: PostRow[], q: PostsQuery): PostRow[] {
     (r) =>
       r.collection === q.collection &&
       r.locale === q.locale &&
-      // Published = committed and not explicitly unpublished. `published:false` is Setu's only
+      // Published = committed and not explicitly unpublished. `published:false` is Qudito's only
       // "not published" signal; absent/true is live. Mirrors the feed + site-health audit.
       r.published !== false &&
       (q.category === undefined || r.categories.includes(q.category)) &&

@@ -10,41 +10,43 @@ import { createRequire } from 'node:module'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { validateEntryMetadata } from '@setu/core'
+import { validateEntryMetadata } from '@qudito/core'
 import {
   FALLBACK_CONFIG,
-  loadSetuConfig,
-  resolveSetuConfigPath
-} from '../src/setu-config'
+  loadQuditoConfig,
+  resolveQuditoConfigPath
+} from '../src/qudito-config'
 
-const tmp = () => mkdtempSync(join(tmpdir(), 'setu-config-'))
+const tmp = () => mkdtempSync(join(tmpdir(), 'qudito-config-'))
 
 afterEach(() => vi.restoreAllMocks())
 
-describe('resolveSetuConfigPath', () => {
-  it('prefers SETU_CONFIG_PATH and returns it absolute', () => {
+describe('resolveQuditoConfigPath', () => {
+  it('prefers QUDITO_CONFIG_PATH and returns it absolute', () => {
     const dir = tmp()
     const p = join(dir, 'custom.config.ts')
     writeFileSync(p, 'export default {}')
-    expect(resolveSetuConfigPath({ SETU_CONFIG_PATH: p }, '/nowhere')).toBe(p)
+    expect(resolveQuditoConfigPath({ QUDITO_CONFIG_PATH: p }, '/nowhere')).toBe(
+      p
+    )
   })
 
-  it('falls back to <repoDir>/setu.config.ts when it exists', () => {
+  it('falls back to <repoDir>/qudito.config.ts when it exists', () => {
     const dir = tmp()
-    const p = join(dir, 'setu.config.ts')
+    const p = join(dir, 'qudito.config.ts')
     writeFileSync(p, 'export default {}')
-    expect(resolveSetuConfigPath({}, dir)).toBe(p)
+    expect(resolveQuditoConfigPath({}, dir)).toBe(p)
   })
 
   it('returns null when there is no config to load', () => {
-    expect(resolveSetuConfigPath({}, tmp())).toBeNull()
+    expect(resolveQuditoConfigPath({}, tmp())).toBeNull()
   })
 })
 
-describe('loadSetuConfig', () => {
+describe('loadQuditoConfig', () => {
   it('loads declared collections from a real config file', async () => {
     const dir = tmp()
-    const p = join(dir, 'setu.config.ts')
+    const p = join(dir, 'qudito.config.ts')
     writeFileSync(
       p,
       `import { z } from 'zod'
@@ -52,7 +54,7 @@ describe('loadSetuConfig', () => {
          collections: [{ name: 'product', fields: z.object({ sku: z.string() }) }]
        }`
     )
-    const config = await loadSetuConfig(p)
+    const config = await loadQuditoConfig(p)
     expect([...config.collectionsByName.keys()].sort()).toEqual([
       'page',
       'post',
@@ -60,14 +62,14 @@ describe('loadSetuConfig', () => {
     ])
   })
 
-  // The regression that a same-process unit test cannot see: setu.config is jiti-loaded,
+  // The regression that a same-process unit test cannot see: qudito.config is jiti-loaded,
   // so its `z.object(...)` may come from a DIFFERENT zod copy than core's. `.merge()` then
   // carried a foreign ZodNever catchall whose `instanceof` check failed inside zod, so every
   // undeclared frontmatter key was rejected with "Expected never, received string" — which
   // in the live app meant `cid` (stamped by the publish path) made every entry unsaveable.
   it('keeps passthrough for undeclared keys on a jiti-loaded config', async () => {
     const dir = tmp()
-    const p = join(dir, 'setu.config.ts')
+    const p = join(dir, 'qudito.config.ts')
     writeFileSync(
       p,
       `import { z } from 'zod'
@@ -75,7 +77,7 @@ describe('loadSetuConfig', () => {
          collections: [{ name: 'product', fields: z.object({ sku: z.string() }) }]
        }`
     )
-    const config = await loadSetuConfig(p)
+    const config = await loadQuditoConfig(p)
     const result = validateEntryMetadata(config, 'product', {
       title: 'Polygrout',
       sku: 'PG-100',
@@ -91,7 +93,7 @@ describe('loadSetuConfig', () => {
 
   it('still enforces the declared fields on a jiti-loaded config', async () => {
     const dir = tmp()
-    const p = join(dir, 'setu.config.ts')
+    const p = join(dir, 'qudito.config.ts')
     writeFileSync(
       p,
       `import { z } from 'zod'
@@ -99,7 +101,7 @@ describe('loadSetuConfig', () => {
          collections: [{ name: 'product', fields: z.object({ sku: z.string() }) }]
        }`
     )
-    const config = await loadSetuConfig(p)
+    const config = await loadQuditoConfig(p)
     const result = validateEntryMetadata(config, 'product', { title: 'X' })
     expect(result.ok).toBe(false)
     if (!result.ok) expect(result.errors[0]?.path).toBe('sku')
@@ -114,7 +116,7 @@ describe('loadSetuConfig', () => {
     const dir = tmp()
     mkdirSync(join(dir, 'node_modules'), { recursive: true })
     symlinkSync(foreignZodDir(), join(dir, 'node_modules', 'zod'), 'dir')
-    const p = join(dir, 'setu.config.ts')
+    const p = join(dir, 'qudito.config.ts')
     writeFileSync(
       p,
       `import { z } from 'zod'
@@ -122,7 +124,7 @@ describe('loadSetuConfig', () => {
          collections: [{ name: 'product', fields: z.object({ sku: z.string() }) }]
        }`
     )
-    const config = await loadSetuConfig(p)
+    const config = await loadQuditoConfig(p)
 
     // Passthrough still holds for undeclared keys (the `cid` case that made entries unsaveable).
     const ok = validateEntryMetadata(config, 'product', {
@@ -141,7 +143,7 @@ describe('loadSetuConfig', () => {
 
   it('degrades to the built-in collections when there is no config, and says so', async () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
-    expect(await loadSetuConfig(null)).toBe(FALLBACK_CONFIG)
+    expect(await loadQuditoConfig(null)).toBe(FALLBACK_CONFIG)
     expect(warn).toHaveBeenCalledOnce()
   })
 
@@ -150,27 +152,27 @@ describe('loadSetuConfig', () => {
   it('degrades loudly instead of throwing when the config is broken', async () => {
     const error = vi.spyOn(console, 'error').mockImplementation(() => {})
     const dir = tmp()
-    const p = join(dir, 'setu.config.ts')
+    const p = join(dir, 'qudito.config.ts')
     writeFileSync(p, 'this is not valid typescript {{{')
-    expect(await loadSetuConfig(p)).toBe(FALLBACK_CONFIG)
+    expect(await loadQuditoConfig(p)).toBe(FALLBACK_CONFIG)
     expect(error).toHaveBeenCalledOnce()
   })
 
   it('degrades loudly when the config has no default export', async () => {
     const error = vi.spyOn(console, 'error').mockImplementation(() => {})
     const dir = tmp()
-    const p = join(dir, 'setu.config.ts')
+    const p = join(dir, 'qudito.config.ts')
     writeFileSync(p, 'export const notDefault = {}')
-    expect(await loadSetuConfig(p)).toBe(FALLBACK_CONFIG)
+    expect(await loadQuditoConfig(p)).toBe(FALLBACK_CONFIG)
     expect(error).toHaveBeenCalledOnce()
   })
 
   it('degrades loudly when the config is invalid (a reserved collection name)', async () => {
     const error = vi.spyOn(console, 'error').mockImplementation(() => {})
     const dir = tmp()
-    const p = join(dir, 'setu.config.ts')
+    const p = join(dir, 'qudito.config.ts')
     writeFileSync(p, `export default { collections: [{ name: 'tag' }] }`)
-    expect(await loadSetuConfig(p)).toBe(FALLBACK_CONFIG)
+    expect(await loadQuditoConfig(p)).toBe(FALLBACK_CONFIG)
     expect(error).toHaveBeenCalledOnce()
   })
 
@@ -184,7 +186,7 @@ describe('loadSetuConfig', () => {
 
 /**
  * The repo genuinely carries two zod majors and always will: core validates with 3.x, while
- * `@setu/auth` pulls 4.x because better-auth's `better-call` requires it. Locate the 4.x copy
+ * `@qudito/auth` pulls 4.x because better-auth's `better-call` requires it. Locate the 4.x copy
  * so the test below can put it where a site's config would find it.
  *
  * Asserted to actually BE major 4 at call time: if the dual copy ever disappears this must fail
@@ -200,7 +202,7 @@ function foreignZodDir(): string {
   const version = JSON.parse(readFileSync(resolved, 'utf8')).version as string
   if (!version.startsWith('4.'))
     throw new Error(
-      `foreignZodDir: expected @setu/auth to resolve zod 4.x, got ${version}. ` +
+      `foreignZodDir: expected @qudito/auth to resolve zod 4.x, got ${version}. ` +
         'This test exists to prove core ignores a foreign zod copy — with only one copy ' +
         'left in the tree it can no longer prove anything. Update or delete it deliberately.'
     )

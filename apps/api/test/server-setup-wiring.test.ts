@@ -5,8 +5,8 @@ import { join } from 'node:path'
 import { randomBytes } from 'node:crypto'
 import { Hono } from 'hono'
 import { cors } from 'hono/cors'
-import { openSqliteDb, countUsers } from '@setu/db-sqlite'
-import { createAuth } from '@setu/auth'
+import { openSqliteDb, countUsers } from '@qudito/db-sqlite'
+import { createAuth } from '@qudito/auth'
 import { originGuard, originMatches } from '../src/auth/origin-guard'
 import { allowedOrigins } from '../src/auth/allowed-origins'
 
@@ -32,7 +32,10 @@ function makeNonLocalModeApp() {
   })
 
   const allowed = () =>
-    allowedOrigins({ SETU_ADMIN_ORIGIN: TRUSTED_ORIGIN, SETU_API_PORT: '4444' })
+    allowedOrigins({
+      QUDITO_ADMIN_ORIGIN: TRUSTED_ORIGIN,
+      QUDITO_API_PORT: '4444'
+    })
   const app = new Hono()
   app.use(
     '*',

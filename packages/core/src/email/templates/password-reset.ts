@@ -41,11 +41,11 @@ export const PASSWORD_RESET_EMAIL: EmailTypeDefinition = {
       description: 'Your site title, from Settings → General.'
     }
   ],
-  defaultSubject: 'Reset your Setu password',
-  defaultHtml: `<p>We received a request to reset the password for your Setu account.</p>
+  defaultSubject: 'Reset your Qudito password',
+  defaultHtml: `<p>We received a request to reset the password for your Qudito account.</p>
 <p><a href="{{reset_url}}">Reset your password</a></p>
 <p>This link will expire soon. If you didn't request this, you can safely ignore this email.</p>`,
-  defaultText: `We received a request to reset the password for your Setu account.
+  defaultText: `We received a request to reset the password for your Qudito account.
 
 Reset your password: {{reset_url}}
 

@@ -27,7 +27,7 @@ import markdocConfig from '../markdoc.config.mjs'
 const CELL_SRC = '| H1 | H2 |\n| --- | --- |\n| one<br>two | **a**<br>b |\n'
 
 /** #785 — a `<br>` inside a CODE SPAN is not a fold and must stay literal. BOTH sides
- *  used to split it: the reader in @setu/core (a code span arrives there as a text node
+ *  used to split it: the reader in @qudito/core (a code span arrives there as a text node
  *  carrying a `code` mark, which its `type !== 'text'` guard missed), and this renderer,
  *  whose comment claimed the `code` transform kept its payload in attributes with no
  *  children — it does not, it emits `Tag('code', {}, ['a<br>b'])`, so the recursion

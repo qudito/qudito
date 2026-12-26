@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
-import { ATOM_TAG_TO_NODE, ATOM_NODE_TO_TAG } from '@setu/core'
+import { ATOM_TAG_TO_NODE, ATOM_NODE_TO_TAG } from '@qudito/core'
 import {
   EDITOR_BLOCKS,
   buildBlockExtensions,
@@ -9,7 +9,7 @@ import {
   tagForNode,
   insertPayloadForTag,
   hasSlashInsert,
-  SETU_BLOCK_NODE
+  QUDITO_BLOCK_NODE
 } from '../src/editor/block-registry'
 import { attrString } from '../src/editor/attr-string'
 
@@ -32,7 +32,7 @@ import { attrString } from '../src/editor/attr-string'
  */
 
 // The build-time Canvas extensions the registry materialises (ctx values are irrelevant to
-// node identity — empty is fine for the generic setuBlock fallback).
+// node identity — empty is fine for the generic quditoBlock fallback).
 const extensionNames = buildBlockExtensions({
   blocks: [],
   blockCores: {}
@@ -118,7 +118,7 @@ describe('behaviour preservation — the derived sites equal the historical hand
   it('INSPECTABLE is exactly the expected set', () => {
     expect(new Set(INSPECTABLE_NODES)).toEqual(
       new Set([
-        SETU_BLOCK_NODE,
+        QUDITO_BLOCK_NODE,
         'heroBlock',
         'galleryBlock',
         'videoBlock',
@@ -144,17 +144,17 @@ describe('behaviour preservation — the derived sites equal the historical hand
       'queryBlock',
       'latestPostsBlock',
       'embedBlock',
-      SETU_BLOCK_NODE
+      QUDITO_BLOCK_NODE
     ])
   })
 
-  it('the generic setuBlock fallback keeps its dynamic tag (from attrs.tag)', () => {
-    expect(tagForNode(SETU_BLOCK_NODE, { tag: 'notice' }, attrString)).toBe(
+  it('the generic quditoBlock fallback keeps its dynamic tag (from attrs.tag)', () => {
+    expect(tagForNode(QUDITO_BLOCK_NODE, { tag: 'notice' }, attrString)).toBe(
       'notice'
     )
-    // A folder block with no dedicated node inserts as the setuBlock fallback.
+    // A folder block with no dedicated node inserts as the quditoBlock fallback.
     const payload = insertPayloadForTag('notice')
-    expect(payload.type).toBe(SETU_BLOCK_NODE)
+    expect(payload.type).toBe(QUDITO_BLOCK_NODE)
     expect((payload.attrs as { tag: string }).tag).toBe('notice')
   })
 })

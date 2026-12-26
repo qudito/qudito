@@ -11,7 +11,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import { SITE_CAPABILITIES } from '@setu/core'
+import { SITE_CAPABILITIES } from '@qudito/core'
 
 const appDir = fileURLToPath(new URL('..', import.meta.url))
 // settings.json lives at the repo root. This file is at apps/site/test/, so the repo root is
@@ -33,7 +33,7 @@ beforeAll(() => {
       settingsPath,
       JSON.stringify({
         general: {
-          title: 'Setu Test',
+          title: 'Qudito Test',
           description: 'A test site description for capability assertions.'
         }
       })
@@ -87,8 +87,8 @@ beforeAll(() => {
     stdio: 'inherit',
     env: {
       ...process.env,
-      SETU_MEDIA_DIR: mediaDir,
-      PUBLIC_SETU_MEDIA: 'https://cdn.example.test'
+      QUDITO_MEDIA_DIR: mediaDir,
+      PUBLIC_QUDITO_MEDIA: 'https://cdn.example.test'
     }
   })
   head = readFileSync(join(appDir, 'dist', 'index.html'), 'utf8')

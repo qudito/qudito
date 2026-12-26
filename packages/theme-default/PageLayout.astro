@@ -1,6 +1,6 @@
 ---
 import Layout from './Layout.astro'
-import type { SiteSettings, ResolvedSeo } from '@setu/core'
+import type { SiteSettings, ResolvedSeo } from '@qudito/core'
 interface Props { title: string; lang?: string; themeOptions?: Record<string, string>; siteSettings?: SiteSettings; feedLocales?: string[]; seo?: ResolvedSeo }
 const { title, lang = 'en', themeOptions = {}, siteSettings, feedLocales, seo } = Astro.props
 ---

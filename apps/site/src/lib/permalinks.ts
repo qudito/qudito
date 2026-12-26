@@ -9,8 +9,8 @@ import {
   findReservedRouteCollisions,
   formatReservedRouteCollisions,
   type PermalinkEntry
-} from '@setu/core'
-import config from '../../setu.config'
+} from '@qudito/core'
+import config from '../../qudito.config'
 import { loadSiteSettings } from './site-settings'
 import { contentRepoRoot } from './content-root'
 import { strArr } from './post-row'
@@ -79,7 +79,7 @@ async function build(): Promise<Map<string, string>> {
       resolvePermalinkConfig(collection, config, settings).pattern,
     { uncategorized: settings.permalinks.uncategorized, incumbent }
   )
-  for (const w of warnings) console.warn(`[setu] permalinks: ${w}`)
+  for (const w of warnings) console.warn(`[qudito] permalinks: ${w}`)
 
   // Root overrides (#660). ONE id owns each locale's root, decided by the same rule
   // `entryUrlPath` applies, so the admin "View" link and theme fallbacks agree with what
@@ -103,7 +103,7 @@ async function build(): Promise<Map<string, string>> {
     for (const [otherId, otherPath] of paths)
       if (otherPath === rootPath && otherId !== id)
         console.warn(
-          `[setu] permalinks: "${id}" is the root for locale "${locale || DEFAULT_LOCALE}", ` +
+          `[qudito] permalinks: "${id}" is the root for locale "${locale || DEFAULT_LOCALE}", ` +
             `but "${otherId}" already resolves to "/${rootPath}" — that entry is now unreachable.`
         )
     paths.set(id, rootPath)
@@ -126,8 +126,8 @@ async function build(): Promise<Map<string, string>> {
     published.has(id)
   )
   if (collisions.length > 0) {
-    const message = `[setu] permalinks: ${formatReservedRouteCollisions(collisions)}`
-    if (import.meta.env.SETU_ASTRO_COMMAND !== 'dev') throw new Error(message)
+    const message = `[qudito] permalinks: ${formatReservedRouteCollisions(collisions)}`
+    if (import.meta.env.QUDITO_ASTRO_COMMAND !== 'dev') throw new Error(message)
     console.warn(message)
   }
   return paths

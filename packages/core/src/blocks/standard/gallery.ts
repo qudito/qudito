@@ -6,7 +6,7 @@ import type { StandardBlock } from './types'
  *  caption. Persisted as a Markdoc Array attribute ({% gallery images=[{…}] /%}).
  *  `src` rejects every URL scheme except http(s) — a hand-authored
  *  `javascript:`/`data:` src must fail the contract, not reach a renderer
- *  (defense in depth with the renderer's own anchor allowlist, @setu/blocks
+ *  (defense in depth with the renderer's own anchor allowlist, @qudito/blocks
  *  safeMediaHref). Root-relative and plain relative paths carry no scheme and pass. */
 export const galleryImageSchema = z.object({
   src: z
@@ -21,7 +21,7 @@ export const galleryImageSchema = z.object({
 
 export const galleryBlock: StandardBlock = {
   tag: 'gallery',
-  renderer: '@setu/blocks/gallery.astro',
+  renderer: '@qudito/blocks/gallery.astro',
   contract: defineBlock({
     props: z.object({
       images: z.array(galleryImageSchema).default([]),

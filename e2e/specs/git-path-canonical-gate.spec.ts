@@ -72,7 +72,7 @@ test.describe('#623 non-canonical repo paths in the git write gate', () => {
       // is both stricter and immune to that interleaving (#551's rationale, applied to a
       // repo-root path).
       const marker = uniqueTitle('#623 bypass attempt')
-      const payload = JSON.stringify({ setuE2eBypassMarker: marker }, null, 2)
+      const payload = JSON.stringify({ quditoE2eBypassMarker: marker }, null, 2)
 
       for (const path of BYPASS_PATHS) {
         // Explicit `origin`: better-auth's originCheckMiddleware requires a trusted Origin
@@ -84,7 +84,7 @@ test.describe('#623 non-canonical repo paths in the git write gate', () => {
             path,
             content: payload,
             message: `#623 e2e bypass attempt: ${path}`,
-            author: { name: 'E2E Author', email: 'author-e2e@setu.test' }
+            author: { name: 'E2E Author', email: 'author-e2e@qudito.test' }
           }
         })
 
@@ -141,7 +141,7 @@ test.describe('#623 non-canonical repo paths in the git write gate', () => {
           path,
           content,
           message: `#623 e2e canonical draft: ${slug}`,
-          author: { name: 'E2E Author', email: 'author-e2e@setu.test' }
+          author: { name: 'E2E Author', email: 'author-e2e@qudito.test' }
         }
       })
 
@@ -178,7 +178,7 @@ test.describe('#623 non-canonical repo paths in the git write gate', () => {
           path: 'settings.json',
           content,
           message: '#623 e2e canonical settings write',
-          author: { name: 'E2E Admin', email: 'admin-e2e@setu.test' }
+          author: { name: 'E2E Admin', email: 'admin-e2e@qudito.test' }
         }
       })
 

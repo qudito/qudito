@@ -202,7 +202,7 @@ function soleInlineBlockTag(para: MdNode): MdNode | null {
 
 /** Re-shape a single-line tag into the AST the BLOCK converter already understands: the
  *  same tag, with its inline run wrapped in one paragraph. Callout, columns, the atoms
- *  and the generic setuBlock fallback are then all reached through the ONE tag arm of
+ *  and the generic quditoBlock fallback are then all reached through the ONE tag arm of
  *  `blockToTiptap` — a parallel inline implementation is exactly the hand-mirroring that
  *  ./atom-blocks exists to prevent.
  *
@@ -447,7 +447,7 @@ function alignAttr(
 /** `{% columns %}` → the bespoke multi-slot `columns` node (#181), but ONLY when the
  *  tag is well-formed for the editor schema (`column{2,4}`): every child a `column`
  *  tag and 2–4 of them. Anything else returns null so the caller falls back to the
- *  generic setuBlock path, which round-trips arbitrary structure verbatim. Each empty
+ *  generic quditoBlock path, which round-trips arbitrary structure verbatim. Each empty
  *  column seeds one empty paragraph (the Tiptap `column` node requires `block+`). */
 function columnsToTiptap(node: MdNode): TiptapNode | null {
   const kids = node.children ?? []
@@ -495,7 +495,7 @@ function blockToTiptap(node: MdNode): TiptapNode | null {
         // pasted from elsewhere — serializes as the `\n`-wrapped form, which is stable and
         // lossless. Honouring it matters because the two shapes RENDER differently:
         // Markdoc transforms the one-line form to `<p><Button>text</Button></p>` and the
-        // wrapped form to `<Button><p>text</p></Button>`, and `.setu-button` is
+        // wrapped form to `<Button><p>text</p></Button>`, and `.qudito-button` is
         // `display: inline-flex`, so normalising would put a block `<p>` inside it and
         // change the published page.
         if (promoted)
@@ -505,7 +505,7 @@ function blockToTiptap(node: MdNode): TiptapNode | null {
           }
       }
       // Mixed with prose, or buried inside a mark. The Tiptap schema has no inline node a
-      // block-level tag can live in (`paragraph` is `inline*`; `callout`/`setuBlock` are
+      // block-level tag can live in (`paragraph` is `inline*`; `callout`/`quditoBlock` are
       // `group: 'block'`), so the whole line degrades to a VISIBLE passthrough — the #664
       // escape hatch — rather than losing the tag silently.
       if (hasInlineBlockTag(node))
@@ -547,7 +547,7 @@ function blockToTiptap(node: MdNode): TiptapNode | null {
         const columns = columnsToTiptap(node)
         if (columns) return columns
         // Structurally invalid (stray non-column children, out-of-range count):
-        // fall through to the generic setuBlock chrome — never drop content.
+        // fall through to the generic quditoBlock chrome — never drop content.
       }
       const kids = (node.children ?? [])
         .map(blockToTiptap)
@@ -563,7 +563,7 @@ function blockToTiptap(node: MdNode): TiptapNode | null {
       // that has a body through one deletes that body — `{% hero %}text{% /hero %}` was
       // written back as `{% hero /%}`, in BOTH written shapes, for all nine atom tags plus
       // `image`. Hand-authored `.mdoc` is a first-class workflow (§1), so the body is kept
-      // by falling through to the generic setuBlock arm, which round-trips any tag
+      // by falling through to the generic quditoBlock arm, which round-trips any tag
       // verbatim. A well-formed self-closing atom has no children and is untouched.
       const hasBody = (node.children ?? []).length > 0
       if (tag === 'image' && !hasBody) {
@@ -576,7 +576,7 @@ function blockToTiptap(node: MdNode): TiptapNode | null {
         return { type: atomNode, attrs: { mdAttrs: node.attributes } }
       }
       return {
-        type: 'setuBlock',
+        type: 'quditoBlock',
         attrs: { tag, mdAttrs: node.attributes },
         content: kids
       }

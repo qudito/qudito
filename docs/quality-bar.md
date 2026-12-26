@@ -1,6 +1,6 @@
-# Setu quality bar
+# Qudito quality bar
 
-Setu's wedge is editor quality and polish. A feature that "works" but feels sub-par is a net
+Qudito's wedge is editor quality and polish. A feature that "works" but feels sub-par is a net
 negative — it sets the product's perceived quality, and the owner has to find every gap in UAT.
 This document is the standard. The short version lives in [CLAUDE.md](../CLAUDE.md); this is the
 detail, the rubric, and a worked example.
@@ -24,7 +24,7 @@ A feature is DONE only when every item is true. Tests passing is necessary, neve
   incomplete, never present it as done or as an "increment."
 
 ### 3. It reuses what exists
-- Survey first: grep for existing components, fields, hooks, patterns. Setu already has taxonomy
+- Survey first: grep for existing components, fields, hooks, patterns. Qudito already has taxonomy
   pickers (`CategoryField`, `TagAutocomplete`), the block inspector + control-hints, the media
   picker, the meta-panel field patterns, the content index.
 - Never hand-roll a worse version of something that exists. If the existing thing is close but not
@@ -58,7 +58,7 @@ The whole-branch review must return a **polish + UAT verdict** in addition to sp
   so, with what they saw)? "Tests pass" is not evidence of this.
 - **Matches the agreed design?** Compare against the mockup/reference. List anything the design has
   that the build dropped.
-- **Reuses existing components?** Did it hand-roll something Setu already has?
+- **Reuses existing components?** Did it hand-roll something Qudito already has?
 - **Complete, not a skeleton?** Are any "make-it-good" parts (controls, preview, polish, grouping)
   missing or deferred?
 - **Table-stakes UX?** Any raw text inputs for known/enumerable values? Any place the user must type

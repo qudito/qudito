@@ -15,14 +15,14 @@ export function resolveConfig(raw: unknown): ResolvedConfig {
     const issues = parsed.error.issues
       .map((i) => `  [${i.path.join('.')}] ${i.message}`)
       .join('\n')
-    throw new Error(`Invalid setu.config:\n${issues}`)
+    throw new Error(`Invalid qudito.config:\n${issues}`)
   }
 
   const blocks = parsed.data.blocks as ResolvedBlock[]
   const blocksByTag = new Map<string, ResolvedBlock>()
   for (const block of blocks) {
     if (blocksByTag.has(block.tag)) {
-      throw new Error(`Duplicate block tag "${block.tag}" in setu.config.ts`)
+      throw new Error(`Duplicate block tag "${block.tag}" in qudito.config.ts`)
     }
     blocksByTag.set(block.tag, block)
   }
@@ -31,7 +31,9 @@ export function resolveConfig(raw: unknown): ResolvedConfig {
   const seen = new Set<string>()
   for (const c of authored) {
     if (seen.has(c.name)) {
-      throw new Error(`Duplicate collection name "${c.name}" in setu.config.ts`)
+      throw new Error(
+        `Duplicate collection name "${c.name}" in qudito.config.ts`
+      )
     }
     seen.add(c.name)
   }

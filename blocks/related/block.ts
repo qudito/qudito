@@ -1,4 +1,4 @@
-import { defineBlock } from '@setu/core'
+import { defineBlock } from '@qudito/core'
 import { z } from 'zod'
 
 export default defineBlock({

@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest'
-import type { Actor, Role, SafeFetchResult } from '@setu/core'
+import type { Actor, Role, SafeFetchResult } from '@qudito/core'
 import { createSiteHealthApi } from '../src/sitehealth'
 import type { ResolveActor } from '../src/auth/resolve-actor'
 
@@ -22,7 +22,7 @@ const okResult = (over: Partial<SafeFetchResult> = {}): SafeFetchResult => ({
 function make(opts?: {
   resolveActor?: ResolveActor
   siteUrl?: string
-  safeFetchImpl?: typeof import('@setu/core').safeFetch
+  safeFetchImpl?: typeof import('@qudito/core').safeFetch
   now?: () => number
   throttleMs?: number
 }) {
@@ -69,10 +69,10 @@ describe('createSiteHealthApi — degradation (honest, never a false pass)', () 
   })
 
   it('reports unavailable with the SafeFetchError reason when the probe is blocked', async () => {
-    const { SafeFetchError } = await import('@setu/core')
+    const { SafeFetchError } = await import('@qudito/core')
     const safeFetchImpl = vi.fn(async () => {
       throw new SafeFetchError('private-address', 'blocked')
-    }) as unknown as typeof import('@setu/core').safeFetch
+    }) as unknown as typeof import('@qudito/core').safeFetch
     const res = await probe(make({ safeFetchImpl }))
     const body = (await res.json()) as { available: boolean; reason?: string }
     expect(body.available).toBe(false)
@@ -82,7 +82,7 @@ describe('createSiteHealthApi — degradation (honest, never a false pass)', () 
   it('reports unavailable with reason=fetch-failed on a network error', async () => {
     const safeFetchImpl = vi.fn(async () => {
       throw new Error('ECONNREFUSED')
-    }) as unknown as typeof import('@setu/core').safeFetch
+    }) as unknown as typeof import('@qudito/core').safeFetch
     const body = (await (await probe(make({ safeFetchImpl }))).json()) as {
       available: boolean
       reason?: string
@@ -102,7 +102,7 @@ describe('createSiteHealthApi — successful probe', () => {
           'strict-transport-security': 'max-age=63072000'
         })
       })
-    ) as unknown as typeof import('@setu/core').safeFetch
+    ) as unknown as typeof import('@qudito/core').safeFetch
     const res = await probe(make({ safeFetchImpl }))
     const body = (await res.json()) as {
       available: true
@@ -122,7 +122,7 @@ describe('createSiteHealthApi — successful probe', () => {
   it('passes the configured URL through safeFetch (with a resolveHost seam)', async () => {
     const safeFetchImpl = vi.fn(async () =>
       okResult()
-    ) as unknown as typeof import('@setu/core').safeFetch
+    ) as unknown as typeof import('@qudito/core').safeFetch
     await probe(make({ siteUrl: 'https://mysite.test', safeFetchImpl }))
     expect(safeFetchImpl).toHaveBeenCalledOnce()
     const call = (safeFetchImpl as unknown as ReturnType<typeof vi.fn>).mock
@@ -136,7 +136,7 @@ describe('createSiteHealthApi — throttle (cost-safe)', () => {
   it('returns the cached report within the throttle window without re-fetching', async () => {
     const safeFetchImpl = vi.fn(async () =>
       okResult()
-    ) as unknown as typeof import('@setu/core').safeFetch
+    ) as unknown as typeof import('@qudito/core').safeFetch
     let t = 1_000_000
     const app = make({ safeFetchImpl, now: () => t, throttleMs: 60_000 })
 

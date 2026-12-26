@@ -1,8 +1,8 @@
-import { defineBlock } from '@setu/core'
+import { defineBlock } from '@qudito/core'
 import { z } from 'zod'
 
 // Visitor-facing text is optional: unset (or blank) renders CONTACT_DEFAULT_TEXT from
-// @setu/core, so a page in another language sets only what it needs (#1248). The block
+// @qudito/core, so a page in another language sets only what it needs (#1248). The block
 // keeps its own in-canvas settings popover (it is not inspector-driven), where these appear
 // under "Text"; the labels below name them for any other surface that reads the contract.
 const text = z.string().optional()

@@ -1,5 +1,5 @@
 import { openDB } from 'idb'
-import type { EntryIndexRow, IndexMeta, IndexPort } from '@setu/core'
+import type { EntryIndexRow, IndexMeta, IndexPort } from '@qudito/core'
 import {
   runQuery,
   selectIndexStats,
@@ -11,13 +11,13 @@ import {
   selectEntriesByCategory,
   selectEntriesByTag,
   selectAuditSummary
-} from '@setu/core'
+} from '@qudito/core'
 
 /** IndexedDB-backed IndexPort. Rows are tiny (no bodies), so `query` loads the
  *  store and delegates to the shared pure `runQuery` — fast at Slice 1 scale and
  *  identical semantics to db-memory (proven by runIndexPortContract). */
 export async function createIdbIndexPort(
-  dbName = 'setu-index'
+  dbName = 'qudito-index'
 ): Promise<IndexPort> {
   const db = await openDB(dbName, 1, {
     upgrade(d) {

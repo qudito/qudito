@@ -12,7 +12,7 @@
 //      the `pnpm dev` defaults. The LISTEN filter is load-bearing — `lsof -ti tcp:5173` also
 //      returns every connected browser tab, and a Chrome pid's cwd is not a worktree.
 //   2. pid → cwd  (`lsof -a -p <pid> -d cwd -Fn`), cwd → worktree root + branch (`git rev-parse`
-//      / `git branch --show-current`). Anything whose root is not a Setu checkout is dropped.
+//      / `git branch --show-current`). Anything whose root is not a Qudito checkout is dropped.
 //   3. STALENESS has TWO independent axes, which need DIFFERENT fixes and can co-occur:
 //        a. The PROCESS is older than the WORKING TREE — restart fixes it. Measured as process
 //           start (`ps -o lstart=`) vs when this checkout's HEAD last moved (the per-worktree
@@ -30,8 +30,8 @@
 //      This command NEVER fetches — that would mutate refs other sessions rely on — so the
 //      behind-count is only as fresh as the last fetch, and the output says so.
 //   4. WIRING: a stack is wired by ENV, not by location, so worktree A's admin can be pointed at
-//      main's api and sandbox. `ps eww <pid>` exposes VITE_SETU_API / SETU_API_URL /
-//      SETU_CONTENT_DIR for your own processes; we resolve those back to a worktree and flag a
+//      main's api and sandbox. `ps eww <pid>` exposes VITE_QUDITO_API / QUDITO_API_URL /
+//      QUDITO_CONTENT_DIR for your own processes; we resolve those back to a worktree and flag a
 //      mismatch. If the env cannot be read we say "wiring unknown" — never a clean bill of health.
 //   5. Sign-in links come from readLoginLink() (auth-login-link.mjs), per worktree root, so the
 //      missing/empty handshake-file cases stay in one place.
@@ -57,10 +57,10 @@ export const LSOF_LISTEN_ARGS = ['-nP', '-iTCP', '-sTCP:LISTEN', '-Fpn']
 
 /** Wiring env vars we can resolve back to a worktree (set by the root `dev` script). */
 const WIRING_VARS = [
-  'VITE_SETU_API',
-  'VITE_SETU_SITE',
-  'SETU_API_URL',
-  'SETU_CONTENT_DIR'
+  'VITE_QUDITO_API',
+  'VITE_QUDITO_SITE',
+  'QUDITO_API_URL',
+  'QUDITO_CONTENT_DIR'
 ]
 
 // ---------------------------------------------------------------------------- parsing (pure)
@@ -132,7 +132,7 @@ const portOf = (url) => {
   }
 }
 
-/** Home-relative display path (`~/setu`), so the table stays narrow. */
+/** Home-relative display path (`~/qudito`), so the table stays narrow. */
 function displayPath(p, home) {
   return home && p.startsWith(home) ? `~${p.slice(home.length)}` : p
 }
@@ -172,7 +172,7 @@ export function buildStatus({
     const cwd = cwdOf(pid)
     if (!cwd) continue
     const wt = worktreeOf(cwd, pid)
-    if (!wt) continue // not a Setu worktree — someone else's server
+    if (!wt) continue // not a Qudito worktree — someone else's server
     const started = startedAt(pid)
     const uptimeMs = started ? now.getTime() - started.getTime() : null
     // Axis (a): anything that changed the code on disk AFTER this process booted.
@@ -282,13 +282,13 @@ function wiringFor(row, rows, home, laneSandbox = null) {
     }
   }
 
-  checkPort(row.env.VITE_SETU_API, 'api')
-  checkPort(row.env.SETU_API_URL, 'api')
-  checkPort(row.env.VITE_SETU_SITE, 'site')
+  checkPort(row.env.VITE_QUDITO_API, 'api')
+  checkPort(row.env.QUDITO_API_URL, 'api')
+  checkPort(row.env.VITE_QUDITO_SITE, 'site')
 
-  const contentDir = row.env.SETU_CONTENT_DIR
+  const contentDir = row.env.QUDITO_CONTENT_DIR
   // Every `pnpm dev` lane shares one sandbox (#1053) — `<main>/.content-sandbox/dev`, or the main
-  // `.env`'s SETU_REPO_DIR — resolved by scripts/lane-sandbox.mjs, the launcher's own rule. A
+  // `.env`'s QUDITO_REPO_DIR — resolved by scripts/lane-sandbox.mjs, the launcher's own rule. A
   // site reading it is wired correctly whichever worktree it runs from (#1200).
   const readsLaneSandbox =
     laneSandbox !== null &&
@@ -334,7 +334,7 @@ export function parseStatusArgs(argv = []) {
  *  A token shorter than `keep` is left alone rather than padded. Enforced by the "SIGN IN block
  *  truncates the token by default" and "truncateLink keeps the origin" tests. */
 export function truncateLink(url, keep = 6) {
-  const m = /^(.*[#?&]setu-token=)([^&]*)/.exec(url)
+  const m = /^(.*[#?&]qudito-token=)([^&]*)/.exec(url)
   if (!m) return url.length > 48 ? `${url.slice(0, 48)}…` : url
   const token = m[2]
   return token.length > keep
@@ -348,7 +348,7 @@ export function render(status, { showLinks = false } = {}) {
       .map(([p, role]) => `${role} :${p}`)
       .join(', ')
     return [
-      'dev:status: nothing running — no Setu dev server is listening.',
+      'dev:status: nothing running — no Qudito dev server is listening.',
       `  Start one with \`pnpm dev\` (defaults: ${ports}).`,
       ''
     ].join('\n')
@@ -518,30 +518,30 @@ export function cwdOf(pid) {
   return parseCwd(sh('lsof', ['-a', '-p', String(pid), '-d', 'cwd', '-Fn']))
 }
 
-/** cwd → `{ root, branch }` for SETU worktrees only. The Setu marker is the root package.json's
+/** cwd → `{ root, branch }` for QUDITO worktrees only. The Qudito marker is the root package.json's
  *  name, which every worktree of this repo shares — so another project's dev server on 5173 is
  *  correctly ignored rather than printed with a bogus branch. */
 export function worktreeOf(dir) {
   const root = git(dir, ['rev-parse', '--show-toplevel'])
-  if (!root || !isSetuRoot(root)) return null
+  if (!root || !isQuditoRoot(root)) return null
   const branch =
     git(dir, ['branch', '--show-current']) ||
     `detached@${git(dir, ['rev-parse', '--short', 'HEAD'])}`
   return { root, branch }
 }
 
-const setuRootCache = new Map()
-function isSetuRoot(root) {
-  if (setuRootCache.has(root)) return setuRootCache.get(root)
+const quditoRootCache = new Map()
+function isQuditoRoot(root) {
+  if (quditoRootCache.has(root)) return quditoRootCache.get(root)
   let ok = false
   try {
     const pkg = path.join(root, 'package.json')
     ok =
-      existsSync(pkg) && JSON.parse(readFileSync(pkg, 'utf8')).name === 'setu'
+      existsSync(pkg) && JSON.parse(readFileSync(pkg, 'utf8')).name === 'qudito'
   } catch {
     ok = false
   }
-  setuRootCache.set(root, ok)
+  quditoRootCache.set(root, ok)
   return ok
 }
 
@@ -637,13 +637,13 @@ export function envOf(pid) {
 }
 
 /** `readLoginLink` (auth-login-link.mjs) for one worktree root, as a result object. Reused
- *  rather than reimplemented: it already handles SETU_REPO_DIR, the dev sandbox and the
+ *  rather than reimplemented: it already handles QUDITO_REPO_DIR, the dev sandbox and the
  *  missing/empty-file cases. `env` is injectable for tests. */
 export function loginLinkFor(root, env = process.env) {
   try {
-    // Deliberately NOT this process's SETU_REPO_DIR: readLoginLink resolves the root's lane
-    // sandbox itself (scripts/lane-sandbox.mjs), including the main `.env`'s SETU_REPO_DIR.
-    const { SETU_REPO_DIR: _ignored, ...rest } = env
+    // Deliberately NOT this process's QUDITO_REPO_DIR: readLoginLink resolves the root's lane
+    // sandbox itself (scripts/lane-sandbox.mjs), including the main `.env`'s QUDITO_REPO_DIR.
+    const { QUDITO_REPO_DIR: _ignored, ...rest } = env
     return readLoginLink(root, rest)
   } catch (err) {
     return { error: err instanceof Error ? err.message : String(err) }

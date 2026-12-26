@@ -1,6 +1,6 @@
 // Named validation for block tag attributes (#1126).
 //
-// The generated include (markdoc.blocks.generated.mjs, from @setu/core's
+// The generated include (markdoc.blocks.generated.mjs, from @qudito/core's
 // generateMarkdocTagsInclude) wraps every block attribute in `blockAttr` and every block tag
 // in `blockTagValidate`. Markdoc's built-in `type`/`matches` checks are deliberately NOT used
 // for block attributes: their messages name the attribute but never the block, so a page
@@ -10,7 +10,7 @@
 // real Markdoc validation over configs built from these helpers.
 //
 // Plain JS, no imports: @astrojs/markdoc esbuild-bundles markdoc.config.mjs with every bare
-// package external and then imports it in Node, where @setu/core's TS source cannot load.
+// package external and then imports it in Node, where @qudito/core's TS source cannot load.
 
 /** Markdoc's own global attributes, accepted on every tag. */
 const GLOBAL_ATTRS = new Set(['class', 'id'])
@@ -66,9 +66,9 @@ export function blockAttrErrors(tag, name, spec, value) {
   if (Array.isArray(spec.matches) && !spec.matches.includes(value)) {
     if (spec.ref === 'collection') {
       return [
-        `${where} must name a collection declared in setu.config — one of ` +
+        `${where} must name a collection declared in qudito.config — one of ` +
           `${quoteList(spec.matches)} — got ${describe(value)}. ` +
-          'Declare it under `collections` in setu.config.ts, or pick an existing one.'
+          'Declare it under `collections` in qudito.config.ts, or pick an existing one.'
       ]
     }
     return [

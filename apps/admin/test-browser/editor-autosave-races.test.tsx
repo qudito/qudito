@@ -3,10 +3,10 @@ import { render, cleanup } from '@testing-library/react'
 import { page, userEvent } from 'vitest/browser'
 import type { ReactNode } from 'react'
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom'
-import type { DataPort, DraftInput, EntryRef, IndexService } from '@setu/core'
-import { contentPath, serializeMdoc } from '@setu/core'
-import { createMemoryDataPort } from '@setu/db-memory'
-import { createMemoryGitPort } from '@setu/git-memory'
+import type { DataPort, DraftInput, EntryRef, IndexService } from '@qudito/core'
+import { contentPath, serializeMdoc } from '@qudito/core'
+import { createMemoryDataPort } from '@qudito/db-memory'
+import { createMemoryGitPort } from '@qudito/git-memory'
 import { ActorProvider } from '../src/auth/actor'
 import { ServicesProvider, servicesFor } from '../src/data/store'
 import type { Services } from '../src/data/store'
@@ -240,14 +240,14 @@ function stubHistoryFetch() {
             {
               sha: SHA_HEAD,
               author: 'E2E Admin',
-              email: 'admin@setu.test',
+              email: 'admin@qudito.test',
               date: new Date().toISOString(),
               subject: 'Publish post/en/hello'
             },
             {
               sha: SHA_OLD,
               author: 'E2E Author',
-              email: 'author@setu.test',
+              email: 'author@qudito.test',
               date: new Date(Date.now() - 3_600_000).toISOString(),
               subject: 'Save draft post/en/hello'
             }

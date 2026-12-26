@@ -103,7 +103,7 @@ afterEach(() => {
   vi.resetAllMocks()
 })
 
-async function fillForm(email = 'ada@setu.dev', password = 'hunter2') {
+async function fillForm(email = 'ada@qudito.com', password = 'hunter2') {
   fireEvent.change(await screen.findByLabelText(/email/i), {
     target: { value: email }
   })
@@ -128,7 +128,7 @@ describe('LoginScreen', () => {
     )
     await waitFor(() =>
       expect(mockSignInEmail).toHaveBeenCalledWith(
-        { email: 'ada@setu.dev', password: 'hunter2' },
+        { email: 'ada@qudito.com', password: 'hunter2' },
         undefined
       )
     )
@@ -335,7 +335,7 @@ describe('LoginScreen', () => {
     fireEvent.click(button)
     await waitFor(() =>
       expect(mockSignInEmail).toHaveBeenCalledWith(
-        { email: 'ada@setu.dev', password: 'hunter2' },
+        { email: 'ada@qudito.com', password: 'hunter2' },
         expect.objectContaining({
           headers: expect.objectContaining({
             'x-captcha-response': 'captcha-token-xyz'
@@ -356,7 +356,7 @@ describe('LoginScreen', () => {
 
     await screen.findByLabelText(/email/i)
     expect(
-      screen.queryByText(/on the machine running setu\?/i)
+      screen.queryByText(/on the machine running qudito\?/i)
     ).not.toBeInTheDocument()
     expect(screen.queryByText('pnpm auth:login-link')).not.toBeInTheDocument()
   })
@@ -381,13 +381,13 @@ describe('LoginScreen — forgot password (#500)', () => {
     await openForgot()
 
     const emailInput = await screen.findByLabelText(/email/i)
-    fireEvent.change(emailInput, { target: { value: 'ada@setu.dev' } })
+    fireEvent.change(emailInput, { target: { value: 'ada@qudito.com' } })
     fireEvent.submit(emailInput.closest('form')!)
 
     await waitFor(() =>
       expect(mockRequestPasswordReset).toHaveBeenCalledWith(
         {
-          email: 'ada@setu.dev',
+          email: 'ada@qudito.com',
           redirectTo: `${window.location.origin}/reset-password`
         },
         undefined // no captcha configured -> no fetchOptions (mirrors the sign-in call shape)
@@ -424,13 +424,13 @@ describe('LoginScreen — forgot password (#500)', () => {
     await waitFor(() => expect(send).not.toBeDisabled())
 
     const emailInput = screen.getByLabelText(/email/i)
-    fireEvent.change(emailInput, { target: { value: 'ada@setu.dev' } })
+    fireEvent.change(emailInput, { target: { value: 'ada@qudito.com' } })
     fireEvent.submit(emailInput.closest('form')!)
 
     await waitFor(() =>
       expect(mockRequestPasswordReset).toHaveBeenCalledWith(
         {
-          email: 'ada@setu.dev',
+          email: 'ada@qudito.com',
           redirectTo: `${window.location.origin}/reset-password`
         },
         expect.objectContaining({
@@ -470,7 +470,7 @@ describe('LoginScreen — forgot password (#500)', () => {
     await waitFor(() => expect(send).not.toBeDisabled())
 
     const emailInput = screen.getByLabelText(/email/i)
-    fireEvent.change(emailInput, { target: { value: 'ada@setu.dev' } })
+    fireEvent.change(emailInput, { target: { value: 'ada@qudito.com' } })
     fireEvent.submit(emailInput.closest('form')!)
 
     // The failure is visible…
@@ -490,7 +490,7 @@ describe('LoginScreen — forgot password (#500)', () => {
 
     await waitFor(() =>
       expect(mockRequestPasswordReset).toHaveBeenLastCalledWith(
-        expect.objectContaining({ email: 'ada@setu.dev' }),
+        expect.objectContaining({ email: 'ada@qudito.com' }),
         expect.objectContaining({
           headers: expect.objectContaining({
             'x-captcha-response': 'fresh-tok'
@@ -531,7 +531,7 @@ describe('LoginScreen — forgot password (#500)', () => {
     fireEvent.submit(signIn.closest('form')!)
     await waitFor(() =>
       expect(mockSignInEmail).toHaveBeenCalledWith(
-        { email: 'ada@setu.dev', password: 'hunter2' },
+        { email: 'ada@qudito.com', password: 'hunter2' },
         expect.objectContaining({
           headers: expect.objectContaining({ 'x-captcha-response': 'tok-2' })
         })
@@ -546,11 +546,13 @@ describe('LoginScreen — forgot password (#500)', () => {
     render(<LoginScreen />)
 
     fireEvent.change(await screen.findByLabelText(/email/i), {
-      target: { value: 'typed@setu.dev' }
+      target: { value: 'typed@qudito.com' }
     })
     fireEvent.click(screen.getByRole('button', { name: /forgot password\?/i }))
 
-    expect(await screen.findByLabelText(/email/i)).toHaveValue('typed@setu.dev')
+    expect(await screen.findByLabelText(/email/i)).toHaveValue(
+      'typed@qudito.com'
+    )
   })
 
   it('rejects an invalid email with a field error and never calls the API', async () => {
@@ -574,7 +576,7 @@ describe('LoginScreen — forgot password (#500)', () => {
 
     await openForgot()
     const emailInput = await screen.findByLabelText(/email/i)
-    fireEvent.change(emailInput, { target: { value: 'ada@setu.dev' } })
+    fireEvent.change(emailInput, { target: { value: 'ada@qudito.com' } })
     fireEvent.submit(emailInput.closest('form')!)
 
     expect(
@@ -591,7 +593,7 @@ describe('LoginScreen — forgot password (#500)', () => {
 
     await openForgot()
     const emailInput = await screen.findByLabelText(/email/i)
-    fireEvent.change(emailInput, { target: { value: 'ada@setu.dev' } })
+    fireEvent.change(emailInput, { target: { value: 'ada@qudito.com' } })
     fireEvent.submit(emailInput.closest('form')!)
 
     expect(
@@ -611,7 +613,7 @@ describe('LoginScreen — forgot password (#500)', () => {
 
     await openForgot()
     const emailInput = await screen.findByLabelText(/email/i)
-    fireEvent.change(emailInput, { target: { value: 'ada@setu.dev' } })
+    fireEvent.change(emailInput, { target: { value: 'ada@qudito.com' } })
     fireEvent.submit(emailInput.closest('form')!)
 
     expect(

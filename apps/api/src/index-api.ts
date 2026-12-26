@@ -1,7 +1,7 @@
 import { Hono } from 'hono'
 import { createMiddleware } from 'hono/factory'
 import { z } from 'zod'
-import { createAuthz, DEFAULT_ROLES, INDEX_STATUS_FILTERS } from '@setu/core'
+import { createAuthz, DEFAULT_ROLES, INDEX_STATUS_FILTERS } from '@qudito/core'
 import type {
   Action,
   Actor,
@@ -9,7 +9,7 @@ import type {
   IndexService,
   MediaIndexQuery,
   MediaIndexService
-} from '@setu/core'
+} from '@qudito/core'
 import { authMiddleware } from './auth/middleware'
 import { apiOnError } from './errors'
 import type { ResolveActor } from './auth/resolve-actor'

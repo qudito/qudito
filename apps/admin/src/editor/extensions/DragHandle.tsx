@@ -8,7 +8,7 @@ import {
 import type { EditorView } from '@tiptap/pm/view'
 import { moveBlock } from '../block-reorder'
 
-export const dragHandleKey = new PluginKey('setuDragHandle')
+export const dragHandleKey = new PluginKey('quditoDragHandle')
 
 /** Insertion slot for a pointer at `y`: the index of the gap the block should drop
  *  into — `i` for the top half of block `i`, `i+1` for its bottom half, and
@@ -94,7 +94,7 @@ interface DragHandleOptions {
 /** A grip in the left gutter that follows the hovered top-level block, drags to
  *  reorder, and opens the block menu (set via `onMenu`). Own plugin — no yjs. */
 export const DragHandle = Extension.create<DragHandleOptions>({
-  name: 'setuDragHandle',
+  name: 'quditoDragHandle',
 
   addOptions() {
     return { onMenu: undefined }
@@ -158,7 +158,7 @@ export const DragHandle = Extension.create<DragHandleOptions>({
             if (hoverIndex === null) return
             const fromIndex = hoverIndex
             e.dataTransfer?.setData(
-              'application/x-setu-block',
+              'application/x-qudito-block',
               String(fromIndex)
             )
             if (e.dataTransfer) e.dataTransfer.effectAllowed = 'move'

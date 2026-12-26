@@ -1,8 +1,8 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest'
 import { render, screen, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
-import { createMemoryDataPort } from '@setu/db-memory'
-import { createMemoryGitPort } from '@setu/git-memory'
+import { createMemoryDataPort } from '@qudito/db-memory'
+import { createMemoryGitPort } from '@qudito/git-memory'
 import type {
   DataPort,
   GitPort,
@@ -11,7 +11,7 @@ import type {
   IndexService,
   IndexStats,
   TiptapDoc
-} from '@setu/core'
+} from '@qudito/core'
 import { DeployProvider } from '../src/deploy/deploy'
 import { IndexProvider } from '../src/data/index-store'
 import { ServicesProvider, servicesFor } from '../src/data/store'

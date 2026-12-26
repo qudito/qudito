@@ -1,5 +1,5 @@
-import { canonicalRoleOf } from '@setu/core'
-import type { AuthInstance } from '@setu/auth'
+import { canonicalRoleOf } from '@qudito/core'
+import type { AuthInstance } from '@qudito/auth'
 import type { ResolveActor } from './resolve-actor'
 
 // better-auth's `admin` plugin adds `role`/`banned` to the user record at runtime (and in the DB
@@ -30,7 +30,7 @@ export function resolveSessionActor(auth: AuthInstance): ResolveActor {
       // assignment as a comma-joined string (`'admin,maintainer'`) and its own `hasPermission`
       // grants if ANY component grants — so the old exact-match `ROLES.includes(...)` resolved
       // such a user to null and 401'd them out of EVERY `/api/*` route while better-auth happily
-      // kept authorizing them on `/api/auth/admin/*`. Setu's contract is one role per user and the
+      // kept authorizing them on `/api/auth/admin/*`. Qudito's contract is one role per user and the
       // write path now enforces it (packages/auth/src/single-role-guard.ts), but this read stays
       // tolerant so a row persisted before that guard resolves to its highest known component
       // rather than locking its owner out. An all-unknown value still resolves to null.

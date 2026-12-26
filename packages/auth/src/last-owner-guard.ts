@@ -1,6 +1,6 @@
 import { APIError } from '@better-auth/core/error'
 import type { GenericEndpointContext } from '@better-auth/core'
-import { parseRoleSet } from '@setu/core'
+import { parseRoleSet } from '@qudito/core'
 
 // #364 generalization: this guard protects "the last account of the top role" — originally named
 // around the pre-#362 `owner` role, now generalized to `lastAdmin*` naming throughout (identifiers,
@@ -169,7 +169,7 @@ function roleSetIncludesAdmin(role: unknown): boolean {
 }
 
 /** Page size and hard page cap for the multi-role admin scan below. 200 x 50 = 10 000 non-banned
- *  users examined at worst — far beyond any realistic Setu staff list, while still a bounded
+ *  users examined at worst — far beyond any realistic Qudito staff list, while still a bounded
  *  amount of work per guarded mutation (these routes are admin-volume, not per-visitor). */
 const ADMIN_SCAN_PAGE_SIZE = 200
 const ADMIN_SCAN_MAX_PAGES = 50

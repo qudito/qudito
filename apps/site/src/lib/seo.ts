@@ -5,8 +5,8 @@ import {
   DEFAULT_LOCALE,
   type SiteSettings,
   type ResolvedSeo
-} from '@setu/core'
-import { manifestKeyFromSrc, loadManifest } from '@setu/image-astro'
+} from '@qudito/core'
+import { manifestKeyFromSrc, loadManifest } from '@qudito/image-astro'
 import { withTrailingSlash } from './sitemap'
 import { absoluteMediaUrl } from './url'
 
@@ -71,7 +71,7 @@ export const absMedia = absoluteMediaUrl
 /**
  * Build the page's resolved SEO head: assemble an absolute canonical from `Astro.site` + path,
  * resolve the share image through the media base and absolutize it, then delegate the tag set to
- * @setu/core's `resolveSeo`. og:image / og:url / canonical must be absolute, so everything is
+ * @qudito/core's `resolveSeo`. og:image / og:url / canonical must be absolute, so everything is
  * resolved against the site origin here (the pure core resolver stays URL-agnostic).
  */
 export function pageSeo(
@@ -81,7 +81,7 @@ export function pageSeo(
   settings: SiteSettings,
   page: PageSeoInput = {}
 ): ResolvedSeo {
-  // A prod build sets SETU_SITE_URL (→ Astro.site); the localhost fallback mirrors astro.config.
+  // A prod build sets QUDITO_SITE_URL (→ Astro.site); the localhost fallback mirrors astro.config.
   const base = site ?? new URL('http://localhost:4321')
   // A per-page canonical override (absolute or root-relative) wins verbatim — an explicit author
   // choice, kept exactly. The DERIVED canonical is normalized to the trailing-slash directory form

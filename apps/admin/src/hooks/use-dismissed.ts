@@ -2,9 +2,9 @@
 import { useState } from 'react'
 
 /** Generic "dismiss forever on this machine" persistence (localStorage). Default keys live in
- *  the `setu.dismissed.<key>` namespace (the dashboard widgets' convention); `raw: true` uses
+ *  the `qudito.dismissed.<key>` namespace (the dashboard widgets' convention); `raw: true` uses
  *  the key verbatim — for callers whose exact storage key is part of an agreed design (e.g.
- *  PasswordNudgeBanner's `setu.password-nudge-dismissed`, #386). */
+ *  PasswordNudgeBanner's `qudito.password-nudge-dismissed`, #386). */
 export function useDismissed(
   key: string,
   { raw = false }: { raw?: boolean } = {}
@@ -12,7 +12,7 @@ export function useDismissed(
   dismissed: boolean
   dismiss: () => void
 } {
-  const storageKey = raw ? key : `setu.dismissed.${key}`
+  const storageKey = raw ? key : `qudito.dismissed.${key}`
   const [dismissed, setDismissed] = useState<boolean>(
     () => localStorage.getItem(storageKey) === '1'
   )

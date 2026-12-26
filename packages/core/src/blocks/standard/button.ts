@@ -4,7 +4,7 @@ import type { StandardBlock } from './types'
 
 export const buttonBlock: StandardBlock = {
   tag: 'button',
-  renderer: '@setu/blocks/button.astro',
+  renderer: '@qudito/blocks/button.astro',
   contract: defineBlock({
     props: z.object({
       href: z.string(),

@@ -3,8 +3,8 @@ import Database from 'better-sqlite3'
 import { drizzle } from 'drizzle-orm/better-sqlite3'
 import { migrate } from 'drizzle-orm/better-sqlite3/migrator'
 import { eq } from 'drizzle-orm'
-import type { EmailMessage } from '@setu/core'
-import { user as userTable } from '@setu/db-sqlite/schema'
+import type { EmailMessage } from '@qudito/core'
+import { user as userTable } from '@qudito/db-sqlite/schema'
 import {
   createAuth,
   PROVISIONING,
@@ -45,14 +45,14 @@ function makeFakeEmail() {
     sent,
     email: {
       sendReset: async ({ to, defaultContent }: ResetEmailRequest) => {
-        sent.push({ to, from: 'noreply@setu.test', ...defaultContent() })
+        sent.push({ to, from: 'noreply@qudito.test', ...defaultContent() })
       },
       resetRedirectTo: ADMIN_RESET_ROUTE
     }
   }
 }
 
-// Setu is invite-only (public sign-up is disabled — see disableSignUp in ../src/index.ts). Every
+// Qudito is invite-only (public sign-up is disabled — see disableSignUp in ../src/index.ts). Every
 // user is created server-side via internalAdapter.createUser (first-run setup, ensureLocalOwner,
 // or the admin plugin's createUser), never through the public sign-up route. Tests that merely
 // need *a user to exist* create one this way, mirroring auth-events.test.ts's makeOwner helper.
@@ -134,7 +134,7 @@ describe('createAuth', () => {
   })
 
   // #364: maintainers can trigger a password-reset EMAIL but never set a password directly (see
-  // the `email` option's doc in options.ts + setuAdminRoles' withheld `set-password` statement).
+  // the `email` option's doc in options.ts + quditoAdminRoles' withheld `set-password` statement).
   // This suite pins both halves of that contract at the createAuth level: reset stays disabled
   // with byte-for-byte the same error when no email transport is wired, and — when one is — the
   // real better-auth route sends a real link through it.
@@ -161,7 +161,7 @@ describe('createAuth', () => {
 
       expect(sent).toHaveLength(1)
       expect(sent[0]?.to).toBe('a@b.co')
-      expect(sent[0]?.from).toBe('noreply@setu.test')
+      expect(sent[0]?.from).toBe('noreply@qudito.test')
       expect(sent[0]?.subject).toMatch(/reset/i)
       // better-auth's own reset link: `${ctx.context.baseURL}/reset-password/${token}?callbackURL=...`
       // (see dist/api/routes/password.mjs) — `ctx.context.baseURL` is `opts.baseURL` + `basePath`

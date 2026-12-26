@@ -5,9 +5,9 @@ import { z, type ZodTypeAny } from 'zod'
  *  hand core two module instances — the same dual-instance hazard `isZodObject` documents. An
  *  enumerable symbol key on `_def` survives zod's clone-on-chain (`{ ...this._def }`), so
  *  `collectionRef().max(40)` keeps it (packages/core/test/blocks/collection-ref.test.ts). */
-const COLLECTION_REF = Symbol.for('setu.block-prop.collection-ref')
+const COLLECTION_REF = Symbol.for('qudito.block-prop.collection-ref')
 
-/** A block prop whose value is the name of a collection declared in `setu.config`
+/** A block prop whose value is the name of a collection declared in `qudito.config`
  *  (`post`, `page`, or any the site adds — #1126). At the zod layer it is a non-empty string:
  *  the declared set is only known once the config resolves, so membership is checked where
  *  the config IS known — the site's Markdoc validation (`generateMarkdocTagsInclude`'s

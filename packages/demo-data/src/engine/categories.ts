@@ -5,8 +5,8 @@
  *  reuse, never a forked slugifier), so the engine can commit the whole file
  *  ONCE instead of one commit per term (the TaxonomyService pattern is
  *  per-mutation by design; wrong for bulk). */
-import { addCategory } from '@setu/core'
-import type { Category } from '@setu/core'
+import { addCategory } from '@qudito/core'
+import type { Category } from '@qudito/core'
 
 export interface CategoryMerge {
   /** The full merged registry (existing entries preserved, order kept). */

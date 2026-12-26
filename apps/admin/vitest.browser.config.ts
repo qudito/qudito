@@ -18,12 +18,12 @@ import { maxWorkers } from '../../vitest.shared'
 // suite in vite.config.ts.
 //
 // Same resolve aliases as vite.config.ts (block.ts files at repo-root blocks/ import bare
-// "@setu/core"/"zod", resolved from wherever they're actually installed) — kept identical
+// "@qudito/core"/"zod", resolved from wherever they're actually installed) — kept identical
 // so anything importable in the jsdom project is importable here too.
 const require = createRequire(import.meta.url)
 
 // The browser suite mounts the real AppSidebar, which renders DevBadge, so this project still
-// has to DEFINE `__SETU_DEV_BRANCH__` — DevBadge's `typeof` guard would fall back to '' anyway,
+// has to DEFINE `__QUDITO_DEV_BRANCH__` — DevBadge's `typeof` guard would fall back to '' anyway,
 // but leaving the constant undefined here would mean the browser project compiles a different
 // expression than either real build. It is pinned to the EMPTY STRING rather than the actual
 // branch (#818): this config previously called `git branch --show-current` unconditionally, so
@@ -33,12 +33,12 @@ const require = createRequire(import.meta.url)
 // see; DevBadge renders nothing for a falsy branch, which no test asserts against today
 // (grep: the constant appears only in env.d.ts and DevBadge.tsx).
 export default defineConfig({
-  define: { __SETU_DEV_BRANCH__: JSON.stringify('') },
+  define: { __QUDITO_DEV_BRANCH__: JSON.stringify('') },
   plugins: [react(), tailwindcss()],
   resolve: {
     alias: {
       '@': fileURLToPath(new URL('./src', import.meta.url)),
-      '@setu/core': require.resolve('@setu/core'),
+      '@qudito/core': require.resolve('@qudito/core'),
       zod: require.resolve('zod')
     }
   },
@@ -53,14 +53,14 @@ export default defineConfig({
   // every local run is green. It began when the block merges grew this graph and hit
   // slash-menu.test.tsx hardest: it pulls the full Tiptap editor core AND the block
   // registry, whose `import.meta.glob('blocks/*/block.ts')` (registry.ts) is invisible to
-  // esbuild's pre-bundle scanner, so the deps those blocks reach through @setu/core
+  // esbuild's pre-bundle scanner, so the deps those blocks reach through @qudito/core
   // (@markdoc/markdoc, js-yaml, zod) are exactly what the scan intermittently under-counts.
   //
   // The fix that vitest confirms for this class (vitest-dev/vitest#9509 — "fixed by
   // finding the right combination of required deps in optimizeDeps.include") is to make
   // the first optimize authoritative: list every dep the browser tests actually load so
   // discovery — and therefore the reload — can never happen mid-run. This front-loads
-  // work Vite would do during the run anyway; it is not net-extra bundling. Setu #589.
+  // work Vite would do during the run anyway; it is not net-extra bundling. Qudito #589.
   //
   // Keep this list in sync when a browser test reaches a new dependency: the symptom of
   // a missing entry is exactly the #589 flake, not a hard failure.

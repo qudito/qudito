@@ -2,7 +2,7 @@ import { readdirSync, readFileSync, statSync, existsSync } from 'node:fs'
 import { join, relative, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
-import { SITE_RESERVED_ROUTES, matchReservedRoute } from '@setu/core'
+import { SITE_RESERVED_ROUTES, matchReservedRoute } from '@qudito/core'
 
 // #1122: SITE_RESERVED_ROUTES (packages/core/src/permalinks/reserved-routes.ts) is a hand list
 // of the paths the site serves itself, because core is pure and cannot walk this app. This

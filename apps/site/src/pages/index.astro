@@ -6,12 +6,12 @@ import { loadSiteSettings } from '../lib/site-settings'
 import { resolveHomepageEntry } from '../lib/homepage'
 import { feedLocales } from '../lib/feed'
 import { pageSeo } from '../lib/seo'
-import { parsePageSeoOverride } from '@setu/core'
-import { resolveMediaBase } from '@setu/image-astro'
+import { parsePageSeoOverride } from '@qudito/core'
+import { resolveMediaBase } from '@qudito/image-astro'
 
 const themeOptions = loadThemeOptions()
 const siteSettings = loadSiteSettings()
-const mediaBase = resolveMediaBase(import.meta.env.PUBLIC_SETU_MEDIA, import.meta.env.DEV)
+const mediaBase = resolveMediaBase(import.meta.env.PUBLIC_QUDITO_MEDIA, import.meta.env.DEV)
 const homepageId = siteSettings.reading.homepage
 // #165: a draft (`published: false`) homepage renders as if unset — fall through to the
 // default home entry, or the empty shell. A draft must never render publicly, even here. The rule

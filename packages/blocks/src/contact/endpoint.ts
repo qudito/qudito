@@ -1,5 +1,5 @@
 // packages/blocks/src/contact/endpoint.ts
-import { resolveContactApiBase } from '@setu/core'
+import { resolveContactApiBase } from '@qudito/core'
 
 let warned = false
 
@@ -17,9 +17,9 @@ export function contactApiBaseForBuild(
   if (base === null && !warned) {
     warned = true
     warn(
-      '[setu] contact block: PUBLIC_SETU_API_BASE is not set, so contact forms in this ' +
+      '[qudito] contact block: PUBLIC_QUDITO_API_BASE is not set, so contact forms in this ' +
         'build render as unavailable ("This form isn\'t available right now."). Set it to ' +
-        'the origin of your Setu API to accept submissions.'
+        'the origin of your Qudito API to accept submissions.'
     )
   }
   return base

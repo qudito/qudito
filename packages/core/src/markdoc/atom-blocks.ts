@@ -6,7 +6,7 @@
  * and a typo'd node name serialized one-way and silently corrupted round-trip.
  *
  * Scope — atoms ONLY. Excluded on purpose:
- *  - Body-bearing tags (callout, columns, column, setuBlock) carry CHILDREN and have
+ *  - Body-bearing tags (callout, columns, column, quditoBlock) carry CHILDREN and have
  *    bespoke serialization — they stay in the converters.
  *  - String-serialized blocks (imageBlock, table, passthrough) have no faithful native
  *    Markdoc AST form and go through custom string serializers — also not atoms.

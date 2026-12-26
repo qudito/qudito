@@ -1,13 +1,13 @@
 // scripts/seed-recipes.mjs
 //
 // One-time test-content seeder: pull the full free TheMealDB recipe DB and write each
-// meal as a Setu `.mdoc` into a gitignored content sandbox, so we can exercise the
+// meal as a Qudito `.mdoc` into a gitignored content sandbox, so we can exercise the
 // related-posts widget against ~600 real entries with rich tags + categories WITHOUT
 // hitting the API on every run.
 //
 // - Cache-first: the raw API payload is saved to <sandbox>/.cache/meals.json. Re-runs read
 //   the cache and make ZERO network calls. Pass `--refresh` to refetch from the API.
-// - Reuses @setu/core (serializeMdoc, normalizeTags) via jiti — same pattern as gen-blocks.mjs
+// - Reuses @qudito/core (serializeMdoc, normalizeTags) via jiti — same pattern as gen-blocks.mjs
 //   — so frontmatter is valid YAML and tags are canonicalized exactly like published content.
 //
 // Usage:
@@ -19,8 +19,8 @@
 //                                              # numeric suffix). Omitted = one post per meal.
 //
 // Then view the widget against it:
-//   SETU_CONTENT_DIR=$PWD/.content-sandbox/recipes/content pnpm --filter @setu/site build
-//   (gen-relations + the site both honor SETU_CONTENT_DIR)
+//   QUDITO_CONTENT_DIR=$PWD/.content-sandbox/recipes/content pnpm --filter @qudito/site build
+//   (gen-relations + the site both honor QUDITO_CONTENT_DIR)
 
 import {
   existsSync,
@@ -75,12 +75,12 @@ const coreReq = createRequire(
 )
 const jiti = createJiti(import.meta.url, {
   alias: {
-    '@setu/core': coreReq.resolve('@setu/core'),
-    '@setu/core/node': coreReq.resolve('@setu/core/node'),
+    '@qudito/core': coreReq.resolve('@qudito/core'),
+    '@qudito/core/node': coreReq.resolve('@qudito/core/node'),
     zod: coreReq.resolve('zod')
   }
 })
-const { serializeMdoc, normalizeTags } = await jiti.import('@setu/core')
+const { serializeMdoc, normalizeTags } = await jiti.import('@qudito/core')
 
 // Very common ingredients carry no "relatedness" signal — drop them so the graph reflects
 // cuisine + distinctive ingredients, not "everything shares salt".
@@ -226,10 +226,10 @@ async function main(argv) {
   )
   console.log(`\nView the related-posts widget against this content:`)
   console.log(
-    `  SETU_CONTENT_DIR=$PWD/.content-sandbox/${name}/content pnpm --filter @setu/site build`
+    `  QUDITO_CONTENT_DIR=$PWD/.content-sandbox/${name}/content pnpm --filter @qudito/site build`
   )
   console.log(
-    `  SETU_CONTENT_DIR=$PWD/.content-sandbox/${name}/content pnpm --filter @setu/site preview`
+    `  QUDITO_CONTENT_DIR=$PWD/.content-sandbox/${name}/content pnpm --filter @qudito/site preview`
   )
 }
 
