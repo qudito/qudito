@@ -1,10 +1,10 @@
 /** Demo-data CLI (#511 pack tools, #512 seed engine). Run from the repo:
  *
- *    pnpm --filter @setu/demo-data aic fetch  [destDir]          # full dump (~115 MiB dl, ~1 GB extracted)
- *    pnpm --filter @setu/demo-data aic sample [destFile] [count] # bounded slice via the public API
- *    pnpm --filter @setu/demo-data aic stats  <source> [limit]   # pack stats over a dump dir or .jsonl
- *    pnpm --filter @setu/demo-data seed   [--posts 1000 …]       # seed users/posts/images into the dev sandbox
- *    pnpm --filter @setu/demo-data unseed [--sandbox …]          # remove everything a seed generated
+ *    pnpm --filter @qudito/demo-data aic fetch  [destDir]          # full dump (~115 MiB dl, ~1 GB extracted)
+ *    pnpm --filter @qudito/demo-data aic sample [destFile] [count] # bounded slice via the public API
+ *    pnpm --filter @qudito/demo-data aic stats  <source> [limit]   # pack stats over a dump dir or .jsonl
+ *    pnpm --filter @qudito/demo-data seed   [--posts 1000 …]       # seed users/posts/images into the dev sandbox
+ *    pnpm --filter @qudito/demo-data unseed [--sandbox …]          # remove everything a seed generated
  *
  *  Defaults write under ./.demo-data/ (packs) and target the `pnpm dev`
  *  sandbox + media dirs (seed). Dev tooling only — never part of a production
@@ -36,8 +36,8 @@ const USAGE = `Usage:
     --limit-images <n>           only the first n posts get featured images
     --concurrency <n>            parallel image downloads (default 4)
     --source <path>              AIC dump dir or .jsonl (default: .demo-data auto-detect)
-    --sandbox <dir>              content sandbox (default: $SETU_REPO_DIR or .content-sandbox/dev)
-    --media <dir>                media dir (default: $SETU_MEDIA_DIR or <sandbox>/.setu/uploads)
+    --sandbox <dir>              content sandbox (default: $QUDITO_REPO_DIR or .content-sandbox/dev)
+    --media <dir>                media dir (default: $QUDITO_MEDIA_DIR or <sandbox>/.qudito/uploads)
   unseed [--sandbox <dir>] [--media <dir>]   remove ONLY what seeding generated`
 
 async function printStats(source: string, limit?: number): Promise<void> {
@@ -177,7 +177,7 @@ async function requireAicSource(): Promise<string> {
   const source = await detectAicSource(resolveRepoRoot())
   if (source !== null) return source
   throw new Error(
-    'No AIC source found — run `pnpm --filter @setu/demo-data aic fetch` ' +
+    'No AIC source found — run `pnpm --filter @qudito/demo-data aic fetch` ' +
       '(full dump) or `aic sample` (bounded slice) first, or pass --source.'
   )
 }

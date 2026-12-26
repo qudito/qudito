@@ -1,8 +1,8 @@
 // scripts/gen-relations.mjs
 // Build-time codegen: scan the content dir, compute the related-posts graph via
-// @setu/core, and write a static O(1) lookup map for the site's <RelatedReading>
+// @qudito/core, and write a static O(1) lookup map for the site's <RelatedReading>
 // widget. Pure build-time => zero per-visitor cost. Mirrors gen-blocks.mjs (jiti
-// imports @setu/core as TS). Exports buildRelationsGraph(dir) for tests; writes the
+// imports @qudito/core as TS). Exports buildRelationsGraph(dir) for tests; writes the
 // cache file when run directly as a CLI.
 import {
   existsSync,
@@ -19,10 +19,17 @@ import { createJiti } from 'jiti'
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url))
 const DEFAULT_CONTENT_DIR =
-  process.env.SETU_CONTENT_DIR ?? path.join(ROOT, 'content')
-const OUT = path.join(ROOT, 'apps', 'site', '.setu', 'cache', 'relations.json')
+  process.env.QUDITO_CONTENT_DIR ?? path.join(ROOT, 'content')
+const OUT = path.join(
+  ROOT,
+  'apps',
+  'site',
+  '.qudito',
+  'cache',
+  'relations.json'
+)
 
-// @setu/core (+ /node) and zod are not hoisted to the repo root under pnpm strict
+// @qudito/core (+ /node) and zod are not hoisted to the repo root under pnpm strict
 // hoisting; resolve them from packages/core where they ARE installed. (Same trick as
 // gen-blocks.mjs.)
 const coreReq = createRequire(
@@ -30,8 +37,8 @@ const coreReq = createRequire(
 )
 const jiti = createJiti(import.meta.url, {
   alias: {
-    '@setu/core': coreReq.resolve('@setu/core'),
-    '@setu/core/node': coreReq.resolve('@setu/core/node'),
+    '@qudito/core': coreReq.resolve('@qudito/core'),
+    '@qudito/core/node': coreReq.resolve('@qudito/core/node'),
     zod: coreReq.resolve('zod')
   }
 })
@@ -49,9 +56,9 @@ const {
   findReservedRouteCollisions,
   formatReservedRouteCollisions,
   DEFAULT_LOCALE
-} = await jiti.import('@setu/core')
+} = await jiti.import('@qudito/core')
 
-const SITE_CONFIG_PATH = path.join(ROOT, 'apps', 'site', 'setu.config.ts')
+const SITE_CONFIG_PATH = path.join(ROOT, 'apps', 'site', 'qudito.config.ts')
 
 /** settings.json lives at the content-repo root (sibling of the content dir). Missing/malformed
  *  → defaults, mirroring apps/site/src/lib/site-settings.ts. */
@@ -76,7 +83,7 @@ function loadUrlMap(contentDir) {
   }
 }
 
-/** The site's setu.config.ts default export (permalink pattern overrides). Missing → undefined,
+/** The site's qudito.config.ts default export (permalink pattern overrides). Missing → undefined,
  *  which resolvePermalinkConfig treats as "no config source". */
 async function loadSiteConfig() {
   if (!existsSync(SITE_CONFIG_PATH)) return undefined
@@ -300,6 +307,6 @@ if (isMain) {
   writeFileAtomic(OUT, JSON.stringify(out, null, 2) + '\n')
   const n = Object.keys(out).length
   console.log(
-    `gen-relations: ${n} graph key${n === 1 ? '' : 's'} -> apps/site/.setu/cache/relations.json`
+    `gen-relations: ${n} graph key${n === 1 ? '' : 's'} -> apps/site/.qudito/cache/relations.json`
   )
 }

@@ -5,12 +5,12 @@ import { useEditor, EditorContent } from '@tiptap/react'
 import StarterKit from '@tiptap/starter-kit'
 import type { Editor } from '@tiptap/core'
 import { z } from 'zod'
-import { createSetuBlock } from '../src/editor/extensions/SetuBlock'
+import { createQuditoBlock } from '../src/editor/extensions/QuditoBlock'
 import { NotificationProvider } from '../src/ui/notify'
 import { BlockInspector } from '../src/editor/BlockInspector'
 import { useSelectedBlock } from '../src/editor/useSelectedBlock'
 import { registry } from '../src/blocks/registry'
-import { blockCores } from '@setu/blocks'
+import { blockCores } from '@qudito/blocks'
 
 // ---------------------------------------------------------------------------------
 // Regression for the historical Radix-in-canvas update-loop bug (issue #293,
@@ -94,13 +94,13 @@ let renderCount = 0
 function Harness() {
   const editor = useEditor({
     immediatelyRender: false,
-    extensions: [StarterKit, createSetuBlock(registry.blocks, blockCores)],
+    extensions: [StarterKit, createQuditoBlock(registry.blocks, blockCores)],
     content: {
       type: 'doc',
       content: [
         { type: 'paragraph' },
         {
-          type: 'setuBlock',
+          type: 'quditoBlock',
           attrs: { tag: RADIX_LOOP_TAG, mdAttrs: { variant: 'delta' } },
           content: [{ type: 'paragraph' }]
         }
@@ -111,8 +111,8 @@ function Harness() {
   // the no-op-transaction storm directly against ProseMirror, the same mechanism
   // Radix's own mounted-child effects use in the app (see file header comment).
   ;(
-    window as unknown as { __setuTestEditor?: Editor | null }
-  ).__setuTestEditor = editor
+    window as unknown as { __quditoTestEditor?: Editor | null }
+  ).__quditoTestEditor = editor
   return <InspectorRail editor={editor} />
 }
 
@@ -180,8 +180,8 @@ describe('BlockInspector against a real editor — Radix update-loop regression'
     // mounted children produce while this rail is open. Firing it here, with the
     // REAL BlockInspector + REAL Radix Select mounted in a REAL browser, is exactly
     // the gap the jsdom test (hook-only, no Radix DOM) cannot cover.
-    const editor = (window as unknown as { __setuTestEditor?: Editor })
-      .__setuTestEditor
+    const editor = (window as unknown as { __quditoTestEditor?: Editor })
+      .__quditoTestEditor
     if (!editor) throw new Error('test editor was not exposed on window')
 
     const STORM_SIZE = 30

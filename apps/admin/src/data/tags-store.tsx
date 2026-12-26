@@ -7,7 +7,7 @@ import {
   useState
 } from 'react'
 import type { ReactNode } from 'react'
-import { bulkAddTag, bulkRemoveTag, normalizeTag } from '@setu/core'
+import { bulkAddTag, bulkRemoveTag, normalizeTag } from '@qudito/core'
 import { useServices } from './store'
 import { useIndex } from './index-store'
 

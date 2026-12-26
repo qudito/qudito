@@ -141,9 +141,9 @@ describe('SessionGate', () => {
     )
   })
 
-  it('with a #setu-token in the hash: exchanges it, scrubs the hash before the response resolves, then renders children after session', async () => {
+  it('with a #qudito-token in the hash: exchanges it, scrubs the hash before the response resolves, then renders children after session', async () => {
     stubCapabilities(ENABLED_NO_SETUP)
-    window.location.hash = '#setu-token=abc123'
+    window.location.hash = '#qudito-token=abc123'
 
     let resolveExchange!: (v: Response) => void
     const exchangeFetch = vi.fn(
@@ -246,7 +246,7 @@ describe('SessionGate', () => {
     expect(
       await screen.findByText(/auth (is )?not configured/i)
     ).toBeInTheDocument()
-    expect(screen.getByText(/SETU_AUTH_SECRET/)).toBeInTheDocument()
+    expect(screen.getByText(/QUDITO_AUTH_SECRET/)).toBeInTheDocument()
     expect(screen.queryByLabelText(/email/i)).not.toBeInTheDocument()
   })
 
@@ -543,11 +543,11 @@ describe('SessionGate', () => {
 
     async function expectUnreachable(detail: RegExp) {
       expect(
-        await screen.findByText(/can.t reach the setu api/i)
+        await screen.findByText(/can.t reach the qudito api/i)
       ).toBeInTheDocument()
       expect(screen.getByText(detail)).toBeInTheDocument()
       expect(screen.queryByText(/not configured/i)).not.toBeInTheDocument()
-      expect(screen.queryByText(/SETU_AUTH_SECRET/)).not.toBeInTheDocument()
+      expect(screen.queryByText(/QUDITO_AUTH_SECRET/)).not.toBeInTheDocument()
       expect(screen.queryByText('App')).not.toBeInTheDocument()
     }
 
@@ -594,7 +594,7 @@ describe('SessionGate', () => {
         await screen.findByRole('button', { name: /^sign in$/i })
       ).toBeInTheDocument()
       expect(
-        screen.queryByText(/can.t reach the setu api/i)
+        screen.queryByText(/can.t reach the qudito api/i)
       ).not.toBeInTheDocument()
     })
 
@@ -641,7 +641,7 @@ describe('SessionGate', () => {
         await screen.findByText(/auth is not configured/i)
       ).toBeInTheDocument()
       expect(
-        screen.queryByText(/can.t reach the setu api/i)
+        screen.queryByText(/can.t reach the qudito api/i)
       ).not.toBeInTheDocument()
     })
   })

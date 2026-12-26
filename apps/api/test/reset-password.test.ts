@@ -9,8 +9,8 @@ import {
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
-import { openSqliteDb } from '@setu/db-sqlite'
-import { createAuth, PROVISIONING, type AuthEvent } from '@setu/auth'
+import { openSqliteDb } from '@qudito/db-sqlite'
+import { createAuth, PROVISIONING, type AuthEvent } from '@qudito/auth'
 import {
   isDirectInvocation,
   resetPassword,
@@ -160,7 +160,7 @@ describe('resetPassword', () => {
   it('missing DB file → clear error, and the file is NOT created as a side effect', async () => {
     const dir = mkdtempSync(join(tmpdir(), 'reset-password-nodb-'))
     cleanups.push(() => rmSync(dir, { recursive: true, force: true }))
-    const dbFile = join(dir, '.setu', 'submissions.db')
+    const dbFile = join(dir, '.qudito', 'submissions.db')
 
     await expect(
       resetPassword({ dbFile, email: 'owner@test.com', password: NEW_PASSWORD })
@@ -189,18 +189,18 @@ describe('resetPassword', () => {
 })
 
 describe('resolveDbFile', () => {
-  it('SETU_SUBMISSIONS_DB wins outright', () => {
+  it('QUDITO_SUBMISSIONS_DB wins outright', () => {
     expect(
       resolveDbFile(
-        { SETU_SUBMISSIONS_DB: '/x/auth.db', SETU_REPO_DIR: '/y' },
+        { QUDITO_SUBMISSIONS_DB: '/x/auth.db', QUDITO_REPO_DIR: '/y' },
         '/cwd'
       )
     ).toBe('/x/auth.db')
   })
 
-  it('SETU_REPO_DIR → <dir>/.setu/submissions.db', () => {
-    expect(resolveDbFile({ SETU_REPO_DIR: '/y' }, '/cwd')).toBe(
-      join('/y', '.setu', 'submissions.db')
+  it('QUDITO_REPO_DIR → <dir>/.qudito/submissions.db', () => {
+    expect(resolveDbFile({ QUDITO_REPO_DIR: '/y' }, '/cwd')).toBe(
+      join('/y', '.qudito', 'submissions.db')
     )
   })
 
@@ -212,23 +212,23 @@ describe('resolveDbFile', () => {
       root,
       '.content-sandbox',
       'dev',
-      '.setu',
+      '.qudito',
       'submissions.db'
     )
-    mkdirSync(join(root, '.content-sandbox', 'dev', '.setu'), {
+    mkdirSync(join(root, '.content-sandbox', 'dev', '.qudito'), {
       recursive: true
     })
     writeFileSync(sandboxDb, '')
-    // cwd = the package dir `pnpm --filter @setu/api run` uses, not the repo root.
+    // cwd = the package dir `pnpm --filter @qudito/api run` uses, not the repo root.
     const cwd = join(root, 'apps', 'api')
     mkdirSync(cwd, { recursive: true })
     expect(resolveDbFile({}, cwd)).toBe(sandboxDb)
   })
 
-  it('no env, no workspace/sandbox → <cwd>/.setu/submissions.db (server.ts default)', () => {
+  it('no env, no workspace/sandbox → <cwd>/.qudito/submissions.db (server.ts default)', () => {
     const dir = mkdtempSync(join(tmpdir(), 'reset-password-cwd-'))
     cleanups.push(() => rmSync(dir, { recursive: true, force: true }))
-    expect(resolveDbFile({}, dir)).toBe(join(dir, '.setu', 'submissions.db'))
+    expect(resolveDbFile({}, dir)).toBe(join(dir, '.qudito', 'submissions.db'))
   })
 })
 
@@ -239,7 +239,7 @@ describe('resolveDbFile', () => {
 // scripts/gen-blocks.mjs; the .mjs twin is pinned in scripts/auth-login-link.test.mjs.
 describe('isDirectInvocation', () => {
   it('matches when argv[1] is this module, including URL-encoded paths', () => {
-    const plain = '/tmp/setu/reset-password.ts'
+    const plain = '/tmp/qudito/reset-password.ts'
     expect(isDirectInvocation(plain, pathToFileURL(plain).href)).toBe(true)
 
     const withSpace = '/tmp/my dir/reset-password.ts'
@@ -251,8 +251,8 @@ describe('isDirectInvocation', () => {
   })
 
   it('false for a different module or a missing argv[1]', () => {
-    const meta = pathToFileURL('/tmp/setu/reset-password.ts').href
-    expect(isDirectInvocation('/tmp/setu/other.ts', meta)).toBe(false)
+    const meta = pathToFileURL('/tmp/qudito/reset-password.ts').href
+    expect(isDirectInvocation('/tmp/qudito/other.ts', meta)).toBe(false)
     expect(isDirectInvocation(undefined, meta)).toBe(false)
   })
 })

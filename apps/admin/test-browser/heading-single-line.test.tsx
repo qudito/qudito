@@ -45,15 +45,15 @@ function Harness({ content }: { content: JSONContent }) {
     content
   })
   ;(
-    window as unknown as { __setuTestEditor?: Editor | null }
-  ).__setuTestEditor = editor
+    window as unknown as { __quditoTestEditor?: Editor | null }
+  ).__quditoTestEditor = editor
   return <EditorContent editor={editor} />
 }
 
 const editorEl = () => document.querySelector('.ProseMirror') as HTMLElement
 const testEditor = () => {
-  const editor = (window as unknown as { __setuTestEditor?: Editor })
-    .__setuTestEditor
+  const editor = (window as unknown as { __quditoTestEditor?: Editor })
+    .__quditoTestEditor
   if (!editor) throw new Error('test editor was not exposed on window')
   return editor
 }

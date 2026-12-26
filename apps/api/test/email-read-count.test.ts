@@ -6,8 +6,8 @@ import { join } from 'node:path'
 import Database from 'better-sqlite3'
 import { drizzle } from 'drizzle-orm/better-sqlite3'
 import { migrate } from 'drizzle-orm/better-sqlite3/migrator'
-import { createAuth, PROVISIONING } from '@setu/auth'
-import { createMemorySubmissionPort } from '@setu/db-memory'
+import { createAuth, PROVISIONING } from '@qudito/auth'
+import { createMemorySubmissionPort } from '@qudito/db-memory'
 import {
   createSubmissionService,
   EMAIL_TYPE_FORM_NOTIFICATION,
@@ -16,7 +16,7 @@ import {
   parseSettings,
   passwordResetValues,
   type EmailMessage
-} from '@setu/core'
+} from '@qudito/core'
 import { resolveSessionActor } from '../src/auth/resolve-session-actor'
 import { createEmailApi } from '../src/email'
 import { createLiveEmailConfig } from '../src/email-config'
@@ -374,7 +374,7 @@ describe('one email costs one settings read (#939)', () => {
      * more — that is now one.)
      *
      * #939 got it to two and stopped there, because `content` and `send` were two independent
-     * @setu/auth callbacks: binding them to a single reading would have meant asserting that
+     * @qudito/auth callbacks: binding them to a single reading would have meant asserting that
      * nothing runs between them, a claim about another package's internals no test in this
      * package could hold. #958 removed the split instead of assuming past it — one `sendReset`
      * callback, so the single reading is an ordinary local variable in the gate — and the count

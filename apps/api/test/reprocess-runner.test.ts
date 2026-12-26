@@ -2,12 +2,12 @@ import { afterEach, describe, expect, it } from 'vitest'
 import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import type { MediaManifest } from '@setu/core'
-import { manifestKey } from '@setu/core'
-import { createLocalStorage } from '@setu/storage-local'
-import { createSharpImageAdapter } from '@setu/image-sharp'
-import { createSqliteReprocessJobStore } from '@setu/db-sqlite'
-import { makeTestPng } from '@setu/image-testing'
+import type { MediaManifest } from '@qudito/core'
+import { manifestKey } from '@qudito/core'
+import { createLocalStorage } from '@qudito/storage-local'
+import { createSharpImageAdapter } from '@qudito/image-sharp'
+import { createSqliteReprocessJobStore } from '@qudito/db-sqlite'
+import { makeTestPng } from '@qudito/image-testing'
 import { createUploadApi } from '../src/media'
 import { runReprocessJob, type ReprocessDeps } from '../src/reprocess-runner'
 
@@ -41,7 +41,7 @@ async function seedWebpOnly(
 describe('reprocess runner', () => {
   // Sharp encodes real AVIF/WebP + LQIP here; the CPU-bound setup + reprocess races the
   // 5s default under CI parallelism (same class #478 fixed for media-upload). Give it a
-  // timeout that fits the work rather than retrying a non-flaky computation. Setu #548.
+  // timeout that fits the work rather than retrying a non-flaky computation. Qudito #548.
   it(
     'resumes from the job cursor and upgrades only the remaining manifests',
     { timeout: 30_000 },

@@ -21,8 +21,8 @@ export type BlockControl =
   | 'media-list'
 
 /** Style axes a block may be re-themed on (color/surface/etc). Carried as data for MCP
- *  introspection + future auto-CSS; NOT enforced at runtime. Mirrors @setu/blocks'
- *  BlockStyleAxis, redeclared here to keep @setu/core free of a @setu/blocks dependency. */
+ *  introspection + future auto-CSS; NOT enforced at runtime. Mirrors @qudito/blocks'
+ *  BlockStyleAxis, redeclared here to keep @qudito/core free of a @qudito/blocks dependency. */
 export type BlockStyleAxis =
   'accent' | 'surface' | 'text' | 'tone' | 'radius' | 'typography' | 'layout'
 
@@ -77,7 +77,7 @@ export interface BlockEditorMeta {
   style?: { themeable?: BlockStyleAxis[] }
 }
 
-/** A content block as authored in setu.config.ts. */
+/** A content block as authored in qudito.config.ts. */
 export interface BlockDefinition {
   /** Markdoc tag name, e.g. 'callout'. Unique across the config. */
   tag: string
@@ -91,7 +91,7 @@ export interface BlockDefinition {
   scope?: string[]
 }
 
-/** A content type as authored in setu.config.ts. */
+/** A content type as authored in qudito.config.ts. */
 export interface CollectionDefinition {
   /** Directory segment under `content/`, e.g. 'product'. Must be a canonical path
    *  segment (it is interpolated into a Git write path by `contentPath`). */
@@ -121,14 +121,14 @@ export interface ResolvedCollection {
   schema: ZodTypeAny
 }
 
-/** The config object an author exports from setu.config.ts. */
-export interface SetuConfig {
+/** The config object an author exports from qudito.config.ts. */
+export interface QuditoConfig {
   /** Authored blocks. Optional — blocks are normally auto-discovered from folders. */
   blocks?: BlockDefinition[]
   /** Authored content types. Merged over the defaults (`post`, `page`); declaring a
    *  collection whose name matches a default replaces that default. */
   collections?: CollectionDefinition[]
-  /** The active theme's package name (e.g. '@setu/theme-default'). Optional. */
+  /** The active theme's package name (e.g. '@qudito/theme-default'). Optional. */
   theme?: string
   /** Chosen values for the active theme's declared options (key → value). Optional. */
   themeOptions?: Record<string, string>

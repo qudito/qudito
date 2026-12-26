@@ -19,7 +19,7 @@ beforeAll(() => {
   execSync('pnpm build', {
     cwd: appDir,
     stdio: 'inherit',
-    env: { ...process.env, SETU_SITE_URL: 'https://example.com' }
+    env: { ...process.env, QUDITO_SITE_URL: 'https://example.com' }
   })
   index = read('sitemap.xml')
   // The post sitemap now shards at the 50k cap (#859); the first (only, here) shard is -1.
@@ -40,10 +40,10 @@ describe('sitemap index (#225)', () => {
     expect(index).not.toContain('/post-sitemap.xml<')
     expect(index).toContain('<loc>https://example.com/page-sitemap.xml</loc>')
   })
-  it('ships the XSL stylesheet with the setu.build backlink', () => {
+  it('ships the XSL stylesheet with the qudito.com backlink', () => {
     expect(xslExists).toBe(true)
     const xsl = read('sitemap.xsl')
-    expect(xsl).toContain('https://setu.build')
+    expect(xsl).toContain('https://qudito.com')
   })
 })
 

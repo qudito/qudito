@@ -1,4 +1,4 @@
-import { parseMdoc } from '@setu/core'
+import { parseMdoc } from '@qudito/core'
 import { diffWords } from 'diff'
 
 /** One frontmatter field that differs between two revisions of an entry.

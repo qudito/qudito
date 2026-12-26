@@ -61,7 +61,7 @@ test.describe('author saves drafts, cannot touch live posts', () => {
     expect(commit.subject).toBe(`Save draft post/en/${slug}`)
     // Task 2 proof: the commit author is the real SESSION user (seeded e2e author),
     // not the local-dev `OWNER_AUTHOR` fallback or a generic service identity.
-    expect(commit.author).toBe('E2E Author <author-e2e@setu.test>')
+    expect(commit.author).toBe('E2E Author <author-e2e@qudito.test>')
     // Draft proof: the committed file itself carries `published: false`.
     expect(sandboxContentFile('post', 'en', slug)).toMatch(/published: false/)
     expect(sandboxStatusPorcelain('post', 'en', slug)).toBe('')
@@ -87,7 +87,7 @@ test.describe('author saves drafts, cannot touch live posts', () => {
       // #948 MEASURED this wait rather than reasoning about it, because the issue's premise
       // was that the cold walk was outgrowing the budget. It is not: 66 samples across seven
       // `--repeat-each=8 --workers=8` runs (~32 browser contexts on one api process), three of
-      // them with two full `pnpm --filter @setu/admin test` suites saturating the machine
+      // them with two full `pnpm --filter @qudito/admin test` suites saturating the machine
       // alongside, came in at 218–924 ms — a >20x margin that never narrowed under load. So
       // treat "row not found after 20s" as a STUCK state, not a slow one, and do NOT respond to
       // it by raising this number or by making the cold walk cheaper; neither touches the cause.

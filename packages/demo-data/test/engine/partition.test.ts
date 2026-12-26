@@ -11,17 +11,17 @@ describe('demoUserSpecs', () => {
     const specs = demoUserSpecs({ admin: 1, author: 2 })
     expect(specs).toEqual([
       {
-        email: 'demo-admin-1@demo.setu.test',
+        email: 'demo-admin-1@demo.qudito.test',
         name: 'Demo Admin 1',
         role: 'admin'
       },
       {
-        email: 'demo-author-1@demo.setu.test',
+        email: 'demo-author-1@demo.qudito.test',
         name: 'Demo Author 1',
         role: 'author'
       },
       {
-        email: 'demo-author-2@demo.setu.test',
+        email: 'demo-author-2@demo.qudito.test',
         name: 'Demo Author 2',
         role: 'author'
       }

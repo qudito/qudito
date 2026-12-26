@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react'
 import type { CSSProperties } from 'react'
-import { resolveThemeTokens } from '@setu/core'
-import type { ThemeOption } from '@setu/core'
-import { Callout } from '@setu/blocks'
+import { resolveThemeTokens } from '@qudito/core'
+import type { ThemeOption } from '@qudito/core'
+import { Callout } from '@qudito/blocks'
 import { PageHeader } from '../shell/PageHeader'
 import { PageBody } from '../shell/PageBody'
 import {
@@ -19,8 +19,8 @@ import {
   SETTINGS_LOAD_FAILED_MESSAGE
 } from './settings/SettingsLoadError'
 
-const STORAGE_KEY = 'setu-theme-options'
-const AUTHOR = { name: 'Local', email: 'local@setu.dev' }
+const STORAGE_KEY = 'qudito-theme-options'
+const AUTHOR = { name: 'Local', email: 'local@qudito.com' }
 
 // #1076: the option declaration is FETCHED from the active theme rather than imported from one
 // named theme at build time, so everything derived from it takes it as an argument. The fetch and

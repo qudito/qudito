@@ -31,7 +31,7 @@
 }
 
 /* Headline + subhead inherit the hero's text color; the raised specificity (.blk-hero …)
-   beats the editor canvas's .setu-prose h2/p color so the canvas matches the front end. */
+   beats the editor canvas's .qudito-prose h2/p color so the canvas matches the front end. */
 .blk-hero .blk-hero-headline,
 .blk-hero .blk-hero-subhead {
   color: inherit;

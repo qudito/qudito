@@ -4,12 +4,12 @@ import { join, relative } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { beforeAll, describe, expect, it } from 'vitest'
 
-// #1296 — the Wide / Full width primitives and the `.setu-post-card__*` internals ship in
-// @setu/blocks/base.css, which the theme loads first, instead of being re-implemented in each
+// #1296 — the Wide / Full width primitives and the `.qudito-post-card__*` internals ship in
+// @qudito/blocks/base.css, which the theme loads first, instead of being re-implemented in each
 // theme's own CSS. block-width-breakout.test.ts proves the built CSS still HAS a breakout rule per
 // width-capable block; this suite proves the move held page by page:
 //
-//   1. every width marker (`.blk-<tag>.w-wide`, `figure.setu-image.align-full`, …) and every
+//   1. every width marker (`.blk-<tag>.w-wide`, `figure.qudito-image.align-full`, …) and every
 //      post-card part a built page renders is matched by a rule in the CSS THAT PAGE loads
 //      (its linked stylesheets plus its inline <style>s) — so the query/related/archive cards
 //      and every Wide/Full block are styled wherever they appear, not merely somewhere in dist/;
@@ -72,15 +72,16 @@ function markersOf(html: string): string[] {
   for (const m of html.matchAll(/class="([^"]*)"/g)) {
     const cls = (m[1] ?? '').split(/\s+/)
     const width = cls.find((c) => /^(?:w|align)-(?:wide|full)$/.test(c))
-    const block = cls.find((c) => /^(?:blk-[a-z-]+|setu-image)$/.test(c))
+    const block = cls.find((c) => /^(?:blk-[a-z-]+|qudito-image)$/.test(c))
     // `blk-hero-media` etc. are parts, not roots — only a root carries the width class.
     if (width && block) out.add(`.${block}.${width}`)
-    for (const c of cls) if (c.startsWith('setu-post-card__')) out.add(`.${c}`)
+    for (const c of cls)
+      if (c.startsWith('qudito-post-card__')) out.add(`.${c}`)
   }
   return [...out]
 }
 
-describe('@setu/blocks base layer styles every page that needs it (#1296)', () => {
+describe('@qudito/blocks base layer styles every page that needs it (#1296)', () => {
   it('found width markers and post cards in the built demo content (anti-vacuity)', () => {
     const all = new Set(pages.flatMap((p) => markersOf(p.html)))
     // What the tracked demo content renders today; the hero's breakout is covered rule-wise by
@@ -92,9 +93,9 @@ describe('@setu/blocks base layer styles every page that needs it (#1296)', () =
       '.blk-section.w-full',
       '.blk-embed.align-wide',
       '.blk-embed.align-full',
-      '.setu-image.align-wide',
-      '.setu-post-card__title',
-      '.setu-post-card__date'
+      '.qudito-image.align-wide',
+      '.qudito-post-card__title',
+      '.qudito-post-card__date'
     ])
       expect([...all]).toContain(m)
   })
@@ -105,7 +106,7 @@ describe('@setu/blocks base layer styles every page that needs it (#1296)', () =
       const selectors = selectorsOf(page.css)
       for (const marker of markersOf(page.html)) {
         // A compound selector names the marker when it contains it as a whole class run,
-        // e.g. `.prose .blk-hero.w-wide` or `.prose figure.setu-image.align-full img`.
+        // e.g. `.prose .blk-hero.w-wide` or `.prose figure.qudito-image.align-full img`.
         const re = new RegExp(
           `${marker.replace(/[.*+?^${}()|[\]\\-]/g, '\\$&')}(?![\\w-])`
         )
@@ -119,10 +120,10 @@ describe('@setu/blocks base layer styles every page that needs it (#1296)', () =
   it('the base rules load before the theme’s own tokens, so a theme restyle wins by order', () => {
     const shared = pages
       .flatMap((p) => p.sheets)
-      .find((s) => s.includes('.setu-post-card__title'))
+      .find((s) => s.includes('.qudito-post-card__title'))
     expect(shared, 'no linked stylesheet carries the base layer').toBeDefined()
     const sheet = shared as string
-    const base = sheet.indexOf('.setu-posts .setu-post-card__title')
+    const base = sheet.indexOf('.qudito-posts .qudito-post-card__title')
     // theme-default's own token block — the first rule of theme.css after its base import.
     const theme = sheet.indexOf('--font-heading:')
     expect(base).toBeGreaterThan(-1)

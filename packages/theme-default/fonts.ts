@@ -1,6 +1,6 @@
 // Which `@fontsource-variable/*` package backs each typeface choice (the `role: 'typeface'`
 // option in ./options.ts, keyed `font` in this theme) — plus the mono font, always bundled for code. The site build bundles
-// ONLY the selected family + mono (via the `virtual:setu-fonts` module), instead of all of them.
+// ONLY the selected family + mono (via the `virtual:qudito-fonts` module), instead of all of them.
 
 /** `font` choice value → its fontsource package. Keys MUST match the `font` option choices. */
 export const FONT_PACKAGES: Record<string, string> = {

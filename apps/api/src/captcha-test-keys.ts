@@ -30,15 +30,15 @@ export const TURNSTILE_TEST_SECRETS: readonly string[] = [
  *  null when it doesn't (including when the provider isn't turnstile — the dummy strings are
  *  inert under any other provider). Reads the same env vars auth/env.ts and server.ts read. */
 export function turnstileTestKeyNotice(env: {
-  SETU_CAPTCHA_PROVIDER?: string | undefined
-  SETU_TURNSTILE_SECRET?: string | undefined
-  SETU_TURNSTILE_SITE_KEY?: string | undefined
+  QUDITO_CAPTCHA_PROVIDER?: string | undefined
+  QUDITO_TURNSTILE_SECRET?: string | undefined
+  QUDITO_TURNSTILE_SITE_KEY?: string | undefined
 }): string | null {
-  if ((env.SETU_CAPTCHA_PROVIDER ?? '') !== 'turnstile') return null
+  if ((env.QUDITO_CAPTCHA_PROVIDER ?? '') !== 'turnstile') return null
   const dummies: string[] = []
-  if (TURNSTILE_TEST_SITEKEYS.includes(env.SETU_TURNSTILE_SITE_KEY ?? ''))
+  if (TURNSTILE_TEST_SITEKEYS.includes(env.QUDITO_TURNSTILE_SITE_KEY ?? ''))
     dummies.push('sitekey')
-  if (TURNSTILE_TEST_SECRETS.includes(env.SETU_TURNSTILE_SECRET ?? ''))
+  if (TURNSTILE_TEST_SECRETS.includes(env.QUDITO_TURNSTILE_SECRET ?? ''))
     dummies.push('secret')
   if (dummies.length === 0) return null
   return `TEST KEYS (${dummies.join(' + ')} are Cloudflare's public Turnstile dummies — every challenge auto-resolves; this protects nothing and must never ship to production)`

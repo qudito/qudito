@@ -5,7 +5,7 @@ import {
   DEFAULT_FONT,
   fontPackagesFor
 } from './fonts'
-import { parseThemeOptions, typefaceOption } from '@setu/core'
+import { parseThemeOptions, typefaceOption } from '@qudito/core'
 import { themeOptions } from './options'
 
 describe('fontPackagesFor', () => {

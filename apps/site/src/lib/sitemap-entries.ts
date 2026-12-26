@@ -1,9 +1,9 @@
-import { parseFrontmatterModifiedDate } from '@setu/core'
+import { parseFrontmatterModifiedDate } from '@qudito/core'
 import { resolvePostDate } from './post-date'
 import type { SitemapEntry } from './sitemap'
 
 /** `<lastmod>` is a modified date: frontmatter `updatedAt ?? modified`, else the published
- *  date (`date ?? pubDate` → git → mtime). Both rules are @setu/core's (#1121). */
+ *  date (`date ?? pubDate` → git → mtime). Both rules are @qudito/core's (#1121). */
 function lastmodOf(data: Record<string, unknown>, filePath?: string): string {
   const modified = parseFrontmatterModifiedDate(data)
   return (

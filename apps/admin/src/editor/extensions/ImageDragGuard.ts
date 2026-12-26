@@ -1,7 +1,7 @@
 import { Extension } from '@tiptap/core'
 import { Plugin, PluginKey } from '@tiptap/pm/state'
 
-export const imageDragGuardKey = new PluginKey('setuImageDragGuard')
+export const imageDragGuardKey = new PluginKey('quditoImageDragGuard')
 
 /** Stops native `<img>` drags from corrupting the document (#384).
  *
@@ -25,7 +25,7 @@ export const imageDragGuardKey = new PluginKey('setuImageDragGuard')
  *     an in-document `dragstart`) keep today's behavior.
  */
 export const ImageDragGuard = Extension.create({
-  name: 'setuImageDragGuard',
+  name: 'quditoImageDragGuard',
 
   addProseMirrorPlugins() {
     // True while the drag in flight started on an <img> in THIS document.

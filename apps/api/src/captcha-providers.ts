@@ -1,4 +1,4 @@
-/** The `SETU_CAPTCHA_PROVIDER` values Setu supports end to end — server verification, the
+/** The `QUDITO_CAPTCHA_PROVIDER` values Qudito supports end to end — server verification, the
  *  sign-in/reset gate, capabilities, the admin login widget and the contact block. The single list
  *  both the boot validator (captcha-config.ts) and the operator notice (captcha-notice.ts) read,
  *  so the notice cannot advertise a value the validator refuses (#1163). Pinned by

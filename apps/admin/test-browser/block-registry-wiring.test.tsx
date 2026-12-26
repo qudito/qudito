@@ -5,7 +5,7 @@ import { useEditor, EditorContent } from '@tiptap/react'
 import StarterKit from '@tiptap/starter-kit'
 import type { Editor } from '@tiptap/core'
 import { NodeSelection } from '@tiptap/pm/state'
-import { ATOM_TAG_TO_NODE } from '@setu/core'
+import { ATOM_TAG_TO_NODE } from '@qudito/core'
 import {
   buildBlockExtensions,
   insertPayloadForTag,
@@ -13,7 +13,7 @@ import {
 } from '../src/editor/block-registry'
 import { selectedBlockOf } from '../src/editor/useSelectedBlock'
 import { registry } from '../src/blocks/registry'
-import { blockCores } from '@setu/blocks'
+import { blockCores } from '@qudito/blocks'
 
 // ---------------------------------------------------------------------------------
 // Registry-driven registration, end-to-end in real chromium (#563). Canvas builds its
@@ -47,12 +47,12 @@ function Harness() {
     extensions,
     content: { type: 'doc', content: [{ type: 'paragraph' }] },
     editorProps: {
-      attributes: { class: 'setu-prose', 'aria-label': 'Content editor' }
+      attributes: { class: 'qudito-prose', 'aria-label': 'Content editor' }
     }
   })
   ;(
-    window as unknown as { __setuTestEditor?: Editor | null }
-  ).__setuTestEditor = editor
+    window as unknown as { __quditoTestEditor?: Editor | null }
+  ).__quditoTestEditor = editor
   return <EditorContent editor={editor} />
 }
 
@@ -61,8 +61,8 @@ async function mountEditor(): Promise<Editor> {
   await expect
     .element(page.getByLabelText('Content editor'))
     .toBeInTheDocument()
-  const editor = (window as unknown as { __setuTestEditor?: Editor })
-    .__setuTestEditor
+  const editor = (window as unknown as { __quditoTestEditor?: Editor })
+    .__quditoTestEditor
   if (!editor) throw new Error('test editor was not exposed on window')
   return editor
 }

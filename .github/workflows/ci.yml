@@ -59,7 +59,7 @@ jobs:
     if: github.event_name != 'pull_request' || github.event.pull_request.draft == false
     # Mailpit SMTP sink for packages/email-smtp/test/mailpit-live.test.ts (#1202), which until
     # now skipped on every CI run. Mapped to the test's fixed non-default ports; the turbo step
-    # below sets SETU_TEST_MAILPIT=1 so the suite uses it and fails if it is unreachable.
+    # below sets QUDITO_TEST_MAILPIT=1 so the suite uses it and fails if it is unreachable.
     # Pinned by digest (the v1.31.4 multi-arch index on Docker Hub; MIT, axllent/mailpit) —
     # same supply-chain posture as the SHA-pinned third-party actions in this file.
     services:
@@ -179,7 +179,7 @@ jobs:
       # this line would silently un-lint them (that trade is called out in turbo.json's lint
       # comment too).
       # The site's generated artifacts (markdoc.blocks.generated.mjs + .astro types) are
-      # regenerated here (~1.4s) because @setu/site#lint and #typecheck both need them and
+      # regenerated here (~1.4s) because @qudito/site#lint and #typecheck both need them and
       # this step runs first, regardless of whether the PR touched the site.
       # `typecheck:blocks` (#1202): repo-root blocks/*/block.ts belong to no workspace package, so
       # no turbo `typecheck` task compiles them — type-aware lint above was their only check, and
@@ -189,7 +189,7 @@ jobs:
       # Warnings are TOLERATED (no --max-warnings 0). Baseline as of #961: 89 across the
       # whole repo (`pnpm exec eslint .`), from three sources, each with its own blocker —
       #   62  react-hooks / React-Compiler diagnostics, tracked in #338
-      #   25  setu/invariant-comment-names-test, tracked in #987
+      #   25  qudito/invariant-comment-names-test, tracked in #987
       #    2  jsx-a11y/media-has-caption on the Video block's two renderers (#819/#826, no
       #       captions field in the block contract yet)
       # so zero-warnings needs all THREE to land, not two. Note this number counts the whole
@@ -206,7 +206,7 @@ jobs:
           NODE_OPTIONS: --max-old-space-size=4096
         run: |
           if [ "${{ steps.scope.outputs.skip }}" = "true" ]; then echo "docs-only change — skipped"; exit 0; fi
-          node scripts/gen-blocks.mjs && node scripts/gen-relations.mjs && pnpm --filter @setu/site exec astro sync
+          node scripts/gen-blocks.mjs && node scripts/gen-relations.mjs && pnpm --filter @qudito/site exec astro sync
           pnpm run lint:root
           pnpm run typecheck:blocks
           pnpm format:check
@@ -239,14 +239,14 @@ jobs:
       - name: Install Playwright chromium (admin browser tests)
         run: |
           if [ "${{ steps.scope.outputs.skip }}" = "true" ]; then echo "docs-only change — skipped"; exit 0; fi
-          pnpm --filter @setu/admin exec playwright install --with-deps chromium
+          pnpm --filter @qudito/admin exec playwright install --with-deps chromium
 
-      # @setu/core's typecheck also runs the edge build (tsconfig.edge.json), so the
+      # @qudito/core's typecheck also runs the edge build (tsconfig.edge.json), so the
       # edge-safe check is covered whenever core is in scope; push-to-main runs it regardless.
       # typecheck+test run as one turbo invocation per lane (readable, task-graph-ordered
       # log output — see turbo.json for the `dependsOn` graph this scope resolves through).
       # Remote cache via the adapter step above (#273): unchanged task hashes replay from
-      # GitHub's cache across runs; changed code always misses and executes. @setu/admin#test
+      # GitHub's cache across runs; changed code always misses and executes. @qudito/admin#test
       # IS cacheable like every other task (turbo.json documents why, #293/#809): if apps/admin's
       # source and the repo-root blocks/** it imports are both unchanged, that task replays from
       # cache and chromium never launches — the browser suite is skipped precisely when nothing
@@ -257,7 +257,7 @@ jobs:
       - name: Typecheck + test + lint (incl. core edge build)
         env:
           NODE_OPTIONS: --max-old-space-size=4096
-          SETU_TEST_MAILPIT: '1'
+          QUDITO_TEST_MAILPIT: '1'
         run: |
           if [ "${{ steps.scope.outputs.skip }}" = "true" ]; then echo "docs-only change — skipped"; exit 0; fi
           since='${{ steps.scope.outputs.since }}'

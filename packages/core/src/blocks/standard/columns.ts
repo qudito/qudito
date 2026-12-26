@@ -22,7 +22,7 @@ export const columnCountFor = (layout: string): number =>
  *  each of which nests arbitrary blocks (Shape B — see #121). */
 export const columnsBlock: StandardBlock = {
   tag: 'columns',
-  renderer: '@setu/blocks/columns.astro',
+  renderer: '@qudito/blocks/columns.astro',
   contract: defineBlock({
     props: z.object({
       layout: z.enum(COLUMN_LAYOUTS).default('50-50'),
@@ -58,7 +58,7 @@ export const columnsBlock: StandardBlock = {
  *  ever created and managed by its parent columns block. */
 export const columnBlock: StandardBlock = {
   tag: 'column',
-  renderer: '@setu/blocks/column.astro',
+  renderer: '@qudito/blocks/column.astro',
   contract: defineBlock({
     props: z.object({}),
     editor: {

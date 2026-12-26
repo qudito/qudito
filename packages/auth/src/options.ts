@@ -3,11 +3,11 @@ import type { BetterSQLite3Database } from 'drizzle-orm/better-sqlite3'
 import type { AuthEvent } from './events'
 import type { ResetEmailRequest } from './reset-password-email'
 
-/** Setu's fixed role set (epic #359: `owner`→`admin`, `publisher`→`maintainer`).
+/** Qudito's fixed role set (epic #359: `owner`→`admin`, `publisher`→`maintainer`).
  *  Default role for new users is 'author'. */
-export const SETU_ROLES = ['admin', 'maintainer', 'editor', 'author'] as const
+export const QUDITO_ROLES = ['admin', 'maintainer', 'editor', 'author'] as const
 
-export type SetuRole = (typeof SETU_ROLES)[number]
+export type QuditoRole = (typeof QUDITO_ROLES)[number]
 
 export interface CreateAuthOptions {
   db: BetterSQLite3Database
@@ -62,13 +62,13 @@ export interface CreateAuthOptions {
   /** #364: wires better-auth's `emailAndPassword.sendResetPassword` to a real transport so
    *  `POST /api/auth/request-password-reset` sends an actual email instead of throwing
    *  `RESET_PASSWORD_DISABLED`. This is deliberately the ONLY password-reset lever: a maintainer
-   *  (who never holds the `set-password` statement — see `setuAdminRoles` in index.ts) can trigger
+   *  (who never holds the `set-password` statement — see `quditoAdminRoles` in index.ts) can trigger
    *  this reset EMAIL for a below-rank user but can never set a password directly. Omitted
    *  entirely -> behavior is unchanged from before this task (reset stays disabled). See index.ts's
    *  `createAuth` for the full better-auth 1.7.7 source citation for the callback signature and
    *  the disabled-gate behavior.
    *
-   *  @setu/auth stays runtime-agnostic and never imports a Node-only email package itself: the
+   *  @qudito/auth stays runtime-agnostic and never imports a Node-only email package itself: the
    *  caller (apps/api/src/server.ts) owns the transport and the from-address entirely, and this
    *  package only hands it the link it built. */
   email?: {
@@ -80,7 +80,7 @@ export interface CreateAuthOptions {
      *  without a callback is a guaranteed dead end — the send path must be incapable of emitting
      *  one. `createAuth` can't derive this itself (`trustedOrigins` is an unordered allowlist with
      *  no designated admin origin), so the caller supplies it — server.ts builds it from the
-     *  existing `SETU_ADMIN_ORIGIN` convention as `<adminOrigin>/reset-password`. Must be an
+     *  existing `QUDITO_ADMIN_ORIGIN` convention as `<adminOrigin>/reset-password`. Must be an
      *  allowlisted origin, or better-auth's own originCheck on the callback route rejects the
      *  redirect when the link is clicked. */
     resetRedirectTo: string
@@ -104,7 +104,7 @@ export interface CreateAuthOptions {
      * live reading), which is the shape of a required field that exists only to satisfy a type.
      *
      * Everything the default body needs travels with the request, including the shipped default
-     * itself (`ResetEmailRequest.defaultContent`), so a caller that wants Setu's stock reset email
+     * itself (`ResetEmailRequest.defaultContent`), so a caller that wants Qudito's stock reset email
      * writes `{ to, from: …, ...defaultContent() }` and a caller with its own templates ignores
      * it. That is what keeps `resetPasswordEmailContent` the shipped default with `content` gone —
      * exercised through this option by packages/auth/test/create-auth.test.ts.

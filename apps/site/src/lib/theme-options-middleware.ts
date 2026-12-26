@@ -1,6 +1,6 @@
 import { defineMiddleware } from 'astro:middleware'
-import { optionsToCss, type ThemeOption } from '@setu/core'
-import { themeOptions } from 'setu:theme-options'
+import { optionsToCss, type ThemeOption } from '@qudito/core'
+import { themeOptions } from 'qudito:theme-options'
 import { loadThemeOptions } from './site-config'
 import { withThemeOverride } from './theme-override'
 

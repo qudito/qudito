@@ -7,11 +7,11 @@ import {
   useState
 } from 'react'
 import type { ReactNode } from 'react'
-import type { DeployInfo, DeployStatus } from '@setu/core'
+import type { DeployInfo, DeployStatus } from '@qudito/core'
 import { apiFetch } from '../lib/api-fetch'
 import { DeployOutcomeUnknownError } from './deploy-errors'
 
-const apiBase = import.meta.env.VITE_SETU_API ?? ''
+const apiBase = import.meta.env.VITE_QUDITO_API ?? ''
 
 // Function-property syntax (not method syntax): these are standalone closures consumers
 // destructure freely (`const { rebuild } = useDeploy()`), never `this`-bound methods.
@@ -133,7 +133,7 @@ export function DeployProvider({
       setStatus(null)
       setLoadError(
         res.ok
-          ? `${LOAD_FAILED} — the server sent a response Setu doesn't understand.`
+          ? `${LOAD_FAILED} — the server sent a response Qudito doesn't understand.`
           : `${LOAD_FAILED} — the server had a problem (${res.status}).`
       )
       return

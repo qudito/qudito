@@ -106,7 +106,7 @@ export const OEMBED_PROVIDERS: OembedProvider[] = [
     // domain or company name" (https://developer.wordpress.com/docs/guides/oembed-provider-api/).
     // A fixed product name, not the site's host: identifies the client without disclosing which
     // site (or private admin origin) is asking, and needs no per-deployment config.
-    endpointParams: { for: 'setu' },
+    endpointParams: { for: 'qudito' },
     playerHosts: ['video.wordpress.com']
   },
   {

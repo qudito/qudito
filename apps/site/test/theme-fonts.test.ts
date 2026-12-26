@@ -3,7 +3,7 @@ import { themeFontImports } from '../integrations/theme-fonts.mjs'
 
 /**
  * #1075: font loading used to be gated on the theme's package NAME —
- * `if (activeTheme === '@setu/theme-default')` — so any other theme silently got no fonts at
+ * `if (activeTheme === '@qudito/theme-default')` — so any other theme silently got no fonts at
  * all. The site still built and rendered, just wrong, with nothing saying why.
  *
  * The failure mode is silence, so these assert on what is REPORTED as much as on what is

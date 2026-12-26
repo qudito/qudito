@@ -6,7 +6,7 @@ import type {
   Lifecycle,
   RenameResult,
   TiptapDoc
-} from '@setu/core'
+} from '@qudito/core'
 import {
   contentPath,
   createRenameService,
@@ -17,7 +17,7 @@ import {
   resolvePermalinkConfig,
   serializeMdoc,
   tiptapToMarkdoc
-} from '@setu/core'
+} from '@qudito/core'
 import {
   ArchiveX,
   ChevronLeft,
@@ -78,7 +78,7 @@ import { useThemeMeasure } from './useThemeMeasure'
 
 const EDITOR_ID = 'local'
 const BLANK: TiptapDoc = { type: 'doc', content: [{ type: 'paragraph' }] }
-const OWNER_AUTHOR = { name: 'Local', email: 'local@setu.dev' }
+const OWNER_AUTHOR = { name: 'Local', email: 'local@qudito.com' }
 
 export function EditorScreen() {
   const { collection = '', locale = '', slug = '' } = useParams()
@@ -125,7 +125,7 @@ export function EditorScreen() {
   const { caps } = useCapabilities()
   // #1296: the canvas sizes Wide/Full blocks by the active theme's published measures.
   const canvasMeasure = useThemeMeasure()
-  const apiBase = import.meta.env.VITE_SETU_API ?? ''
+  const apiBase = import.meta.env.VITE_QUDITO_API ?? ''
   // #382 WordPress-Contributor: a non-publisher can view a live post but never alter it
   // (the server enforces the same rule; this is the honest UI for it).
   const viewOnly = liveCommitted && !can('content.publish')
@@ -185,7 +185,7 @@ export function EditorScreen() {
   const loadedTitleRef = useRef('')
   const previewWin = useRef<Window | null>(null)
   const previewNonce = useRef(0)
-  const previewApi = import.meta.env.VITE_SETU_API
+  const previewApi = import.meta.env.VITE_QUDITO_API
 
   const refreshLifecycle = useCallback(async () => {
     try {
@@ -667,7 +667,7 @@ export function EditorScreen() {
         previewWin.current.location.href = url
         previewWin.current.focus()
       } else {
-        const win = window.open(url, 'setu-preview')
+        const win = window.open(url, 'qudito-preview')
         if (!win) {
           notify.error(
             "Couldn't open the preview tab — allow pop-ups for this site, then try again."
@@ -808,7 +808,7 @@ export function EditorScreen() {
 
   const title = attrString(metadata['title'])
   // Not `/${collection}s`: naive pluralization only ever worked for post/page, and a
-  // collection declared in setu.config (#253) would send Back-to-list to a route that
+  // collection declared in qudito.config (#253) would send Back-to-list to a route that
   // does not exist. pathForCollection owns the mapping — apps/admin/test/collections.test.ts.
   const listPath = pathForCollection(collection)
   // Same date ?? pubDate rule as the content index's dateOf — URL use only, never
@@ -1107,7 +1107,7 @@ export function EditorScreen() {
             onRename={onRename}
             renameBlockedReason={renameBlockedReason}
             onChange={onMetaChange}
-            apiBase={(import.meta.env.VITE_SETU_API as string) ?? ''}
+            apiBase={(import.meta.env.VITE_QUDITO_API as string) ?? ''}
           />
         )}
       </div>

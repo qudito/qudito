@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import Database from 'better-sqlite3'
 import { drizzle } from 'drizzle-orm/better-sqlite3'
 import { migrate } from 'drizzle-orm/better-sqlite3/migrator'
-import { countUsers } from '@setu/db-sqlite'
+import { countUsers } from '@qudito/db-sqlite'
 import type { UserProvisioningSource } from '@better-auth/core'
 import { createAuth, ensureLocalOwner, PROVISIONING } from '../src'
 
@@ -13,7 +13,7 @@ import { createAuth, ensureLocalOwner, PROVISIONING } from '../src'
  * declaration is a false statement inside an auth gate. These tests assert the value each
  * server-side creation path actually hands over.
  *
- * Setu does not install `validateUserInfo` (decision recorded on #1080), so the declaration is
+ * Qudito does not install `validateUserInfo` (decision recorded on #1080), so the declaration is
  * captured by wrapping `internalAdapter.createUser` on the resolved context — the same object the
  * plugin routes call through.
  */

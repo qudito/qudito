@@ -22,12 +22,15 @@ describe('useColumnPrefs', () => {
     const { result } = renderHook(() => useColumnPrefs(false))
     act(() => result.current.toggle('tags'))
     expect(result.current.visible.tags).toBe(false)
-    expect(JSON.parse(localStorage.getItem('setu-list-columns')!).tags).toBe(
+    expect(JSON.parse(localStorage.getItem('qudito-list-columns')!).tags).toBe(
       false
     )
   })
   it('persisted choice wins over default on remount', () => {
-    localStorage.setItem('setu-list-columns', JSON.stringify({ status: false }))
+    localStorage.setItem(
+      'qudito-list-columns',
+      JSON.stringify({ status: false })
+    )
     const { result } = renderHook(() => useColumnPrefs(false))
     expect(result.current.visible.status).toBe(false)
     expect(result.current.visible.tags).toBe(true)

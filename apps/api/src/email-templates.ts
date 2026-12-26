@@ -6,7 +6,7 @@ import {
   type RenderedEmail,
   type SiteSettings,
   type TokenValues
-} from '@setu/core'
+} from '@qudito/core'
 
 /** The half of an `EmailConfig` (./email-config.ts) a render needs. Named structurally so this
  *  module keeps depending on no other, which is what lets the pure renderer below be exercised
@@ -84,9 +84,9 @@ export function createLiveEmailTemplates(opts: {
       } catch {
         settings = undefined
       }
-      // `|| 'Setu'` is the SAME fallback resolve-seo.ts applies to `general.title`, so an empty
+      // `|| 'Qudito'` is the SAME fallback resolve-seo.ts applies to `general.title`, so an empty
       // General title does not make `{{site_title}}` vanish from an email while the site's own
-      // <title> still says "Setu" (apps/api/test/email-templates.test.ts, 'falls back to "Setu"
+      // <title> still says "Qudito" (apps/api/test/email-templates.test.ts, 'falls back to "Qudito"
       // for an empty site title'). resolveEmailConfig in ./email-config.ts applies the same
       // fallback for the callers that resolve a whole config; the two are kept identical by
       // apps/api/test/email-config.test.ts ("matches createLiveEmailTemplates' own site-title
@@ -97,7 +97,7 @@ export function createLiveEmailTemplates(opts: {
           siteTitle:
             settings === undefined
               ? undefined
-              : settings.general.title || 'Setu'
+              : settings.general.title || 'Qudito'
         },
         typeId,
         values

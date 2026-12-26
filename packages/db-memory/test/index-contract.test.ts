@@ -1,4 +1,4 @@
-import { runIndexPortContract } from '@setu/db-testing'
+import { runIndexPortContract } from '@qudito/db-testing'
 import { createMemoryIndexPort } from '../src/index'
 
 runIndexPortContract(() => createMemoryIndexPort())

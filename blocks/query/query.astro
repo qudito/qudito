@@ -1,11 +1,11 @@
 ---
 import { getCollection } from 'astro:content'
-import { selectPosts, entryUrlPath, ensureTrailingSlashPath, DEFAULT_LOCALE, type PostRow } from '@setu/core'
-import { permalinkMap } from 'setu:permalinks'
+import { selectPosts, entryUrlPath, ensureTrailingSlashPath, DEFAULT_LOCALE, type PostRow } from '@qudito/core'
+import { permalinkMap } from 'qudito:permalinks'
 // The shared entry→card projection (title, date-if-any, excerpt, featuredImage) — the same one
 // the archives and latest-posts use, so a non-post collection's cards follow the same rules.
-import { toPostRow } from 'setu:post-row'
-import { collections } from 'setu:collections'
+import { toPostRow } from 'qudito:post-row'
+import { collections } from 'qudito:collections'
 
 const {
   collection = 'post',
@@ -23,7 +23,7 @@ const {
 // Grid honors an explicit column count (clamped 1–6); list is always single-column.
 const cols = Math.min(6, Math.max(1, Number(columns) || 3))
 
-const mediaBase = (import.meta.env.PUBLIC_SETU_MEDIA as string) ?? ''
+const mediaBase = (import.meta.env.PUBLIC_QUDITO_MEDIA as string) ?? ''
 const resolveImg = (s: string): string =>
   !s || /^https?:\/\//i.test(s) ? s : s.startsWith('/') ? `${mediaBase}${s}` : s
 
@@ -62,43 +62,43 @@ const fmtDate = (ms: number, loc: string): string =>
 ---
 
 {selected.length === 0 ? (
-  <p class="setu-posts__empty">No {noun} found.</p>
+  <p class="qudito-posts__empty">No {noun} found.</p>
 ) : (
-  <ul class={`setu-posts setu-posts--${layout}${layout === 'grid' ? ` setu-posts--cols-${cols}` : ''}`}>
+  <ul class={`qudito-posts qudito-posts--${layout}${layout === 'grid' ? ` qudito-posts--cols-${cols}` : ''}`}>
     {selected.map((p) => (
-      <li class="setu-post-card">
+      <li class="qudito-post-card">
         {showImage && p.featuredImage && (
-          <a href={hrefOf(p)} class="setu-post-card__media">
+          <a href={hrefOf(p)} class="qudito-post-card__media">
             <img src={resolveImg(p.featuredImage)} alt={p.title} loading="lazy" />
           </a>
         )}
-        <a href={hrefOf(p)} class="setu-post-card__title">{p.title}</a>
+        <a href={hrefOf(p)} class="qudito-post-card__title">{p.title}</a>
         {p.date !== null && (
-          <time class="setu-post-card__date" datetime={new Date(p.date).toISOString().slice(0, 10)}>
+          <time class="qudito-post-card__date" datetime={new Date(p.date).toISOString().slice(0, 10)}>
             {fmtDate(p.date, p.locale)}
           </time>
         )}
-        {p.excerpt && <p class="setu-post-card__excerpt">{p.excerpt}</p>}
+        {p.excerpt && <p class="qudito-post-card__excerpt">{p.excerpt}</p>}
       </li>
     ))}
   </ul>
 )}
 
 <style>
-  .setu-posts { list-style: none; padding: 0; margin: 1.5rem 0; display: grid; gap: 1.25rem; }
+  .qudito-posts { list-style: none; padding: 0; margin: 1.5rem 0; display: grid; gap: 1.25rem; }
   /* Grid uses the author's column count via LITERAL repeat() counts — not repeat(var(…)) or
      repeat(min(…)), which Safari/Firefox reject (the declaration is dropped and the grid
      collapses to one column). Then it steps down responsively: 2-up tablet, 1-up phone. */
-  .setu-posts--cols-1 { grid-template-columns: 1fr; }
-  .setu-posts--cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .setu-posts--cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .setu-posts--cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  .setu-posts--cols-5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
-  .setu-posts--cols-6 { grid-template-columns: repeat(6, minmax(0, 1fr)); }
-  @media (max-width: 900px) { .setu-posts--grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-  @media (max-width: 560px) { .setu-posts--grid { grid-template-columns: 1fr; } }
-  .setu-posts--list { grid-template-columns: 1fr; }
-  /* The shared `.setu-post-card__*` card internals + `.setu-posts__empty` empty state live once,
-     global, in @setu/blocks/base.css, which every theme loads first (#424, #1296). Only this
+  .qudito-posts--cols-1 { grid-template-columns: 1fr; }
+  .qudito-posts--cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .qudito-posts--cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .qudito-posts--cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .qudito-posts--cols-5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .qudito-posts--cols-6 { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  @media (max-width: 900px) { .qudito-posts--grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 560px) { .qudito-posts--grid { grid-template-columns: 1fr; } }
+  .qudito-posts--list { grid-template-columns: 1fr; }
+  /* The shared `.qudito-post-card__*` card internals + `.qudito-posts__empty` empty state live once,
+     global, in @qudito/blocks/base.css, which every theme loads first (#424, #1296). Only this
      block's own grid layout stays here. */
 </style>

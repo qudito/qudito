@@ -17,14 +17,14 @@ const ENTRIES = [
   {
     sha: SHA_HEAD,
     author: 'E2E Admin',
-    email: 'admin@setu.test',
+    email: 'admin@qudito.test',
     date: new Date(Date.now() - 60_000).toISOString(),
     subject: 'Publish post/en/hello'
   },
   {
     sha: SHA_OLD,
     author: 'E2E Author',
-    email: 'author@setu.test',
+    email: 'author@qudito.test',
     date: new Date(Date.now() - 3_600_000).toISOString(),
     subject: 'Save draft post/en/hello'
   }

@@ -21,7 +21,7 @@ export function withThemeOverride(
   const at = html.indexOf('</head>')
   if (at === -1)
     throw new Error(
-      `[setu] ${where}: the theme rendered no </head>, so the theme options override cannot be applied`
+      `[qudito] ${where}: the theme rendered no </head>, so the theme options override cannot be applied`
     )
   return `${html.slice(0, at)}<style>${css}</style>${html.slice(at)}`
 }

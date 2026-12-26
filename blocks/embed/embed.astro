@@ -1,8 +1,8 @@
 ---
 import './embed.css'
-import { safeLinkHref, resolveMediaSrc } from '@setu/blocks'
-import { matchPlayerProvider, matchProvider } from '@setu/core'
-import { resolveMediaBase } from '@setu/image-astro'
+import { safeLinkHref, resolveMediaSrc } from '@qudito/blocks'
+import { matchPlayerProvider, matchProvider } from '@qudito/core'
+import { resolveMediaBase } from '@qudito/image-astro'
 
 interface Props {
   url: string
@@ -70,7 +70,7 @@ const alignClass = align === 'wide' ? 'align-wide' : align === 'full' ? 'align-f
 // Markdoc schema carries only type/matches/default (see markdoc.blocks.generated.mjs), and
 // `z.string().url()` accepts `javascript:alert(1)` anyway — the guard has to be here, at
 // the sink, exactly like every sibling block got in #857.
-const mediaBase = resolveMediaBase(import.meta.env.PUBLIC_SETU_MEDIA, import.meta.env.DEV)
+const mediaBase = resolveMediaBase(import.meta.env.PUBLIC_QUDITO_MEDIA, import.meta.env.DEV)
 // The fallback anchor takes the full link allowlist (http(s) / root-relative / mailto /
 // tel / #fragment) — it is an ordinary outbound link.
 const safeUrl = safeLinkHref(url)
@@ -97,7 +97,7 @@ const frameSrc = (candidate: string | undefined): string | null => {
   return safe !== null && /^https?:\/\//i.test(safe) ? safe : null
 }
 
-// #1246: the provider allowlist (@setu/core `matchProvider`, the same registry the oEmbed
+// #1246: the provider allowlist (@qudito/core `matchProvider`, the same registry the oEmbed
 // resolver uses) is enforced HERE, at render, not only at resolve time — content can be
 // written directly (raw source, the commit API) with any `embedUrl`/`html`. So:
 //   - `embedUrl` is framed only when its own host belongs to a registered provider — its

@@ -1,5 +1,5 @@
 {
-  "name": "@setu/auth",
+  "name": "@qudito/auth",
   "version": "0.0.0",
   "type": "module",
   "license": "AGPL-3.0-only",
@@ -15,11 +15,11 @@
   },
   "dependencies": {
     "@better-auth/core": "1.7.7",
-    "@setu/core": "workspace:*",
-    "@setu/db-sqlite": "workspace:*",
+    "@qudito/core": "workspace:*",
+    "@qudito/db-sqlite": "workspace:*",
     "better-auth": "1.7.7",
     "drizzle-orm": "^0.45.4",
-    "zod": "^4.4.3"
+    "zod": "^4.6.6"
   },
   "devDependencies": {
     "@types/better-sqlite3": "^7.6.13",

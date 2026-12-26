@@ -4,8 +4,8 @@ import {
   isCanonicalRepoPath,
   writeActionForChanges
 } from '../src/app'
-import { createMemoryGitPort } from '@setu/git-memory'
-import type { Role } from '@setu/core'
+import { createMemoryGitPort } from '@qudito/git-memory'
+import type { Role } from '@qudito/core'
 import type { ResolveActor } from '../src/auth/resolve-actor'
 
 // #647 — the sibling of #644, in the same gate. #644 closed the repo-ROOT half (`PATH_WRITE_ACTION`

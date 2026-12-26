@@ -1,4 +1,4 @@
-import type { GitPort, ThemeOption } from '@setu/core'
+import type { GitPort, ThemeOption } from '@qudito/core'
 import { apiFetch } from './api-fetch'
 
 /** The committed file the site reads (content-repo root); see apps/site/src/lib/site-config.ts. */
@@ -20,7 +20,7 @@ export function themeDefaults(options: ThemeOption[]): Record<string, string> {
 export async function fetchThemeDeclaration(): Promise<ThemeOption[]> {
   // apiFetch only adds credentials — it does NOT prepend the API origin, so the base is composed
   // here as every other admin->API call does. Read per call so a test can stub the env.
-  const apiBase = import.meta.env.VITE_SETU_API ?? ''
+  const apiBase = import.meta.env.VITE_QUDITO_API ?? ''
   const res = await apiFetch(`${apiBase}/api/theme/options`)
   if (!res.ok) throw new Error(`theme options responded ${res.status}`)
   const body = (await res.json()) as { options?: unknown }

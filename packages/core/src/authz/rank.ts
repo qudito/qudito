@@ -34,7 +34,7 @@ export function outranks(actor: string, target: string): boolean {
   return rankOf(actor) > rankOf(target) && rankOf(actor) > 0
 }
 
-/** #630 — the multi-role SHAPE, and Setu's contract for it.
+/** #630 — the multi-role SHAPE, and Qudito's contract for it.
  *
  *  better-auth's admin plugin accepts `role` as `string | string[]` on
  *  `/admin/set-role`, `/admin/create-user` and `/admin/update-user`, and its
@@ -42,11 +42,11 @@ export function outranks(actor: string, target: string): boolean {
  *  COLUMN can legitimately hold `'admin,maintainer'`, and better-auth's own
  *  `hasPermission` authorizes such a user if ANY component authorizes.
  *
- *  Setu's contract (#630) is narrower: **a user holds exactly one role.** `Role` is a
+ *  Qudito's contract (#630) is narrower: **a user holds exactly one role.** `Role` is a
  *  closed four-value union everywhere else in the codebase (`Actor.role`,
  *  `PermissionMatrix`, `DEFAULT_ROLES`, the rank ladder), and a set has no well-defined
  *  rank. The contract is enforced on the WRITE path (`single-role-guard.ts` in
- *  `@setu/auth` rejects any multi-role assignment before it reaches the DB).
+ *  `@qudito/auth` rejects any multi-role assignment before it reaches the DB).
  *
  *  These three helpers are the READ side, kept deliberately comma-tolerant so a row
  *  persisted BEFORE that guard existed still resolves to a usable actor instead of
@@ -82,7 +82,7 @@ export function canonicalRoleOf(role: unknown): Role | null {
   return best
 }
 
-/** The WRITE-path contract check: is `role` exactly ONE known Setu role? Rejects
+/** The WRITE-path contract check: is `role` exactly ONE known Qudito role? Rejects
  *  multi-role sets, unknown roles, empty strings and non-string input alike. */
 export function isSingleKnownRole(role: unknown): boolean {
   const components = parseRoleSet(role)

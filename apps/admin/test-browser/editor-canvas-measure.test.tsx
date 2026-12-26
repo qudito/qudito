@@ -2,10 +2,10 @@ import { describe, it, expect, afterEach, beforeEach, vi } from 'vitest'
 import { render, cleanup } from '@testing-library/react'
 import { page } from 'vitest/browser'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
-import type { Actor, ThemeOption } from '@setu/core'
-import { contentPath, serializeMdoc } from '@setu/core'
-import { createMemoryDataPort } from '@setu/db-memory'
-import { createMemoryGitPort } from '@setu/git-memory'
+import type { Actor, ThemeOption } from '@qudito/core'
+import { contentPath, serializeMdoc } from '@qudito/core'
+import { createMemoryDataPort } from '@qudito/db-memory'
+import { createMemoryGitPort } from '@qudito/git-memory'
 import { ActorProvider } from '../src/auth/actor'
 import { ServicesProvider, servicesFor } from '../src/data/store'
 import { DeployProvider } from '../src/deploy/deploy'
@@ -122,9 +122,9 @@ const rem = (n: number) =>
 
 /** The canvas-level wrapper of the Wide section — what editor.css sizes to --measure-page. */
 function wideBandWidth(): number {
-  const band = document.querySelector('.setu-prose .blk-section.w-wide')
+  const band = document.querySelector('.qudito-prose .blk-section.w-wide')
   let el = band as HTMLElement | null
-  while (el && el.parentElement && !el.parentElement.matches('.setu-prose'))
+  while (el && el.parentElement && !el.parentElement.matches('.qudito-prose'))
     el = el.parentElement
   return el ? el.getBoundingClientRect().width : 0
 }

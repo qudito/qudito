@@ -191,7 +191,7 @@ describe('evaluateProbe — security.content-type-options', () => {
       input({ headers: new Headers({ 'x-content-type-options': v }) })
     ).find((x) => x.id === 'security.content-type-options')
 
-  it('passes on nosniff (what Setu itself emits)', () => {
+  it('passes on nosniff (what Qudito itself emits)', () => {
     expect(nosniff('nosniff')?.status).toBe('pass')
   })
 

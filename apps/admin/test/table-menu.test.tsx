@@ -8,7 +8,7 @@ import {
   TableCell
 } from '@tiptap/extension-table'
 import { tableActions } from '../src/editor/TableMenu'
-import { tiptapToMarkdoc } from '@setu/core'
+import { tiptapToMarkdoc } from '@qudito/core'
 
 let editor: Editor
 afterEach(() => editor?.destroy())

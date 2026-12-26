@@ -3,7 +3,7 @@ import { markdocAttributesFor } from './markdoc-attributes'
 import type { MarkdocAttr } from './markdoc-attributes'
 
 export interface GenerateMarkdocOptions {
-  /** Names of the collections declared in the resolved `setu.config` (built-ins included).
+  /** Names of the collections declared in the resolved `qudito.config` (built-ins included).
    *  Required as soon as any block has a `collectionRef()` prop — that prop's legal values
    *  ARE this list, so emitting the include without it would silently drop the check. */
   collections?: readonly string[]
@@ -51,7 +51,7 @@ export function generateMarkdocTagsInclude(
       ([name, a]) => serializeAttr(b.tag, name, a, options.collections)
     )
     // Repo-root block folders import relative to apps/site (../../). Package renderers
-    // (the @setu/blocks standard renderer) are bare specifiers resolved by Vite/node —
+    // (the @qudito/blocks standard renderer) are bare specifiers resolved by Vite/node —
     // emit them unchanged.
     const ref = b.component.startsWith('blocks/')
       ? `../../${b.component}`

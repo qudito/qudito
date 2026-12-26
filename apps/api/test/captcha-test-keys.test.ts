@@ -15,9 +15,9 @@ describe('turnstileTestKeyNotice', () => {
   it('is null for a turnstile config with real-looking keys', () => {
     expect(
       turnstileTestKeyNotice({
-        SETU_CAPTCHA_PROVIDER: 'turnstile',
-        SETU_TURNSTILE_SECRET: '0x4AAAAAAABkMYinukE8nzY',
-        SETU_TURNSTILE_SITE_KEY: '0x4AAAAAAABkMYinukE8nzL'
+        QUDITO_CAPTCHA_PROVIDER: 'turnstile',
+        QUDITO_TURNSTILE_SECRET: '0x4AAAAAAABkMYinukE8nzY',
+        QUDITO_TURNSTILE_SITE_KEY: '0x4AAAAAAABkMYinukE8nzL'
       })
     ).toBeNull()
   })
@@ -25,9 +25,9 @@ describe('turnstileTestKeyNotice', () => {
   it('is null when the dummy strings sit under a NON-turnstile provider (unused there)', () => {
     expect(
       turnstileTestKeyNotice({
-        SETU_CAPTCHA_PROVIDER: 'recaptcha',
-        SETU_TURNSTILE_SECRET: '1x0000000000000000000000000000000AA',
-        SETU_TURNSTILE_SITE_KEY: '1x00000000000000000000AA'
+        QUDITO_CAPTCHA_PROVIDER: 'recaptcha',
+        QUDITO_TURNSTILE_SECRET: '1x0000000000000000000000000000000AA',
+        QUDITO_TURNSTILE_SITE_KEY: '1x00000000000000000000AA'
       })
     ).toBeNull()
   })
@@ -40,9 +40,9 @@ describe('turnstileTestKeyNotice', () => {
     ['3x00000000000000000000FF', 'forced interactive']
   ])('flags dummy sitekey %s (%s)', (siteKey) => {
     const notice = turnstileTestKeyNotice({
-      SETU_CAPTCHA_PROVIDER: 'turnstile',
-      SETU_TURNSTILE_SECRET: '0x4AAAAAAABkMYinukE8nzY',
-      SETU_TURNSTILE_SITE_KEY: siteKey
+      QUDITO_CAPTCHA_PROVIDER: 'turnstile',
+      QUDITO_TURNSTILE_SECRET: '0x4AAAAAAABkMYinukE8nzY',
+      QUDITO_TURNSTILE_SITE_KEY: siteKey
     })
     expect(notice).toContain('TEST KEYS')
     expect(notice).toContain('sitekey')
@@ -54,8 +54,8 @@ describe('turnstileTestKeyNotice', () => {
     ['3x0000000000000000000000000000000AA', 'token-already-spent']
   ])('flags dummy secret %s (%s)', (secret) => {
     const notice = turnstileTestKeyNotice({
-      SETU_CAPTCHA_PROVIDER: 'turnstile',
-      SETU_TURNSTILE_SECRET: secret
+      QUDITO_CAPTCHA_PROVIDER: 'turnstile',
+      QUDITO_TURNSTILE_SECRET: secret
     })
     expect(notice).toContain('TEST KEYS')
     expect(notice).toContain('secret')
@@ -63,9 +63,9 @@ describe('turnstileTestKeyNotice', () => {
 
   it('names both halves when sitekey AND secret are dummies', () => {
     const notice = turnstileTestKeyNotice({
-      SETU_CAPTCHA_PROVIDER: 'turnstile',
-      SETU_TURNSTILE_SECRET: '1x0000000000000000000000000000000AA',
-      SETU_TURNSTILE_SITE_KEY: '1x00000000000000000000AA'
+      QUDITO_CAPTCHA_PROVIDER: 'turnstile',
+      QUDITO_TURNSTILE_SECRET: '1x0000000000000000000000000000000AA',
+      QUDITO_TURNSTILE_SITE_KEY: '1x00000000000000000000AA'
     })
     expect(notice).toContain('TEST KEYS')
     expect(notice).toContain('sitekey')

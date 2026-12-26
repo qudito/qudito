@@ -11,7 +11,7 @@ describe('hero block', () => {
   it('is registered as a standard block with control hints', () => {
     const hero = STANDARD_BLOCKS.find((b) => b.tag === 'hero')
     expect(hero).toBeDefined()
-    expect(hero!.renderer).toBe('@setu/blocks/hero.astro')
+    expect(hero!.renderer).toBe('@qudito/blocks/hero.astro')
     expect(hero!.contract.editor?.group).toBe('marketing')
     expect(hero!.contract.editor?.controls?.image).toBe('media')
   })

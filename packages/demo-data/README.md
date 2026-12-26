@@ -1,6 +1,6 @@
-# @setu/demo-data
+# @qudito/demo-data
 
-Content packs and the seed engine for Setu's dev-mode demo-data add-on (epic
+Content packs and the seed engine for Qudito's dev-mode demo-data add-on (epic
 [#509](https://github.com/withsetu/setu/issues/509); increments
 [#511](https://github.com/withsetu/setu/issues/511) — packs — and
 [#512](https://github.com/withsetu/setu/issues/512) — the engine).
@@ -32,8 +32,8 @@ post-shaped seed material. The contract lives in [`src/contract.ts`](src/contrac
   that is the #512 engine's job.
 
 Every pack must pass the exported **contract test suite** (the same ports pattern
-as `@setu/storage-testing`): import `runContentPackContract` from
-`@setu/demo-data/contract-suite` and run it over local fixtures. The suite checks
+as `@qudito/storage-testing`): import `runContentPackContract` from
+`@qudito/demo-data/contract-suite` and run it over local fixtures. The suite checks
 meta completeness, post normalization (non-empty title/body/excerpt, valid ISO
 date, terms arrays), image-URL sanity across several widths, stats consistency,
 determinism, and `limit` handling. It lives on a subpath so runtime consumers of
@@ -100,9 +100,9 @@ Only the artworks subtree is extracted. No API keys anywhere.
 ### CLI
 
 ```sh
-pnpm --filter @setu/demo-data aic fetch  [destDir]           # full dump download + extract + stats
-pnpm --filter @setu/demo-data aic sample [destFile] [count]  # bounded slice via the public API
-pnpm --filter @setu/demo-data aic stats  <source> [limit]    # pack stats over a dump dir or .jsonl
+pnpm --filter @qudito/demo-data aic fetch  [destDir]           # full dump download + extract + stats
+pnpm --filter @qudito/demo-data aic sample [destFile] [count]  # bounded slice via the public API
+pnpm --filter @qudito/demo-data aic stats  <source> [limit]    # pack stats over a dump dir or .jsonl
 ```
 
 Defaults write under `.demo-data/` (gitignored). `fetch` reuses an existing
@@ -118,14 +118,14 @@ is the inverse — the "remove generated only" primitive #513's reset levels
 consume. Both live in `src/engine/`. Note: `unseed` removes every
 manifest-listed post **including any you hand-edited after seeding** (the
 sandbox's git history still has the edits); it never touches users outside the
-`demo-*@demo.setu.test` pattern, and it refuses to run against a corrupt
+`demo-*@demo.qudito.test` pattern, and it refuses to run against a corrupt
 manifest rather than stranding seeded content.
 
 How it writes, and why:
 
 - **Users** — better-auth's own `internalAdapter` over the sandbox's
-  `.setu/submissions.db` (the exact seam `e2e/lib/seed-users.ts` and the api's
-  admin-invite use). Deterministic identities (`demo-<role>-<n>@demo.setu.test`),
+  `.qudito/submissions.db` (the exact seam `e2e/lib/seed-users.ts` and the api's
+  admin-invite use). Deterministic identities (`demo-<role>-<n>@demo.qudito.test`),
   generated passwords surfaced ONCE in the summary/CLI output and never logged
   by the engine.
 - **Posts** — chunked `git.commitFiles` (~200 files per atomic commit),
@@ -144,7 +144,7 @@ How it writes, and why:
   over-width IIIF requests), core `ingestImage` (upload-route width ladder) plus
   the `.media.json` record so the media library lists seeded items. Failures are
   counted, never fatal; a re-run retries them.
-- **Resume & removal state** under `<sandbox>/.setu/`:
+- **Resume & removal state** under `<sandbox>/.qudito/`:
   `demo-seed-checkpoint.json` (per-run; completed images/chunks are skipped on
   re-run) and `demo-seed-manifest.json` (append-safe across runs; records every
   generated slug/media key/user/category — what `removeSeeded` consumes).
@@ -156,26 +156,26 @@ How it writes, and why:
   content — a static site build still needs its own rebuild (saved ≠ live).
 
 ```sh
-pnpm --filter @setu/demo-data seed -- --posts 1000            # defaults: 1 admin, 1 maintainer, 2 editors, 5 authors
-pnpm --filter @setu/demo-data seed -- --posts 50 --relax-text --limit-images 20 \
-  --sandbox .content-sandbox/demo --media .setu/demo-uploads
-pnpm --filter @setu/demo-data unseed                          # remove ONLY what seeding generated
+pnpm --filter @qudito/demo-data seed -- --posts 1000            # defaults: 1 admin, 1 maintainer, 2 editors, 5 authors
+pnpm --filter @qudito/demo-data seed -- --posts 50 --relax-text --limit-images 20 \
+  --sandbox .content-sandbox/demo --media .qudito/demo-uploads
+pnpm --filter @qudito/demo-data unseed                          # remove ONLY what seeding generated
 ```
 
-Sandbox/media default to the `pnpm dev` dirs (`$SETU_REPO_DIR` /
-`$SETU_MEDIA_DIR` env override first). `--relax-text` uses the pack's relaxed
+Sandbox/media default to the `pnpm dev` dirs (`$QUDITO_REPO_DIR` /
+`$QUDITO_MEDIA_DIR` env override first). `--relax-text` uses the pack's relaxed
 text tier (`createAicPack({ textTier: 'relaxed' })`): records with only a
 `short_description` are admitted with an honestly-labeled template body, pushing
 the AIC yield past the ~6.4k strict ceiling; attribution footers are kept.
 
 ## Tests
 
-`pnpm --filter @setu/demo-data test` — fixture-only, no network, no sharp, no
+`pnpm --filter @qudito/demo-data test` — fixture-only, no network, no sharp, no
 sqlite in the seed lane (integration tests run against a real temp git repo with
 injected fetch/ImagePort/UserStore fakes; the sqlite user store has its own
 real-db test). One opt-in integration test hits the real AIC API and is excluded
 by default; run it with:
 
 ```sh
-DEMO_DATA_ONLINE=1 pnpm --filter @setu/demo-data test
+DEMO_DATA_ONLINE=1 pnpm --filter @qudito/demo-data test
 ```

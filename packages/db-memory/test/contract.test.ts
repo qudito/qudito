@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
-import { runDataPortContract } from '@setu/db-testing'
-import type { DraftInput, TiptapDoc } from '@setu/core'
+import { runDataPortContract } from '@qudito/db-testing'
+import type { DraftInput, TiptapDoc } from '@qudito/core'
 import { createMemoryDataPort } from '../src/index'
 
 runDataPortContract(() => createMemoryDataPort())

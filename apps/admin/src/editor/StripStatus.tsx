@@ -1,4 +1,4 @@
-import type { Lifecycle } from '@setu/core'
+import type { Lifecycle } from '@qudito/core'
 import { Badge } from '@/components/ui/badge'
 import { statusBadge } from '../lib/status-badge'
 import { lifecycleLabel } from '../lifecycle/label'

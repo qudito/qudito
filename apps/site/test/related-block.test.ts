@@ -16,7 +16,7 @@ beforeAll(() => {
 
 describe('{% related %} block', () => {
   it('renders a Related section with the curated posts', () => {
-    expect(html).toContain('class="setu-related"')
+    expect(html).toContain('class="qudito-related"')
     expect(html).toContain('Related')
     expect(html).toContain('href="/post/featured-demo/"')
     expect(html).toContain('href="/post/astro-on-the-edge/"')
@@ -28,7 +28,7 @@ describe('{% related %} block', () => {
   })
   it('renders a thumbnail for a curated post that has a featured image', () => {
     expect(html).toMatch(
-      /class="setu-post-card__media"[\s\S]*?\/media\/2026\/06\/test-cat\.jpg/
+      /class="qudito-post-card__media"[\s\S]*?\/media\/2026\/06\/test-cat\.jpg/
     )
   })
   // #1244: related-demo also names `unpublished-demo` (published: false). The block must skip
@@ -37,7 +37,7 @@ describe('{% related %} block', () => {
   it('skips an entry that is published: false', () => {
     expect(html).not.toContain('/post/unpublished-demo')
     expect(html).not.toContain('Unpublished Demo')
-    expect(html.match(/class="setu-post-card"/g)?.length ?? 0).toBe(2)
+    expect(html.match(/class="qudito-post-card"/g)?.length ?? 0).toBe(2)
   })
   it('ships zero JS', () => {
     expect(html).not.toContain('astro-island')

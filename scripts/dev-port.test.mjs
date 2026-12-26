@@ -21,7 +21,11 @@ test('a typo is refused rather than silently falling back', () => {
   // Falling back here would be the same failure — the dev server would come up on the DEFAULT
   // port while the operator believes it is on theirs.
   for (const raw of ['517e', 'abc', '80.5', '5173px', '0x1000']) {
-    assert.throws(() => parsePort(raw, 5173), /SETU_.*PORT|invalid port/i, raw)
+    assert.throws(
+      () => parsePort(raw, 5173),
+      /QUDITO_.*PORT|invalid port/i,
+      raw
+    )
   }
 })
 
@@ -37,7 +41,7 @@ test('the refusal names the offending value', () => {
 
 test('the variable name appears in the message when supplied', () => {
   assert.throws(
-    () => parsePort('nope', 5173, 'SETU_ADMIN_PORT'),
-    /SETU_ADMIN_PORT/
+    () => parsePort('nope', 5173, 'QUDITO_ADMIN_PORT'),
+    /QUDITO_ADMIN_PORT/
   )
 })

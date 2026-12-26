@@ -15,8 +15,8 @@ import {
   originalKey,
   parseContentPath,
   parseMdoc
-} from '@setu/core'
-import type { Category, GitPort, StoragePort } from '@setu/core'
+} from '@qudito/core'
+import type { Category, GitPort, StoragePort } from '@qudito/core'
 import type { ContentPack, PackLoadOptions } from '../contract'
 import { mergeCategoryNames } from './categories'
 import { buildOwnerSequence, isDraft } from './partition'

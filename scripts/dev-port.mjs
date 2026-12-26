@@ -1,5 +1,5 @@
 /** Shared by `apps/admin/vite.config.ts` and `apps/site/astro.config.mjs` to read a dev-server
- *  port from the environment (`SETU_ADMIN_PORT`, `SETU_SITE_PORT`) with the historical default
+ *  port from the environment (`QUDITO_ADMIN_PORT`, `QUDITO_SITE_PORT`) with the historical default
  *  as the fallback.
  *
  *  Refusing a malformed value rather than falling back is the whole point. `free-ports.mjs`
@@ -18,7 +18,7 @@
  * @returns {number} a port in 1–65535
  * @throws {Error} when `raw` is present but is not a valid port
  */
-export function parsePort(raw, fallback, varName = 'SETU_*_PORT') {
+export function parsePort(raw, fallback, varName = 'QUDITO_*_PORT') {
   if (raw === undefined || raw === null) return fallback
   const trimmed = String(raw).trim()
   if (trimmed === '') return fallback

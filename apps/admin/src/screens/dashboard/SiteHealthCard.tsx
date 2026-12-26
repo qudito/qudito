@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import type { AuditResult } from '@setu/core'
+import type { AuditResult } from '@qudito/core'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Skeleton } from '@/components/ui/skeleton'
 import { relativeTime } from '@/lib/format'

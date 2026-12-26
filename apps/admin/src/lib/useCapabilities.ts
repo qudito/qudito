@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { apiFetch } from './api-fetch'
 
-const apiBase = import.meta.env.VITE_SETU_API ?? ''
+const apiBase = import.meta.env.VITE_QUDITO_API ?? ''
 
 export interface CapFlags {
   imageProcessing: boolean
@@ -44,11 +44,11 @@ export interface CapabilitiesError {
 export function describeCapabilitiesError(error: CapabilitiesError): string {
   switch (error.kind) {
     case 'network':
-      return "The Setu API didn't respond. It may be stopped, restarting, or unreachable from this browser."
+      return "The Qudito API didn't respond. It may be stopped, restarting, or unreachable from this browser."
     case 'http':
-      return `The Setu API answered with an error (HTTP ${error.status ?? 'unknown'}).`
+      return `The Qudito API answered with an error (HTTP ${error.status ?? 'unknown'}).`
     case 'malformed':
-      return "The Setu API sent a response the admin couldn't read."
+      return "The Qudito API sent a response the admin couldn't read."
   }
 }
 

@@ -2,8 +2,8 @@ import { betterAuth, type BetterAuthPlugin } from 'better-auth'
 import { drizzleAdapter } from 'better-auth/adapters/drizzle'
 import { admin, captcha } from 'better-auth/plugins'
 import { defaultAc } from 'better-auth/plugins/admin/access'
-import * as schema from '@setu/db-sqlite/schema'
-import { SETU_ROLES, type CreateAuthOptions } from './options'
+import * as schema from '@qudito/db-sqlite/schema'
+import { QUDITO_ROLES, type CreateAuthOptions } from './options'
 import { localToken } from './local-token-plugin'
 import { serverSetup } from './server-setup-plugin'
 import {
@@ -28,7 +28,7 @@ import {
   resetPasswordEmailContent,
   withDefaultResetCallback
 } from './reset-password-email'
-export { SETU_ROLES, type CreateAuthOptions } from './options'
+export { QUDITO_ROLES, type CreateAuthOptions } from './options'
 // #958: the shape `email.sendReset` is called with. Exported because apps/api's reset gate
 // (apps/api/src/reset-email-gate.ts) IS that callback and types itself against it, rather than
 // re-declaring a structural copy that a change here could not break.
@@ -56,9 +56,9 @@ export {
 
 // better-auth's admin plugin validates `adminRoles` against the keys of a
 // `roles` access-control map (defaulting to its own `{ admin, user }` map). We
-// supply an explicit `roles` map naming all four Setu roles (admin|maintainer|
+// supply an explicit `roles` map naming all four Qudito roles (admin|maintainer|
 // editor|author), which REPLACES that default entirely — so even though
-// Setu's top role is now also literally `admin`, it's our `admin` definition
+// Qudito's top role is now also literally `admin`, it's our `admin` definition
 // below (not better-auth's built-in one) that governs the admin plugin's
 // user/session statements.
 //
@@ -80,10 +80,10 @@ export {
 //  - `impersonate`/`set-email`/`get`/`list`: out of scope for #364 (rank-scoped user MANAGEMENT),
 //    left for a future increment if the product ever needs maintainer-level impersonation or a
 //    maintainer-scoped user directory.
-// `editor`/`author` remain empty placeholders — Setu's own authorization (outside better-auth)
+// `editor`/`author` remain empty placeholders — Qudito's own authorization (outside better-auth)
 // governs what they can do, and neither ever reaches an admin-plugin route.
 //
-// #631: this table is no longer freestanding. `action-statements.ts` declares, for every Setu
+// #631: this table is no longer freestanding. `action-statements.ts` declares, for every Qudito
 // `Action`, how it is really enforced — and for the better-auth-enforced ones, which statement(s)
 // it maps to. `action-statements.test.ts` derives the expected statement set for each role from
 // `DEFAULT_ROLES` through that mapping and asserts it equals this literal, so the two role tables
@@ -92,7 +92,7 @@ export {
 // that statement, and `users.delete` reaches no `authz.can` call anywhere) now fails a test.
 // Statements with no `Action` counterpart are declared in `ADMIN_ONLY_EXTRA_STATEMENTS`, so every
 // entry below is accounted for by one side of the mapping or the other. Exported for that test.
-export const setuAdminRoles = {
+export const quditoAdminRoles = {
   admin: defaultAc.newRole({
     user: [
       'create',
@@ -114,7 +114,7 @@ export const setuAdminRoles = {
   editor: defaultAc.newRole({ user: [], session: [] }),
   author: defaultAc.newRole({ user: [], session: [] })
 } satisfies Record<
-  (typeof SETU_ROLES)[number],
+  (typeof QUDITO_ROLES)[number],
   ReturnType<typeof defaultAc.newRole>
 >
 
@@ -126,14 +126,14 @@ export const setuAdminRoles = {
  *  `no-trusted-ip` bucket in production, and on 127.0.0.1 under NODE_ENV test/development —
  *  better-auth/dist/api/rate-limiter/index.mjs `resolveRateLimitConfig`.)
  *
- *  So this is deliberately a Setu-internal name rather than a provider header like
- *  `cf-connecting-ip` (the value before #1274): nothing outside Setu sets it, and the host is
+ *  So this is deliberately a Qudito-internal name rather than a provider header like
+ *  `cf-connecting-ip` (the value before #1274): nothing outside Qudito sets it, and the host is
  *  intended to DELETE every inbound copy and set it from its own trust model — apps/api does
  *  that at the mount (apps/api/src/auth/login-failure-events.ts, from apps/api/src/client-ip.ts).
  *  A host that mounts `auth.handler` without doing so hands every caller a fresh rate-limit
  *  bucket per request. That the API's mount strips a client-supplied copy is pinned by
  *  apps/api/test/auth-mount-bounds.test.ts. */
-export const CLIENT_IP_HEADER = 'x-setu-client-ip'
+export const CLIENT_IP_HEADER = 'x-qudito-client-ip'
 
 export function createAuth(opts: CreateAuthOptions) {
   // Structured audit-event seam (#248 Task 9). Defaults to a no-op so every existing caller of
@@ -147,7 +147,7 @@ export function createAuth(opts: CreateAuthOptions) {
     admin({
       adminRoles: ['admin'],
       defaultRole: 'author',
-      roles: setuAdminRoles
+      roles: quditoAdminRoles
     })
   ]
   if (opts.captcha) {
@@ -237,7 +237,7 @@ export function createAuth(opts: CreateAuthOptions) {
     baseURL: opts.baseURL,
     basePath: '/api/auth',
     trustedOrigins: opts.trustedOrigins,
-    // Setu is invite-only: the owner is created via first-run setup (server-setup-plugin) or
+    // Qudito is invite-only: the owner is created via first-run setup (server-setup-plugin) or
     // ensureLocalOwner, and every other user is created by an owner/admin through the admin
     // plugin's createUser — all three go through internalAdapter.createUser directly, never this
     // route. Public sign-up (`POST /api/auth/sign-up/email`) has no legitimate caller, and leaving
@@ -300,7 +300,7 @@ export function createAuth(opts: CreateAuthOptions) {
         // `/admin/remove-user` on the last active admin would otherwise bypass the guard above
         // entirely. See last-owner-guard.ts's lastAdminDeleteGuardHook doc for the full mechanism.
         // No rank-guard delete hook is needed: maintainer's statements withhold `delete` entirely
-        // (see setuAdminRoles above), so only `admin` ever reaches this route — rank-guard.ts's
+        // (see quditoAdminRoles above), so only `admin` ever reaches this route — rank-guard.ts's
         // file doc covers why.
         delete: {
           before: lastAdminDeleteGuardHook(),

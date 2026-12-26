@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, afterEach } from 'vitest'
-import type { CaptchaPort } from '@setu/core'
+import type { CaptchaPort } from '@qudito/core'
 
 /** One record per request an adapter made through the injected transport. */
 export interface CaptchaRequestRecord {
@@ -76,10 +76,10 @@ export function createRecordingFetch(
 
 /** The secret every harness must configure its adapter with. Deliberately a
  *  distinctive marker so a substring assertion cannot pass by coincidence. */
-export const CAPTCHA_CONTRACT_SECRET = 'setu-contract-secret-marker'
+export const CAPTCHA_CONTRACT_SECRET = 'qudito-contract-secret-marker'
 
 /** The token the contract passes to `verify()`. Same reasoning as the secret. */
-export const CAPTCHA_CONTRACT_TOKEN = 'setu-contract-token-marker'
+export const CAPTCHA_CONTRACT_TOKEN = 'qudito-contract-token-marker'
 
 /** The client IP the contract passes as `remoteip`. Documentation range
  *  (RFC 5737 TEST-NET-3) and URL-safe, so form encoding leaves it intact. */
@@ -98,7 +98,7 @@ export interface CaptchaContractHarness {
 }
 
 /** The longest an adapter may hold an unauthenticated request open waiting on siteverify. The
- *  contract restates it rather than importing `SITEVERIFY_TIMEOUT_MS` from @setu/core, for the
+ *  contract restates it rather than importing `SITEVERIFY_TIMEOUT_MS` from @qudito/core, for the
  *  same reason `endpoint` is restated: a bound read out of the code under test can never fail. */
 export const CAPTCHA_CONTRACT_DEADLINE_MS = 10_000
 

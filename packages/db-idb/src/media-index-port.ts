@@ -1,12 +1,16 @@
 import { openDB } from 'idb'
-import type { MediaIndexRow, MediaIndexMeta, MediaIndexPort } from '@setu/core'
-import { runMediaQuery } from '@setu/core'
+import type {
+  MediaIndexRow,
+  MediaIndexMeta,
+  MediaIndexPort
+} from '@qudito/core'
+import { runMediaQuery } from '@qudito/core'
 
 /** IndexedDB-backed MediaIndexPort. Own DB (no version coordination with the
  *  content index). Rows are tiny; query loads the store + delegates to the shared
  *  pure runMediaQuery (same pattern as createIdbIndexPort). */
 export async function createIdbMediaIndexPort(
-  dbName = 'setu-media-index'
+  dbName = 'qudito-media-index'
 ): Promise<MediaIndexPort> {
   const db = await openDB(dbName, 1, {
     upgrade(d) {

@@ -2,7 +2,7 @@ import { describe, it, expect, vi } from 'vitest'
 import { render } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import type { ReactNode } from 'react'
-import type { Actor } from '@setu/core'
+import type { Actor } from '@qudito/core'
 import {
   CommandRegistryProvider,
   useCommandRegistry

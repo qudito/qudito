@@ -4,10 +4,10 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { Hono } from 'hono'
 import { cors } from 'hono/cors'
-import type { StoragePort, StoredObject } from '@setu/core'
-import { openSqliteDb } from '@setu/db-sqlite'
-import { createAuth } from '@setu/auth'
-import { resolveAuthSecret, resolveSetuMode } from '../src/config'
+import type { StoragePort, StoredObject } from '@qudito/core'
+import { openSqliteDb } from '@qudito/db-sqlite'
+import { createAuth } from '@qudito/auth'
+import { resolveAuthSecret, resolveQuditoMode } from '../src/config'
 import { resolveSessionActor } from '../src/auth/resolve-session-actor'
 import { originGuard, originMatches } from '../src/auth/origin-guard'
 import { allowedOrigins } from '../src/auth/allowed-origins'
@@ -43,7 +43,7 @@ function memStorage(): StoragePort {
 
 const TRUSTED_ORIGIN = 'http://localhost:5173'
 
-/** Mirrors server.ts's wiring for the non-local, no-SETU_AUTH_SECRET case: resolveAuthSecret
+/** Mirrors server.ts's wiring for the non-local, no-QUDITO_AUTH_SECRET case: resolveAuthSecret
  *  returns null, so `auth` (and everything downstream of it) is never constructed. The
  *  authUnconfiguredGuard middleware is the only thing standing in for it — mounted after CORS,
  *  before originGuard (order doesn't matter for correctness here since the guard only inspects
@@ -51,13 +51,16 @@ const TRUSTED_ORIGIN = 'http://localhost:5173'
  *  chosen). */
 function makeDegradedApp() {
   const dir = mkdtempSync(join(tmpdir(), 'fail-closed-boot-'))
-  const env = { SETU_MODE: 'self-hosted' } as NodeJS.ProcessEnv
-  const mode = resolveSetuMode(env)
+  const env = { QUDITO_MODE: 'self-hosted' } as NodeJS.ProcessEnv
+  const mode = resolveQuditoMode(env)
   const secret = resolveAuthSecret(env)
   expect(secret).toBeNull() // sanity: this test only makes sense in the degraded state
 
   const allowed = () =>
-    allowedOrigins({ SETU_ADMIN_ORIGIN: TRUSTED_ORIGIN, SETU_API_PORT: '4444' })
+    allowedOrigins({
+      QUDITO_ADMIN_ORIGIN: TRUSTED_ORIGIN,
+      QUDITO_API_PORT: '4444'
+    })
 
   const app = new Hono()
   app.use(
@@ -132,7 +135,7 @@ function build() {
   return built.app
 }
 
-describe('fail-closed boot degradation (non-local mode, no SETU_AUTH_SECRET)', () => {
+describe('fail-closed boot degradation (non-local mode, no QUDITO_AUTH_SECRET)', () => {
   it('POST /media -> 503 with the exact "auth not configured" body (not the auth middleware\'s 401, not a crash)', async () => {
     const app = build()
     const form = new FormData()
@@ -150,7 +153,7 @@ describe('fail-closed boot degradation (non-local mode, no SETU_AUTH_SECRET)', (
     expect(res.status).toBe(503)
     expect(await res.json()).toEqual({
       error: 'auth not configured',
-      hint: 'set SETU_AUTH_SECRET'
+      hint: 'set QUDITO_AUTH_SECRET'
     })
   })
 
@@ -169,7 +172,7 @@ describe('fail-closed boot degradation (non-local mode, no SETU_AUTH_SECRET)', (
     expect(res.status).toBe(503)
     expect(await res.json()).toEqual({
       error: 'auth not configured',
-      hint: 'set SETU_AUTH_SECRET'
+      hint: 'set QUDITO_AUTH_SECRET'
     })
   })
 

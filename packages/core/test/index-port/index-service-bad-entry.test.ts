@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, afterEach } from 'vitest'
-import { createMemoryDataPort, createMemoryIndexPort } from '@setu/db-memory'
-import { createMemoryGitPort } from '@setu/git-memory'
+import { createMemoryDataPort, createMemoryIndexPort } from '@qudito/db-memory'
+import { createMemoryGitPort } from '@qudito/git-memory'
 import type { DraftInput, TiptapDoc } from '../../src/index'
 import { createIndexService } from '../../src/index'
 

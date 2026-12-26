@@ -1,6 +1,6 @@
-# Setu Architecture (Concepts)
+# Qudito Architecture (Concepts)
 
-> **What this is:** a plain-English tour of how Setu is built and *why*. It explains the
+> **What this is:** a plain-English tour of how Qudito is built and *why*. It explains the
 > ideas — not the API surface (method signatures change; the ideas don't). If you're new
 > to the codebase, read this first.
 >
@@ -10,7 +10,7 @@
 
 ---
 
-## What Setu is
+## What Qudito is
 
 A 100% open-source, Git-backed, **multi-topology** content management engine. "Multi-topology"
 is the whole point: the *same* engine runs as a local app on your laptop, as a self-hosted
@@ -23,7 +23,7 @@ The single architectural bet that makes this possible is **Ports & Adapters**.
 
 ## The big idea: Ports & Adapters (Hexagonal Architecture)
 
-Setu's core logic never hardcodes *where* it runs or *what* it talks to. Instead it depends
+Qudito's core logic never hardcodes *where* it runs or *what* it talks to. Instead it depends
 only on **ports** — small contracts that say "here's what I need," not "here's how to do it."
 Concrete **adapters** fulfill those contracts and are swapped per environment.
 
@@ -33,7 +33,7 @@ socket is the *contract* (the port); the power source behind it is swappable (th
 
 ```
             ┌───────────────────────────────────┐
-            │        @setu/core  (engine)        │
+            │        @qudito/core  (engine)        │
             │  pure logic — knows only the ports  │
             └───────┬───────────────────┬─────────┘
                     │ GitPort            │ DataPort
@@ -53,7 +53,7 @@ also why the entire engine can run *inside the browser* with no server at all (s
 
 ### `GitPort` — the canonical store
 
-Everything Setu needs to do with Git, as a contract:
+Everything Qudito needs to do with Git, as a contract:
 
 - `headSha()` — what's the latest commit?
 - `readFile(path)` — give me this file's content
@@ -68,7 +68,7 @@ That's the whole interface. It says nothing about *where* the repo lives. Adapte
 
 ### `DataPort` — the working store
 
-Everything Setu needs from a database. Two clusters of verbs — **drafts** and **locks**:
+Everything Qudito needs from a database. Two clusters of verbs — **drafts** and **locks**:
 
 - `getDraft` / `saveDraft` / `deleteDraft` / `listDrafts` — work-in-progress edits
 - `getLock` / `putLock` / `deleteLock` — pessimistic edit locks (so two people don't clobber
@@ -92,7 +92,7 @@ optimization), `AuthPort` (identity), `EmailPort` (notifications).
 
 ## Source of truth: Git is canonical, the database is derived
 
-This is the most important idea in Setu, and it drives everything else.
+This is the most important idea in Qudito, and it drives everything else.
 
 - **Git (`GitPort`) is canonical** — it holds your real, published content. It is the truth.
 - **The database (`DataPort`) is derived and disposable** — it holds *drafts* (not yet
@@ -132,13 +132,13 @@ next Deploy). One status engine, three inputs, any topology.
 
 ---
 
-## The engine: `@setu/core`
+## The engine: `@qudito/core`
 
-`@setu/core` is pure logic that depends only on the ports. It contains:
+`@qudito/core` is pure logic that depends only on the ports. It contains:
 
 - **`markdoc/`** — the round-trip between the editor's Tiptap JSON and Markdoc `.mdoc` files
   (`tiptapToMarkdoc` / `markdocToTiptap`), plus frontmatter (`parseMdoc` / `serializeMdoc`).
-- **`config/`** — `setu.config.ts` schema, parsing, and the default block set.
+- **`config/`** — `qudito.config.ts` schema, parsing, and the default block set.
 - **`authoring/`** — draft + lock orchestration (the first core logic to consume a port).
 - **`publish/`** — the publish service: compile draft → commit to Git, with a **base-SHA
   conflict guard** (won't clobber external Git edits).
@@ -179,7 +179,7 @@ Because Git is canonical, **switching topology never loses published content** �
 
 ## The in-browser bet
 
-Today's admin app (`apps/admin`) runs the **entire `@setu/core` engine plus the in-memory
+Today's admin app (`apps/admin`) runs the **entire `@qudito/core` engine plus the in-memory
 adapters (`git-memory` + `db-memory`) directly in the browser** — no server. The publish service,
 the lifecycle engine, the content list, deploy: all of it executes client-side against a `Map`.
 
@@ -229,11 +229,11 @@ fallbacks happened to be plausible. The vocabulary was implicitly synced across 
 and it was already drifting. Left alone, that becomes unmanageable across the ~23 default blocks
 queued for the block-library epic, and a theme author gets no single surface to re-skin against.
 
-**The decision.** Setu's editor-quality bet leans on blocks being *structured and
+**The decision.** Qudito's editor-quality bet leans on blocks being *structured and
 introspectable*, the same way Gutenberg's design system separates a token vocabulary, a
 `supports` mechanism that auto-generates controls/CSS from declared axes, and a Global-Styles GUI
 on top. We build only the **load-bearing** first layer now: a single, named, documented set of
-~19 style tokens (`@setu/blocks`' `BLOCK_TOKENS`, detailed in
+~19 style tokens (`@qudito/blocks`' `BLOCK_TOKENS`, detailed in
 [docs/block-styling-contract.md](block-styling-contract.md)) that every standard block must read
 and every theme can override in one place. Alongside it, each block contract can declare *which*
 style axes it's themeable on (`BlockEditorMeta.style.themeable`) — carried as data, not enforced
@@ -246,7 +246,7 @@ payoff is an MCP agent that can introspect and act on that data, and there's no 
 building for a consumer that doesn't exist.
 
 We **decline** the third layer outright: a `theme.json`-style config or a Global-Styles
-click-to-edit GUI. Setu theme authors are developers — or AI agents — who edit theme CSS
+click-to-edit GUI. Qudito theme authors are developers — or AI agents — who edit theme CSS
 directly; a GUI to configure tokens is the wrong interface for that audience, not a missing
 feature we haven't gotten to.
 
@@ -254,7 +254,7 @@ feature we haven't gotten to.
 hand-written `background: var(--accent)` is byte-for-byte what a `supports`-style generator would
 emit, so adding that generator later is just a new *producer* of output blocks already consume —
 no block has to change when it lands. There is exactly one source of token defaults
-(`@setu/blocks/tokens.css`), loaded by every theme through `@setu/blocks/base.css` — which also
+(`@qudito/blocks/tokens.css`), loaded by every theme through `@qudito/blocks/base.css` — which also
 carries the shared Wide/Full width primitives and post-card internals (#1296) — and enforced by a CI test
 (`packages/blocks/test/token-contract.test.ts`) that fails the build on an undeclared token read
 or a hardcoded brand color. Full vocabulary, authoring rules, and the three theme-override hatches

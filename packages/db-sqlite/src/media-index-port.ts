@@ -4,8 +4,12 @@ import Database from 'better-sqlite3'
 import { eq } from 'drizzle-orm'
 import { drizzle } from 'drizzle-orm/better-sqlite3'
 import { migrate } from 'drizzle-orm/better-sqlite3/migrator'
-import type { MediaIndexMeta, MediaIndexPort, MediaIndexRow } from '@setu/core'
-import { runMediaQuery } from '@setu/core'
+import type {
+  MediaIndexMeta,
+  MediaIndexPort,
+  MediaIndexRow
+} from '@qudito/core'
+import { runMediaQuery } from '@qudito/core'
 import { mediaIndex, indexMeta } from './schema'
 
 const migrationsFolder = join(

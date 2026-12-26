@@ -1,6 +1,6 @@
-# Setu — operating manual for AI sessions
+# Qudito — operating manual for AI sessions
 
-Setu is an OSS, Git-backed, **multi-topology** CMS (local app / self-hosted Node / Cloudflare
+Qudito is an OSS, Git-backed, **multi-topology** CMS (local app / self-hosted Node / Cloudflare
 edge). The competitive wedge is **editor quality and polish** — not feature count. You are the
 engineer; the owner is the product person. This file is the contract for how you work here.
 
@@ -92,7 +92,7 @@ The full standard with the worked "good vs. skeleton" case study: [docs/quality-
   **server-side** (`requireCan`, `writeActionForChanges` in `apps/api/src/app.ts`); UI `useCan()`
   is UX, not security. Unknown role → null actor → 401 (fail closed).
 - **Blocks:** contract in core (`defineBlock`: zod props + editor meta), renderer in theme/
-  `@setu/blocks`. Repo-root `blocks/<tag>/` folders are auto-discovered (site-local wins on tag
+  `@qudito/blocks`. Repo-root `blocks/<tag>/` folders are auto-discovered (site-local wins on tag
   collision). Styling obeys the **21-token contract** — read
   [docs/block-styling-contract.md](docs/block-styling-contract.md) before ANY block work; a vitest
   guard (`packages/blocks/test/token-contract.test.ts`) fails the build on violations. Block work
@@ -105,11 +105,11 @@ The full standard with the worked "good vs. skeleton" case study: [docs/quality-
 | Design & plans | The **GitHub issue/epic** — never committed spec files (§3.1) |
 | Standing reference (in-repo) | `CLAUDE.md`, `docs/quality-bar.md`, `docs/security-standards.md`, `docs/architecture.md`, `docs/block-styling-contract.md`, `docs/collaboration.md` |
 | Engine | `packages/core` (markdoc round-trip, config, authoring/publish/read, authz, lifecycle, content-index, settings, permalinks) |
-| Adapters | `packages/{git,db,image,email,captcha,storage}-*` + `@setu/auth` |
+| Adapters | `packages/{git,db,image,email,captcha,storage}-*` + `@qudito/auth` |
 | Admin SPA | `apps/admin` (React 19 + shadcn/ui + Tiptap 3) — editor in `src/editor/` |
 | API | `apps/api` (Hono; control plane under `/api/*`, media assets at `/media/*`) |
 | Site | `apps/site` (Astro + Markdoc; themes NOT bound to shadcn) |
-| Content blocks | repo-root `blocks/<tag>/` + `@setu/core` `STANDARD_BLOCKS` + `@setu/blocks` renderers |
+| Content blocks | repo-root `blocks/<tag>/` + `@qudito/core` `STANDARD_BLOCKS` + `@qudito/blocks` renderers |
 | E2E | repo-root `e2e/` (Playwright; NOT a workspace package — `pnpm -r test` never runs it) |
 | Dev content | gitignored `.content-sandbox/<name>/` seeded from tracked `content/` |
 
@@ -126,11 +126,11 @@ The full standard with the worked "good vs. skeleton" case study: [docs/quality-
    been public since 2026-07-14, so this is a live decision on every security-labelled finding):
    - **Private [security advisory](https://github.com/withsetu/setu/security/advisories) — draft it,
      don't open an issue** — when publishing the description would hand someone a working probe
-     against a **deployed or released Setu**: reachable by an actor who isn't already trusted, and
-     affecting people who *run* Setu rather than this repo's own pipeline. Fix in the advisory's
+     against a **deployed or released Qudito**: reachable by an actor who isn't already trusted, and
+     affecting people who *run* Qudito rather than this repo's own pipeline. Fix in the advisory's
      private fork, publish on release.
      **⊕ Pre-1.0 with zero releases and zero deployments (the state until #474): the "deployed or
-     released Setu" precondition is never met, so every security finding is public-issue class until
+     released Qudito" precondition is never met, so every security finding is public-issue class until
      first release — fix it before v1.0, and re-evaluate the routing at release when the precondition
      can start to bite.**
    - **Public issue + `security` label** — everything else, and this is the common case: hardening
@@ -170,8 +170,8 @@ The full standard with the worked "good vs. skeleton" case study: [docs/quality-
   | Layer | Lives | Catches | Command |
   |---|---|---|---|
   | Unit/logic (vitest, jsdom for admin) | `packages/*/test`, `apps/*/test` | pure logic, component logic | `pnpm --filter <pkg> test` |
-  | Real-browser component (vitest browser mode) | `apps/admin/test-browser/` | Radix portals, ProseMirror↔React loops, focus/paint — the jsdom-blind class | `pnpm --filter @setu/admin test` (runs both) |
-  | Render-smoke | `apps/site/test/` (runs a real `astro build`) | blocks through the real markdoc+theme pipeline | `pnpm --filter @setu/site test` |
+  | Real-browser component (vitest browser mode) | `apps/admin/test-browser/` | Radix portals, ProseMirror↔React loops, focus/paint — the jsdom-blind class | `pnpm --filter @qudito/admin test` (runs both) |
+  | Render-smoke | `apps/site/test/` (runs a real `astro build`) | blocks through the real markdoc+theme pipeline | `pnpm --filter @qudito/site test` |
   | E2E journeys (Playwright) | `e2e/specs/` | cross-system seams, auth gates, publish flow | `pnpm e2e` (+ `pnpm exec tsc -p e2e --noEmit`) |
 
   Growth policy: one happy-path e2e per new load-bearing journey (~15/year cap); edge cases live at
@@ -317,7 +317,7 @@ Each has happened in this repo. When your plan pattern-matches a row, apply the 
 | 14 | **The Unregistered Preview Block** | New block renders on site but the editor preview crashes with a cryptic `@astrojs/react` toString error | Register the renderer everywhere the block set is enumerated (preview `tagComponentMap` + gen-blocks); the real stack is in the **preview iframe's browser console**, not the daemon log |
 | 15 | **The Raw Text Box** | Making the user type a collection/category/locale the system already knows | DoD #4: dropdown/searchable picker fed by the index (`distinctTags` etc.) |
 | 16 | **The False "0 Affected"** | pnpm/turbo git change-detection silently returns zero packages inside a linked worktree → "filter is broken" or false-skip | Verify affected-filtering from a **real clone** (`git clone file://…`), which is what CI sees |
-| 17 | **The Bare Vite Launch** | Starting admin without `pnpm dev`'s env → `VITE_SETU_API` undefined → preview/media/auth silently missing → "the feature is broken" | Always launch via `pnpm dev` (in a worktree it starts that worktree's own lane); if a feature "isn't showing", first check it isn't API-gated and the env is set |
+| 17 | **The Bare Vite Launch** | Starting admin without `pnpm dev`'s env → `VITE_QUDITO_API` undefined → preview/media/auth silently missing → "the feature is broken" | Always launch via `pnpm dev` (in a worktree it starts that worktree's own lane); if a feature "isn't showing", first check it isn't API-gated and the env is set |
 | 18 | **The `-r test` Blind Spot** | Believing `pnpm -r test` / `pnpm typecheck` covered e2e (it never does — e2e is outside the workspace on purpose) | UI/auth journeys changed → run `pnpm e2e` and `pnpm exec tsc -p e2e --noEmit` explicitly |
 | 19 | **Status-Draft Hallucination** | Filtering on `status: draft` frontmatter (shipped an RSS bug that dropped a live post) | `published !== false` is the ONLY published-ness signal (§1) |
 | 20 | **The Yanked-Checkout Phantom** | Mid-UAT the shared main checkout gets switched by another session → HMR serves half-main → phantom bugs | Bizarre UAT failure → check `git branch --show-current` + `git reflog` FIRST, before chasing code |
@@ -457,7 +457,7 @@ to **TS source** (no build step): editing `packages/core/src` hits dependents im
 | Task | Command (repo root) |
 |---|---|
 | Dev stack (api + admin + site) | `pnpm dev` — seeds `.content-sandbox/dev`, sets all env; api `:4444`, admin `:5173`, site `:4321`. `pnpm dev:stop` frees ports |
-| Tests (all / one pkg / watch) | `pnpm test` · `pnpm --filter @setu/admin test` · `test:watch` |
+| Tests (all / one pkg / watch) | `pnpm test` · `pnpm --filter @qudito/admin test` · `test:watch` |
 | Typecheck / lint / format | `pnpm typecheck` · **`pnpm lint:turbo`** · `pnpm format:check` (lint is type-aware; big runs may need `NODE_OPTIONS=--max-old-space-size=4096`) |
 | Lint — which command | **`pnpm lint:turbo` is the gate** (per-package `lint` + `lint:root`) — it is what CI runs, so it is what a PR is judged on. `pnpm lint` is a repo-wide `eslint .` convenience sweep. The two report the same *errors*; the sweep reports more *warnings* because it covers files no workspace package owns (#1016) |
 | Turbo-cached variants | `pnpm typecheck:turbo` / `pnpm test:turbo` (cache is shared across worktrees at the main checkout's `.turbo`) |
@@ -467,8 +467,8 @@ to **TS source** (no build step): editing `packages/core/src` hits dependents im
 | Script tests | `pnpm test:scripts` |
 
 **Operational gotchas (beyond §4):**
-- Env `pnpm dev` sets: `SETU_API_PORT`, `SETU_REPO_DIR` (git sandbox), `SETU_MEDIA_DIR`,
-  `SETU_CONTENT_DIR` (site read root), `VITE_SETU_API`, `VITE_SETU_SITE`, `PUBLIC_SETU_MEDIA`.
+- Env `pnpm dev` sets: `QUDITO_API_PORT`, `QUDITO_REPO_DIR` (git sandbox), `QUDITO_MEDIA_DIR`,
+  `QUDITO_CONTENT_DIR` (site read root), `VITE_QUDITO_API`, `VITE_QUDITO_SITE`, `PUBLIC_QUDITO_MEDIA`.
   A feature gated on `Boolean(previewApi)` disappears silently without them.
 - Astro dev caches `getStaticPaths` — permalink/settings changes need a site dev-server restart in
   dev; invisible in prod builds. Not a bug; don't chase it.
@@ -493,7 +493,7 @@ to **TS source** (no build step): editing `packages/core/src` hits dependents im
 - Turbo `inputs` overrides REPLACE the defaults — always keep `"$TURBO_DEFAULT$"` in the list, and
   prove cache changes with a kill-shot (break the input → expect `cache miss`).
 - E2E auth harness: seeded users live in `e2e/lib/seed-users.ts` (`admin` / `author`,
-  `*-e2e@setu.test`); `SETU_AUTH_RATELIMIT_ENABLED=false` only there (better-auth rate-limits
+  `*-e2e@qudito.test`); `QUDITO_AUTH_RATELIMIT_ENABLED=false` only there (better-auth rate-limits
   sign-in 3/10s globally); sandbox reset rides `webServer.command` because Playwright starts
   webServer BEFORE globalSetup.
 

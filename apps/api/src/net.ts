@@ -1,5 +1,5 @@
 import { lookup } from 'node:dns/promises'
-import { safeFetch } from '@setu/core'
+import { safeFetch } from '@qudito/core'
 
 /** Node DNS resolver for safeFetch's `resolveHost` seam (#288): resolve every A/AAAA
  *  answer so a hostname pointing at an internal address is caught before the socket
@@ -22,7 +22,7 @@ export interface SafeFetchImplOptions {
 }
 
 /** Adapt `safeFetch` (buffered, validated, `SafeFetchResult`) to the plain `fetch` signature that
- *  `@setu/core` resolvers take as `fetchImpl` (#626).
+ *  `@qudito/core` resolvers take as `fetchImpl` (#626).
  *
  *  Why an adapter rather than a raw `fetch`: `resolveOembed` declares `fetchImpl?: typeof fetch`
  *  and falls back to `globalThis.fetch`, whose default `redirect: 'follow'` silently follows a

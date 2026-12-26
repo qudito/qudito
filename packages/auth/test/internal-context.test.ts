@@ -20,7 +20,7 @@ describe('openInternalAuthContext', () => {
 
     const user = await ctx.internalAdapter.createUser(
       {
-        email: 'host@setu.test',
+        email: 'host@qudito.test',
         name: 'Host Actor',
         role: 'admin',
         emailVerified: true
@@ -35,7 +35,7 @@ describe('openInternalAuthContext', () => {
       password: hashed
     })
 
-    const found = await ctx.internalAdapter.findUserByEmail('host@setu.test')
+    const found = await ctx.internalAdapter.findUserByEmail('host@qudito.test')
     expect(found?.user.id).toBe(user.id)
     const accounts = await ctx.internalAdapter.findAccounts(user.id)
     expect(accounts.some((a) => a.providerId === 'credential')).toBe(true)

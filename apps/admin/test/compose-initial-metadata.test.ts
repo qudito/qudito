@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { isCid } from '@setu/core'
+import { isCid } from '@qudito/core'
 import { composeInitialMetadata } from '../src/editor/new-entry'
 
 describe('composeInitialMetadata (auto-stamp on create)', () => {

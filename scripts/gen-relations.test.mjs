@@ -6,7 +6,7 @@ import path from 'node:path'
 import { buildRelationsGraph } from './gen-relations.mjs'
 
 function fixtureDir() {
-  const dir = mkdtempSync(path.join(tmpdir(), 'setu-relations-'))
+  const dir = mkdtempSync(path.join(tmpdir(), 'qudito-relations-'))
   const post = path.join(dir, 'post', 'en')
   mkdirSync(post, { recursive: true })
   const write = (slug, fm) =>

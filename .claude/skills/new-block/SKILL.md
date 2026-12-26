@@ -1,9 +1,9 @@
 ---
 name: new-block
-description: Use when adding a new Setu content block ({% tag %}) or substantially changing an existing one — its contract, renderer, editor controls, or styling. Triggers include the default-block epic #176 children (gallery, video, columns, CTA, pricing, …), "add a block", a block not appearing in the slash menu, or a block crashing the editor preview.
+description: Use when adding a new Qudito content block ({% tag %}) or substantially changing an existing one — its contract, renderer, editor controls, or styling. Triggers include the default-block epic #176 children (gallery, video, columns, CTA, pricing, …), "add a block", a block not appearing in the slash menu, or a block crashing the editor preview.
 ---
 
-# Building a Setu block
+# Building a Qudito block
 
 ## Overview
 
@@ -30,9 +30,9 @@ block CSS. Non-negotiable.**
 
 | Question | Answer |
 |---|---|
-| Structured data, props-driven, no children? | **Shape A** (hero/CTA/pricing pattern) — covers ~80%; the generic `setuBlock` editor node renders it, no bespoke Tiptap node needed |
+| Structured data, props-driven, no children? | **Shape A** (hero/CTA/pricing pattern) — covers ~80%; the generic `quditoBlock` editor node renders it, no bespoke Tiptap node needed |
 | Container holding arbitrary blocks (columns/section)? | **Shape B** — nested-ProseMirror work; brainstorm first, it's the hard class |
-| Part of Setu's standard vocabulary (#176)? | **Standard block**: contract in `packages/core/src/blocks/standard/`, renderer in `packages/blocks/src/` |
+| Part of Qudito's standard vocabulary (#176)? | **Standard block**: contract in `packages/core/src/blocks/standard/`, renderer in `packages/blocks/src/` |
 | Site-specific one-off? | **Site-local**: repo-root `blocks/<tag>/{block.ts, <tag>.astro}` — auto-discovered, wins over standard on tag collision |
 | Category (required) | One of: `text · media · layout · embed · dynamic · marketing · widget` |
 
@@ -49,11 +49,11 @@ Also run the standing gates: security checklist if it fetches/embeds/parses anyt
    Available control types live in `apps/admin/src/editor/controls/` (text, url, number, textarea,
    switch, select, color, media, slider, align, position9, category, tag) — reuse; a new control
    type goes into that registry, never inline.
-2. **Editor node.** Body-bearing blocks ride the generic `setuBlock` node — nothing new needed.
+2. **Editor node.** Body-bearing blocks ride the generic `quditoBlock` node — nothing new needed.
    Childless props-only blocks (most of Shape A) get a dumb **atom node** copied from the hero
    precedent (`apps/admin/src/editor/extensions/HeroBlock.tsx`): atom/draggable/selectable,
-   `mdAttrs`-only, rendering a shared React core from `@setu/blocks` (routing a childless block
-   through `setuBlock` round-trips with a phantom paragraph). Wire the tag↔node mapping in core's
+   `mdAttrs`-only, rendering a shared React core from `@qudito/blocks` (routing a childless block
+   through `quditoBlock` round-trips with a phantom paragraph). Wire the tag↔node mapping in core's
    `to-tiptap.ts` / `to-markdoc.ts` (childless emits self-closing `{% tag /%}`), and register the
    node in `Canvas.tsx`, `blocks.ts` (slash insert), and `useSelectedBlock.ts` (`INSPECTABLE` +
    `tagOf` — miss this and the inspector silently never opens; no existing test catches it). A
@@ -62,11 +62,11 @@ Also run the standing gates: security checklist if it fetches/embeds/parses anyt
    **browser-mode test** in `apps/admin/test-browser/` (jsdom will pass while the live editor
    loops).
 3. **Renderer.** `.astro` component using **global CSS** (a plain `.css` import, NOT a scoped
-   `<style>` — themes must see stable selectors). Class namespace: root `.setu-<block>` /
+   `<style>` — themes must see stable selectors). Class namespace: root `.qudito-<block>` /
    `.blk-<block>`, parts `.blk-<block>-<part>`. Read only the 21 contract tokens
    (`var(--accent)`, `--bg`, `--text`, `--green-soft`, `--r-md`, `--font-ui`, …) or block-locals
    `--blk-<block>-*` (locals keep inline fallbacks). Hardcoded colors: `#fff`/`#000` neutrals only.
-   Images render through `@setu/image-astro` (real srcset), never a bare `<img src>`.
+   Images render through `@qudito/image-astro` (real srcset), never a bare `<img src>`.
 4. **Width/breakout.** Blocks render inside the theme's measure column — a plain `max-width` does
    NOTHING. Wide/full uses the theme's `.align-wide`/`.align-full` bleed pattern
    (`width:100vw; margin-left:50%; transform:translateX(-50%)`), and that CSS lives in the
@@ -80,7 +80,7 @@ Also run the standing gates: security checklist if it fetches/embeds/parses anyt
    (the symptom otherwise: preview iframe crashes with `Cannot read properties of undefined
    (reading 'toString')` — real stack only in the preview window's browser console).
 6. **Tests.** Props/contract unit test beside the contract; token guard already enforces CSS
-   (`pnpm --filter @setu/blocks test`); render-smoke rides `pnpm --filter @setu/site test` (real
+   (`pnpm --filter @qudito/blocks test`); render-smoke rides `pnpm --filter @qudito/site test` (real
    `astro build`); round-trip: insert → publish → reopen must be byte-stable (`{% tag %}` survives
    `tiptapToMarkdoc`/`markdocToTiptap`); browser-mode test if step 2 went bespoke.
 7. **UAT (invoke `/uat`).** Slash-insert it (search by keyword, not just scrolling); operate every
@@ -93,7 +93,7 @@ Also run the standing gates: security checklist if it fetches/embeds/parses anyt
 |---|---|
 | Contract type + helpers | `packages/core/src/blocks/` (`defineBlock`, `BlockEditorMeta`, categories) |
 | Standard contracts | `packages/core/src/blocks/standard/` (`STANDARD_BLOCKS`) |
-| Standard renderers + CSS | `packages/blocks/src/` (exports like `@setu/blocks/button.astro`) |
+| Standard renderers + CSS | `packages/blocks/src/` (exports like `@qudito/blocks/button.astro`) |
 | Token vocabulary + defaults | `packages/blocks/src/tokens.ts` + `tokens.css` (single source) |
 | Token guard (CI) | `packages/blocks/test/token-contract.test.ts` |
 | Site-local blocks | repo-root `blocks/<tag>/{block.ts, <tag>.astro}` |
@@ -115,7 +115,7 @@ Also run the standing gates: security checklist if it fetches/embeds/parses anyt
 | Scoped `<style>` in the `.astro` | Theme override hatch (b) can't target it | Global `.css` with namespaced classes |
 | Breakout via `max-width` in block CSS | Visually inert; Full looks like Wide | Theme bleed pattern (step 4) |
 | Only jsdom tests for a bespoke node-view | Live editor loops/white-screens | Browser-mode test + `/uat` editor smoke |
-| Childless block routed through `setuBlock` | Phantom paragraph; non-self-closing round-trip drift | Atom node per the hero precedent (step 2) |
+| Childless block routed through `quditoBlock` | Phantom paragraph; non-self-closing round-trip drift | Atom node per the hero precedent (step 2) |
 | Node not in `useSelectedBlock` `INSPECTABLE`/`tagOf` | Inspector silently never opens — no crash, no failing test | Register it in the same commit as the extension; UAT step "click the block → rail opens" |
 | Skipping the reopen after publish | Round-trip drops attrs silently | Step 7 includes reopen |
 

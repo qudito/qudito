@@ -7,8 +7,8 @@ import {
   within
 } from '@testing-library/react'
 import type { ReactNode } from 'react'
-import { createMemoryDataPort } from '@setu/db-memory'
-import { createMemoryGitPort, type GitSeedFile } from '@setu/git-memory'
+import { createMemoryDataPort } from '@qudito/db-memory'
+import { createMemoryGitPort, type GitSeedFile } from '@qudito/git-memory'
 import { ActorProvider } from '../src/auth/actor'
 import { ServicesProvider, servicesFor } from '../src/data/store'
 import { NotificationProvider } from '../src/ui/notify'

@@ -22,8 +22,8 @@
  *   - a >20% shrink against the committed rubric.ts throws unless --allow-shrink is passed
  *
  * After a successful run, verify with:
- *   pnpm --filter @setu/core test -- health-rubric
- *   pnpm --filter @setu/core test -- health-audit
+ *   pnpm --filter @qudito/core test -- health-rubric
+ *   pnpm --filter @qudito/core test -- health-audit
  */
 
 import { readFileSync, writeFileSync } from 'node:fs'
@@ -111,7 +111,7 @@ async function mcpInit() {
   await mcpRequest('initialize', {
     protocolVersion: '2024-11-05',
     capabilities: {},
-    clientInfo: { name: 'setu-sync-health-rubric', version: '1.0.0' }
+    clientInfo: { name: 'qudito-sync-health-rubric', version: '1.0.0' }
   })
 }
 
@@ -242,7 +242,7 @@ function paraphrase(title, specDesc, _cat, _slug) {
 }
 
 // ---------------------------------------------------------------------------
-// Setu-specific rubric items (not in the specification.website checklist)
+// Qudito-specific rubric items (not in the specification.website checklist)
 // These are CMS-layer checks that the EVALUATORS in checks.ts reference.
 // They are APPENDED to the synced spec items on every re-run so they survive
 // future sync-health-rubric calls without manual editing of rubric.ts.
@@ -499,8 +499,8 @@ function generateRubricTs(specItems, extraItems, syncedAt) {
     }
   }
 
-  // Setu-specific items (not in the spec checklist) — always appended last
-  lines.push('  // --- Setu-specific (not in the spec checklist) ---')
+  // Qudito-specific items (not in the spec checklist) — always appended last
+  lines.push('  // --- Qudito-specific (not in the spec checklist) ---')
   for (const item of extraItems) {
     lines.push(serializeItem(item))
   }
@@ -511,14 +511,14 @@ function generateRubricTs(specItems, extraItems, syncedAt) {
 }
 
 // ---------------------------------------------------------------------------
-// Spec / Setu-specific split
+// Spec / Qudito-specific split
 // ---------------------------------------------------------------------------
 
-/** Append the Setu-specific items whose ids are NOT already in the spec, and report exactly which
+/** Append the Qudito-specific items whose ids are NOT already in the spec, and report exactly which
  *  ones were appended. The old code re-derived the split by slicing `EXTRA_ITEMS.length` off the
  *  tail unconditionally — so on the designed collision branch (an EXTRA_ITEMS id that now exists
  *  upstream) fewer items had been appended than the slice assumed, and genuine SPEC items were
- *  emitted under "Setu-specific (not in the spec checklist)" while the log reported a count that
+ *  emitted under "Qudito-specific (not in the spec checklist)" while the log reported a count that
  *  never happened (#816). Enforced by the "appendExtras returns the extras it ACTUALLY appended"
  *  test, whose collision case fails against the slice. */
 export function appendExtras(specItems, extras = EXTRA_ITEMS) {
@@ -603,7 +603,7 @@ async function main(argv = []) {
     process.exit(1)
   }
 
-  // Append Setu-specific items (they pass validation manually; ids must not collide with spec ids)
+  // Append Qudito-specific items (they pass validation manually; ids must not collide with spec ids)
   const {
     items: allItems,
     specItems,
@@ -615,7 +615,7 @@ async function main(argv = []) {
       `  [warn] EXTRA_ITEMS id "${id}" now exists in the spec — review and remove from EXTRA_ITEMS.`
     )
   console.log(
-    `  ✓ Appended ${extraItems.length} Setu-specific items → total ${allItems.length}`
+    `  ✓ Appended ${extraItems.length} Qudito-specific items → total ${allItems.length}`
   )
 
   let existingCount = 0
@@ -645,10 +645,10 @@ async function main(argv = []) {
 
   console.log(`  ✓ Written: ${RUBRIC_PATH}`)
   console.log(
-    `\nsync-health-rubric: done — ${allItems.length} items written to rubric.ts (${specItems.length} spec + ${extraItems.length} Setu-specific)`
+    `\nsync-health-rubric: done — ${allItems.length} items written to rubric.ts (${specItems.length} spec + ${extraItems.length} Qudito-specific)`
   )
   console.log(
-    '\nNext steps:\n  pnpm --filter @setu/core test -- health-rubric\n  pnpm --filter @setu/core test -- health-audit'
+    '\nNext steps:\n  pnpm --filter @qudito/core test -- health-rubric\n  pnpm --filter @qudito/core test -- health-audit'
   )
 }
 

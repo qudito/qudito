@@ -1,6 +1,6 @@
 import { mkdir, readFile, writeFile, rm, stat, readdir } from 'node:fs/promises'
 import { dirname, join, normalize, sep, isAbsolute, relative } from 'node:path'
-import type { StoragePort, StoredObject } from '@setu/core'
+import type { StoragePort, StoredObject } from '@qudito/core'
 import { isInsideRoot, rootOf } from './root'
 
 export interface LocalStorageOptions {

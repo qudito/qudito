@@ -8,7 +8,7 @@ import {
   type HealthState,
   type ProbeReport,
   type ProbeResponse
-} from '@setu/core'
+} from '@qudito/core'
 import { useServices, OWNER_AUTHOR } from '../data/store'
 import { useIndex } from '../data/index-store'
 import { useSettings } from '../data/settings-store'
@@ -16,7 +16,7 @@ import { apiFetch } from '../lib/api-fetch'
 import { loadHealthState, writeHealthRecord } from './health-state'
 import { loadCachedScan, saveCachedScan } from './scan-cache'
 
-const apiBase = import.meta.env.VITE_SETU_API ?? ''
+const apiBase = import.meta.env.VITE_QUDITO_API ?? ''
 
 export type ProbeState =
   | { status: 'idle' }

@@ -1,5 +1,5 @@
 /** Demo Data control plane (#513, epic #509) — the dev-only API the admin's
- *  Demo Data panel drives. Wraps the @setu/demo-data seed engine in the same
+ *  Demo Data panel drives. Wraps the @qudito/demo-data seed engine in the same
  *  async-job + status-polling shape the media reprocess route established
  *  (packages/core/src/reprocess/job.ts) — deliberately NOT SSE, per the #512
  *  design comment.
@@ -27,9 +27,13 @@ import { Hono } from 'hono'
 import { createMiddleware } from 'hono/factory'
 import { bodyLimit } from 'hono/body-limit'
 import { z } from 'zod'
-import { createAuthz, DEFAULT_ROLES } from '@setu/core'
-import type { Action, Actor } from '@setu/core'
-import type { RemoveSummary, SeedProgress, SeedSummary } from '@setu/demo-data'
+import { createAuthz, DEFAULT_ROLES } from '@qudito/core'
+import type { Action, Actor } from '@qudito/core'
+import type {
+  RemoveSummary,
+  SeedProgress,
+  SeedSummary
+} from '@qudito/demo-data'
 import { authMiddleware } from './auth/middleware'
 import type { ResolveActor } from './auth/resolve-actor'
 import { apiOnError } from './errors'
@@ -49,7 +53,7 @@ const DEMO_MAX_BYTES = 64 * 1024
 
 // ---------------------------------------------------------------------------
 // Engine seam — the real implementation (demo-wiring.ts) drives
-// @setu/demo-data + the fs/git reset primitives; tests inject fakes so no
+// @qudito/demo-data + the fs/git reset primitives; tests inject fakes so no
 // route test ever downloads, shells out, or touches sharp/sqlite.
 // ---------------------------------------------------------------------------
 
@@ -179,7 +183,7 @@ export interface DemoApiOptions {
   enabled: boolean
   resolveActor: ResolveActor
   /** The engine, or a lazy thunk so server.ts can defer loading
-   *  @setu/demo-data's module graph until the first demo request. */
+   *  @qudito/demo-data's module graph until the first demo request. */
   engine: DemoEngine | (() => Promise<DemoEngine>)
   /** Called after any job that changed content/media/users lands — server.ts
    *  refreshes the server-side content + media indexes here. */

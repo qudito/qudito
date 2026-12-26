@@ -16,7 +16,7 @@ const alignOf = (cell: TiptapNode): Align =>
  *  thing lost, which GFM genuinely cannot represent). A block image is handled
  *  separately (mapped to an inline image); childless atom tags ({% hero /%}, …) have no
  *  inline form at all and are the one shape a cell still cannot hold. */
-const CELL_UNWRAP = new Set(['callout', 'columns', 'column', 'setuBlock'])
+const CELL_UNWRAP = new Set(['callout', 'columns', 'column', 'quditoBlock'])
 
 /** Format a run of inline nodes as an escaped GFM cell fragment — the ORIGINAL
  *  single-paragraph path, kept byte-identical so existing tables are never rewritten.

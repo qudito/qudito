@@ -229,7 +229,7 @@ export function DeployControl() {
                   <span className="font-mono">
                     {status.deployedSha?.slice(0, 7)}
                   </span>
-                  ) is no longer in your content history, so Setu can't tell
+                  ) is no longer in your content history, so Qudito can't tell
                   which saved changes are live. This build republishes your
                   whole site from your current content. Saving to Git does not
                   update the live site on its own, so nothing you have saved is

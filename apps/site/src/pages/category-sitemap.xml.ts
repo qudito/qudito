@@ -1,5 +1,5 @@
 import type { APIContext } from 'astro'
-import { resolveMediaBase } from '@setu/image-astro'
+import { resolveMediaBase } from '@qudito/image-astro'
 import { loadSiteSettings } from '../lib/site-settings'
 import { loadSitemapEntries } from '../lib/sitemap-entries'
 import { collectSitemapSections, urlSitemapXml } from '../lib/sitemap'
@@ -11,7 +11,7 @@ export async function GET(context: APIContext) {
   const settings = loadSiteSettings()
   const siteUrl = context.site?.href ?? SITE_FALLBACK
   const mediaBase = resolveMediaBase(
-    import.meta.env.PUBLIC_SETU_MEDIA,
+    import.meta.env.PUBLIC_QUDITO_MEDIA,
     import.meta.env.DEV
   )
   const entries = await loadSitemapEntries()

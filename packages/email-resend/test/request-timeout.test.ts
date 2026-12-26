@@ -1,7 +1,7 @@
 import { describe, it, expect, afterEach, vi } from 'vitest'
 import { createServer, type Server, type Socket } from 'node:net'
 import { Resend } from 'resend'
-import type { EmailMessage } from '@setu/core'
+import type { EmailMessage } from '@qudito/core'
 import {
   createResendEmailAdapter,
   RESEND_REQUEST_TIMEOUT_DEFAULT

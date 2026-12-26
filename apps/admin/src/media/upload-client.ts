@@ -1,4 +1,4 @@
-import type { MediaRecord } from '@setu/core'
+import type { MediaRecord } from '@qudito/core'
 import { apiFetch } from '../lib/api-fetch'
 import { connectionError } from '../ui/error-message'
 import { MediaTransportError } from './media-client'

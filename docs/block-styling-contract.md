@@ -17,7 +17,7 @@ Block CSS reads a fixed, named vocabulary of CSS custom properties — never a r
 never an ad-hoc one-off variable name. A theme re-skins every block at once by overriding those
 same names in its own `:root`, and nothing else has to change. This is what keeps content
 portable across themes: the *contract* (the token names, what they mean, and the rule that a
-block may only read them) lives in `@setu/core`'s sibling package `@setu/blocks`, while the
+block may only read them) lives in `@qudito/core`'s sibling package `@qudito/blocks`, while the
 *renderer* — the actual look — is theme-owned. A post written today should look right under
 tomorrow's theme, and a theme author should be able to re-skin all 20+ blocks by touching one
 `:root` block, not by patching every block's CSS.
@@ -56,14 +56,14 @@ the base layer guarantees the name always resolves.
 
 **The layout axis (added #1296).** The two measures are what the shared width primitives
 (below) size against. They joined the contract when those primitives moved out of
-theme-default into `@setu/blocks/base.css`: base CSS may only read contract tokens, and the
+theme-default into `@qudito/blocks/base.css`: base CSS may only read contract tokens, and the
 breakout math cannot be written without them. A theme sets them; theme-default exposes
 `--measure-page` as the Customizer's "Content width". The editor canvas reads the active theme's
 published values for both (`apps/admin/src/editor/useThemeMeasure.ts`), falling back to these
 defaults.
 
 Names are unprefixed and shared by three consumers that must agree on them: block CSS
-(`@setu/blocks`), the editor canvas (`apps/admin`), and themes (`theme-default` and any custom
+(`@qudito/blocks`), the editor canvas (`apps/admin`), and themes (`theme-default` and any custom
 theme). That's the whole point — one name, three readers, no translation layer.
 
 ---
@@ -77,7 +77,7 @@ how often you'll actually reach for them:
 own `:root`, after importing the base layer. This is all `theme-default/theme.css` does:
 
 ```css
-@import '@setu/blocks/base.css';
+@import '@qudito/blocks/base.css';
 
 :root {
   --r-md: var(--radius-base);
@@ -90,17 +90,17 @@ Every block that reads `--r-md` or `--font-ui` re-skins automatically — no blo
 Most theming work should stop here.
 
 **(b) Target the namespaced classes.** Every block renders under a stable, namespaced class —
-`.setu-<block>` (e.g. `.setu-button`) or `.blk-<block>` (e.g. `.blk-callout`, `.blk-hero`), plus
+`.qudito-<block>` (e.g. `.qudito-button`) or `.blk-<block>` (e.g. `.blk-callout`, `.blk-hero`), plus
 block-local element classes like `.blk-hero-headline`. A theme can write CSS against these
 classes directly for a look the token vocabulary doesn't cover (a layout tweak, a breakout rule,
-a hover treatment) without forking the block — e.g. repeating `.setu-posts .setu-post-card__title`
+a hover treatment) without forking the block — e.g. repeating `.qudito-posts .qudito-post-card__title`
 after the base layer to restyle the post-card titles.
 
 **(c) Replace the renderer entirely.** A site can supply its own component + CSS for a given
 block tag in a site-local `blocks/<tag>/` folder (auto-discovered — see root `CLAUDE.md`),
 shadowing the core-shipped version outright. This is the escape hatch of last resort: it opts out
 of the shared contract for that one tag, so use it when a block needs to diverge structurally, not
-just cosmetically. Because the contract lives in `@setu/core`/`@setu/blocks` rather than being
+just cosmetically. Because the contract lives in `@qudito/core`/`@qudito/blocks` rather than being
 baked into any one theme, content written against a standard block tag stays portable even if a
 site later replaces the renderer — the Markdoc source doesn't change, only which component
 renders it.
@@ -109,7 +109,7 @@ renders it.
 on different mechanisms, not one uniform cascade:
 
 - **Tokens (hatch a) genuinely cascade.** `theme-default/theme.css` imports
-  `@setu/blocks/base.css` (which brings `tokens.css`) first, then its own `:root` block runs after — same-specificity CSS,
+  `@qudito/blocks/base.css` (which brings `tokens.css`) first, then its own `:root` block runs after — same-specificity CSS,
   later wins — so a theme's token overrides beat the base defaults, and `site.css` loads after
   `theme.css` for a further site-specific layer on top of that.
 - **A block's component + CSS (hatch c) is a full shadow, not a cascade.** A site-local
@@ -129,7 +129,7 @@ by the test guard below.
   `background: #4f46e5`. The only literal hex values a block may write are the neutrals `#fff` /
   `#ffffff` / `#000` / `#000000` — e.g. `callout.css`'s `.tone-slate` sets `color: #fff` on a dark
   computed fill, which isn't a brand color, it's a contrast neutral.
-- **Namespaced classes.** Root element gets `.setu-<block>` or `.blk-<block>`; internal parts get
+- **Namespaced classes.** Root element gets `.qudito-<block>` or `.blk-<block>`; internal parts get
   `.blk-<block>-<part>` (`.blk-hero-headline`, `.blk-hero-media`). This is what makes hatch (b)
   above possible — a theme has a stable selector to target.
 - **Global CSS, not Astro-scoped.** Block stylesheets are plain global `.css` files, not
@@ -154,8 +154,8 @@ by the test guard below.
   the widths with pane-relative rules (`apps/admin/src/styles/editor.css`) instead of viewport
   units — it was tried for the hero and had to be pulled back out.
 - **Post-card internals live in the base layer too.** `{% query %}`, `{% related %}` and a theme's
-  archive list render the same `.setu-post-card__*` markup; the card internals are written once in
-  `base.css` (scoped under `.setu-posts` so they out-specify a theme's `.prose a`), and each
+  archive list render the same `.qudito-post-card__*` markup; the card internals are written once in
+  `base.css` (scoped under `.qudito-posts` so they out-specify a theme's `.prose a`), and each
   consumer keeps only its grid/heading/pager chrome.
 - **`--blk-<block>-*` for block-local computed values.** Values that are derived per-instance
   from a prop (not part of the shared contract) get a block-scoped custom property name and are
@@ -169,7 +169,7 @@ by the test guard below.
 
 ## The base layer a theme loads
 
-`@setu/blocks/base.css` is the single stylesheet a theme imports first. It brings the token
+`@qudito/blocks/base.css` is the single stylesheet a theme imports first. It brings the token
 defaults (`tokens.css`), the Wide/Full width primitives for every width-capable block family
 (image, hero, gallery, video, embed, section), and the post-card internals. A theme sets
 `--measure-post` / `--measure-page` and the colour tokens and gets all of it; it implements none
@@ -215,13 +215,13 @@ Three things are deliberately out of scope for this contract, not oversights:
   spacing a theme-level knob.
 - **An auto-CSS `supports`-style generator.** Gutenberg's `supports` mechanism lets a block
   declare a themeable axis and have the framework auto-generate both editor controls and CSS.
-  Setu already auto-generates editor *controls* from a block's zod schema (the control registry).
+  Qudito already auto-generates editor *controls* from a block's zod schema (the control registry).
   Auto-generating *CSS* from declared axes is deferred — its only real payoff is an MCP agent
   that can introspect "this block is themeable on `accent`/`radius`" and act on it, and there's no
   MCP consumer yet. The forward hook is already in place: `BlockEditorMeta.style.themeable` (an
   array of `BlockStyleAxis` — `'accent' | 'surface' | 'text' | 'tone' | 'radius' | 'typography'`)
-  in `@setu/core`'s block contract type, carried as data today and not enforced at runtime.
-- **A `theme.json`-style config or Global-Styles GUI.** Setu theme authors are developers (or
+  in `@qudito/core`'s block contract type, carried as data today and not enforced at runtime.
+- **A `theme.json`-style config or Global-Styles GUI.** Qudito theme authors are developers (or
   AI agents) who edit theme CSS directly; a click-to-configure GUI is the wrong interface for
   that audience, not a missing feature.
 

@@ -1,11 +1,11 @@
-import type { DataPort, GitPort } from '@setu/core'
+import type { DataPort, GitPort } from '@qudito/core'
 import {
   parseContentPath,
   formatFrontmatterDate,
   newCid,
   entrySlugify,
   RESERVED_ENTRY_SLUG
-} from '@setu/core'
+} from '@qudito/core'
 
 /** Frontmatter a freshly-composed entry starts with. Stamped with a stable `cid` (survives a
  *  later slug rename — powers auto-301 redirects #252 / #389) and today's date so date-pattern
@@ -22,7 +22,7 @@ export function composeInitialMetadata(
  *  Single-sourced in core (rename/slug.ts) so the rename service refuses it too. */
 export const NEW_SLUG = RESERVED_ENTRY_SLUG
 
-/** Title → URL-safe slug. The implementation lives in @setu/core (`entrySlugify`,
+/** Title → URL-safe slug. The implementation lives in @qudito/core (`entrySlugify`,
  *  rename/slug.ts) so minting, rename validation, and auto-derive share ONE
  *  vocabulary; re-exported here to keep existing admin imports stable. */
 export const slugify = entrySlugify

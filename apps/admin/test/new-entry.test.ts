@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest'
-import { createMemoryDataPort } from '@setu/db-memory'
-import { createMemoryGitPort } from '@setu/git-memory'
-import { serializeMdoc } from '@setu/core'
-import type { DraftInput, TiptapDoc } from '@setu/core'
+import { createMemoryDataPort } from '@qudito/db-memory'
+import { createMemoryGitPort } from '@qudito/git-memory'
+import { serializeMdoc } from '@qudito/core'
+import type { DraftInput, TiptapDoc } from '@qudito/core'
 import { mintSlug, slugify, uniqueSlug } from '../src/editor/new-entry'
 
 const doc = (t: string): TiptapDoc => ({

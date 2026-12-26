@@ -2,7 +2,7 @@ import type { SiteSettings } from './types'
 
 export const DEFAULT_SETTINGS: SiteSettings = {
   general: {
-    title: 'Setu',
+    title: 'Qudito',
     tagline: '',
     description: '',
     timezone: 'UTC',

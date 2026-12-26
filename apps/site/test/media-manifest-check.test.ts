@@ -32,7 +32,7 @@ describe('countMediaImagePages (#1161)', () => {
     )
     expect(n).toBe(2)
   })
-  it('counts srcs under the configured PUBLIC_SETU_MEDIA base, ignoring a trailing slash', () => {
+  it('counts srcs under the configured PUBLIC_QUDITO_MEDIA base, ignoring a trailing slash', () => {
     expect(
       countMediaImagePages(
         ['<img src="https://cdn.example.test/media/2026/06/cat.jpg">'],
@@ -57,14 +57,14 @@ describe('mediaManifestProblem (#1161)', () => {
       dirExists: false,
       pages: 3
     })
-    expect(msg).toMatch(/SETU_MEDIA_DIR is not set/)
+    expect(msg).toMatch(/QUDITO_MEDIA_DIR is not set/)
     expect(msg).toMatch(/3 pages/)
     expect(msg).toMatch(/srcset/)
   })
   it('treats a blank value as unset', () => {
     expect(
       mediaManifestProblem({ mediaDir: '  ', dirExists: false, pages: 1 })
-    ).toMatch(/SETU_MEDIA_DIR is not set/)
+    ).toMatch(/QUDITO_MEDIA_DIR is not set/)
   })
   it('warns when the dir is set but does not exist', () => {
     expect(
@@ -103,12 +103,12 @@ describe('the mediaManifestCheck integration (#1161)', () => {
   it('warns (and does not throw) for a build that references /media/ without a manifest dir', async () => {
     const w = await run({}, distWith('<img src="/media/2026/06/cat.jpg">'))
     expect(w).toHaveLength(1)
-    expect(w[0]).toMatch(/SETU_MEDIA_DIR is not set/)
+    expect(w[0]).toMatch(/QUDITO_MEDIA_DIR is not set/)
   })
   it('says nothing when the manifest dir exists', async () => {
     const media = tmp('mmc-media-')
     const w = await run(
-      { SETU_MEDIA_DIR: media },
+      { QUDITO_MEDIA_DIR: media },
       distWith('<img src="/media/2026/06/cat.jpg">')
     )
     expect(w).toEqual([])

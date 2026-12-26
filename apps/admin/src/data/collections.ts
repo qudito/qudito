@@ -1,4 +1,4 @@
-import type { ResolvedControl } from '@setu/core'
+import type { ResolvedControl } from '@qudito/core'
 /** Pure helpers over the declared collection set (#253 increment C). Kept out of the
  *  provider so they can be unit-tested without React — see
  *  apps/admin/test/collections.test.ts. */

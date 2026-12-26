@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { normalizeTag } from '@setu/core'
+import { normalizeTag } from '@qudito/core'
 import { useIndex } from '../data/index-store'
 import { Combobox } from './Combobox'
 

@@ -2,7 +2,7 @@
 // Render an image node responsively. With a variant manifest (#4b) → <picture> (multi-format)
 // or <img srcset sizes width height> (single format); with LQIP → blur-up fade wrapper.
 // Without a manifest (external/non-image/manifest-less) → plain <img>, no wrapper.
-// The manifest is read from SETU_MEDIA_DIR at build time; URLs resolve against PUBLIC_SETU_MEDIA
+// The manifest is read from QUDITO_MEDIA_DIR at build time; URLs resolve against PUBLIC_QUDITO_MEDIA
 // (relative when unset in a prod build — never a baked-in localhost URL; see resolveMediaBase).
 import { manifestKeyFromSrc, loadManifest } from './lib/media-manifest'
 import { imageMarkup } from './lib/image-markup'
@@ -19,7 +19,7 @@ const { src = '', alt = '', title, sizes = '100vw', priority = false } = Astro.p
 const loading = priority ? 'eager' : 'lazy'
 // Only meaningful on the LCP image; omitted otherwise so ordinary images carry no extra hint.
 const fetchpriority = priority ? 'high' : undefined
-const base = resolveMediaBase(import.meta.env.PUBLIC_SETU_MEDIA, import.meta.env.DEV)
+const base = resolveMediaBase(import.meta.env.PUBLIC_QUDITO_MEDIA, import.meta.env.DEV)
 const resolveUrl = (s: string) => (!s || /^https?:\/\//i.test(s) ? s : s.startsWith('/') ? `${base}${s}` : s)
 
 const key = manifestKeyFromSrc(src)
@@ -41,7 +41,7 @@ const blur = a.lqip
   />
 ) : blur ? (
   /* Case 4: lqip present (single OR multi-format) — blur-up wrapper */
-  <span class="setu-img blk-blurup" style={blur}>
+  <span class="qudito-img blk-blurup" style={blur}>
     {a.sources ? (
       <picture>
         {a.sources.map((s) => <source type={s.type} srcset={s.srcset} sizes={a.sizes} />)}
@@ -72,14 +72,14 @@ const blur = a.lqip
 
 {/* Reveal blur-up images already `complete` (served from cache) where `load` won't re-fire.
     Emitted ONLY in the blur-up (LQIP) case — a plain image has nothing to reveal, so it keeps
-    Setu's zero-JS default; this reveal island ships only when LQIP is opted in ("JS for dreamers").
+    Qudito's zero-JS default; this reveal island ships only when LQIP is opted in ("JS for dreamers").
     Plain browser JS — this is an is:inline script shipped verbatim, so NO TypeScript here.
     Guarded to run its sweep once per page regardless of how many <Image>s emit it. */}
 {blur && (
   <script is:inline>
     (function () {
-      if (window.__setuBlurup) return;
-      window.__setuBlurup = 1;
+      if (window.__quditoBlurup) return;
+      window.__quditoBlurup = 1;
       function revealLoaded() {
         document.querySelectorAll('.blk-blurup > :is(img, picture > img)').forEach(function (img) {
           var wrapper = img.closest('.blk-blurup');

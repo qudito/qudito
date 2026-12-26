@@ -137,7 +137,7 @@ export function UserMenu() {
             </AlertDialogTitle>
             <AlertDialogDescription>
               You haven't set a password. If you sign out, you'll need a fresh
-              sign-in link from the machine running Setu (run{' '}
+              sign-in link from the machine running Qudito (run{' '}
               <code className="rounded bg-muted px-1 py-0.5 font-mono text-[0.8125rem] text-foreground">
                 pnpm auth:login-link
               </code>

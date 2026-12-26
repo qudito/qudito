@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 import { Hono } from 'hono'
-import type { Actor } from '@setu/core'
+import type { Actor } from '@qudito/core'
 import { authMiddleware } from '../src/auth/middleware'
 import { resolveLocalOwner } from '../src/auth/resolve-actor'
 import type { ResolveActor } from '../src/auth/resolve-actor'

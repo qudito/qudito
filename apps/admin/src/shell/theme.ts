@@ -9,7 +9,7 @@ export function toggleTheme(): 'light' | 'dark' {
   const next = currentTheme() === 'dark' ? 'light' : 'dark'
   document.documentElement.setAttribute('data-theme', next)
   try {
-    localStorage.setItem('setu-theme', next)
+    localStorage.setItem('qudito-theme', next)
   } catch {
     /* private mode */
   }

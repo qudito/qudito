@@ -4,10 +4,10 @@
 // secure cross-origin cookies, and real SMTP delivery — the exact class of thing `pnpm dev`
 // cannot exercise (it runs dev servers, plain http, and the console email adapter):
 //
-//   https://setu.localhost           the production-built Astro site (Caddy file_server)
-//   https://admin.setu.localhost     the production-built admin SPA  (Caddy file_server)
-//   https://api.setu.localhost       the api in self-hosted posture  (Caddy reverse_proxy)
-//   https://mailpit.setu.localhost   Mailpit's web UI                (Caddy reverse_proxy)
+//   https://qudito.localhost           the production-built Astro site (Caddy file_server)
+//   https://admin.qudito.localhost     the production-built admin SPA  (Caddy file_server)
+//   https://api.qudito.localhost       the api in self-hosted posture  (Caddy reverse_proxy)
+//   https://mailpit.qudito.localhost   Mailpit's web UI                (Caddy reverse_proxy)
 //
 // Two brew-installable binaries (caddy + mailpit), no Docker. Caddy's built-in local CA issues
 // the certificates; `*.localhost` resolves to loopback natively in every modern browser, so
@@ -59,7 +59,7 @@ const SANDBOX_NAME = 'staging'
  *  which another tool on this machine may already hold. Caddy fronts 443 (+80 for the
  *  http→https redirect). Enforced by the port test in scripts/staging.test.mjs. */
 export const STAGING_PORTS = {
-  /** api's internal loopback port; the public face is https://api.setu.localhost */
+  /** api's internal loopback port; the public face is https://api.qudito.localhost */
   api: 4460,
   /** mailpit SMTP sink (loopback only) */
   smtp: 11026,
@@ -69,28 +69,28 @@ export const STAGING_PORTS = {
 
 /** The four origins from #869, on the default front port. Subdomains, deliberately — distinct
  *  origins force the honest problems (Secure/SameSite cookies, CORS allowlist,
- *  SETU_ADMIN_ORIGIN) that only surface on real deployments today. */
+ *  QUDITO_ADMIN_ORIGIN) that only surface on real deployments today. */
 export const STAGING_ORIGINS = {
-  site: 'https://setu.localhost',
-  admin: 'https://admin.setu.localhost',
-  api: 'https://api.setu.localhost',
-  mailpit: 'https://mailpit.setu.localhost'
+  site: 'https://qudito.localhost',
+  admin: 'https://admin.qudito.localhost',
+  api: 'https://api.qudito.localhost',
+  mailpit: 'https://mailpit.qudito.localhost'
 }
 
 /** The origins for a given overlay: on the default `:443` they are STAGING_ORIGINS verbatim;
- *  with `SETU_STAGING_HTTPS_PORT` overridden (another stack — Docker Desktop, DDEV — may own
+ *  with `QUDITO_STAGING_HTTPS_PORT` overridden (another stack — Docker Desktop, DDEV — may own
  *  443/80 on this machine) every origin gains the explicit port suffix. Derived, never
  *  auto-fallen-back-to: the origins are BAKED into the admin/site builds, so a port that
  *  changed silently between runs would desync builds from the proxy. Enforced by the
  *  stagingOriginsFor tests in scripts/staging.test.mjs. */
 export function stagingOriginsFor(overlay) {
-  const httpsPort = overlay.SETU_STAGING_HTTPS_PORT ?? '443'
+  const httpsPort = overlay.QUDITO_STAGING_HTTPS_PORT ?? '443'
   const suffix = httpsPort === '443' ? '' : `:${httpsPort}`
   return {
-    site: `https://setu.localhost${suffix}`,
-    admin: `https://admin.setu.localhost${suffix}`,
-    api: `https://api.setu.localhost${suffix}`,
-    mailpit: `https://mailpit.setu.localhost${suffix}`
+    site: `https://qudito.localhost${suffix}`,
+    admin: `https://admin.qudito.localhost${suffix}`,
+    api: `https://api.qudito.localhost${suffix}`,
+    mailpit: `https://mailpit.qudito.localhost${suffix}`
   }
 }
 
@@ -99,7 +99,7 @@ export function stagingOriginsFor(overlay) {
  *  plus the two app dist dirs the production builds land in. */
 export function stagingPaths(root) {
   const sandbox = path.join(root, '.content-sandbox', SANDBOX_NAME)
-  const runtimeDir = path.join(sandbox, '.setu', 'staging')
+  const runtimeDir = path.join(sandbox, '.qudito', 'staging')
   return {
     sandbox,
     runtimeDir,
@@ -123,20 +123,20 @@ export { parseDotenv }
  *  - a from-address (not sensitive — without one the api keeps email disabled, #364);
  *  - Cloudflare's public always-pass Turnstile TEST pair (#868 — documentation values, not
  *    secrets; the api boot line flags them loudly as TEST KEYS).
- *  No SETU_AUTH_SECRET here: that is generated per sandbox at start (never tracked). */
+ *  No QUDITO_AUTH_SECRET here: that is generated per sandbox at start (never tracked). */
 function stagingDefaults() {
   return {
-    SETU_EMAIL_ADAPTER: 'smtp',
-    SETU_SMTP_HOST: '127.0.0.1',
-    SETU_SMTP_PORT: String(STAGING_PORTS.smtp),
-    SETU_FORMS_NOTIFY_FROM: 'staging@setu.localhost',
-    SETU_CAPTCHA_PROVIDER: 'turnstile',
-    SETU_TURNSTILE_SITE_KEY: '1x00000000000000000000AA',
-    SETU_TURNSTILE_SECRET: '1x0000000000000000000000000000000AA',
+    QUDITO_EMAIL_ADAPTER: 'smtp',
+    QUDITO_SMTP_HOST: '127.0.0.1',
+    QUDITO_SMTP_PORT: String(STAGING_PORTS.smtp),
+    QUDITO_FORMS_NOTIFY_FROM: 'staging@qudito.localhost',
+    QUDITO_CAPTCHA_PROVIDER: 'turnstile',
+    QUDITO_TURNSTILE_SITE_KEY: '1x00000000000000000000AA',
+    QUDITO_TURNSTILE_SECRET: '1x0000000000000000000000000000000AA',
     // Caddy's front ports. Defaults are the real thing (clean port-less origins); override
     // in .env when another stack (Docker Desktop, DDEV, a local nginx) owns 443/80.
-    SETU_STAGING_HTTPS_PORT: '443',
-    SETU_STAGING_HTTP_PORT: '80'
+    QUDITO_STAGING_HTTPS_PORT: '443',
+    QUDITO_STAGING_HTTP_PORT: '80'
   }
 }
 
@@ -160,15 +160,18 @@ function assertValidPort(name, value) {
  *  starts (see assertValidPort above). */
 export function stagingOverlay(dotenv) {
   const overlay = { ...stagingDefaults(), ...dotenv }
-  assertValidPort('SETU_STAGING_HTTPS_PORT', overlay.SETU_STAGING_HTTPS_PORT)
-  assertValidPort('SETU_STAGING_HTTP_PORT', overlay.SETU_STAGING_HTTP_PORT)
+  assertValidPort(
+    'QUDITO_STAGING_HTTPS_PORT',
+    overlay.QUDITO_STAGING_HTTPS_PORT
+  )
+  assertValidPort('QUDITO_STAGING_HTTP_PORT', overlay.QUDITO_STAGING_HTTP_PORT)
   return overlay
 }
 
-/** The api process env: self-hosted posture (NO SETU_MODE=local — config.ts fails closed to
+/** The api process env: self-hosted posture (NO QUDITO_MODE=local — config.ts fails closed to
  *  'self-hosted'; NODE_ENV=production locks the prod-only branches), the staging sandbox as the
  *  content repo, mailpit as the SMTP target, and the cross-origin cookie contract
- *  (SETU_BASE_URL / SETU_ADMIN_ORIGIN / SETU_TRUSTED_ORIGINS — explicit origins, never a
+ *  (QUDITO_BASE_URL / QUDITO_ADMIN_ORIGIN / QUDITO_TRUSTED_ORIGINS — explicit origins, never a
  *  wildcard). Also carries the site-build vars so an admin-triggered Deploy rebuild
  *  (deploy-wiring.ts's makeBuildRunner passes this env through) rebuilds the SAME site Caddy
  *  serves. Every claim here is enforced by the apiEnvFor tests in scripts/staging.test.mjs. */
@@ -177,19 +180,19 @@ export function apiEnvFor({ root, overlay, secret }) {
   const origins = stagingOriginsFor(overlay)
   return {
     NODE_ENV: 'production',
-    SETU_API_PORT: String(STAGING_PORTS.api),
-    SETU_REPO_DIR: p.sandbox,
-    SETU_MEDIA_DIR: path.join(p.sandbox, '.setu', 'uploads'),
-    SETU_MEDIA_PUBLIC_URL: `${origins.api}/media`,
-    SETU_BASE_URL: origins.api,
-    SETU_ADMIN_ORIGIN: origins.admin,
-    SETU_TRUSTED_ORIGINS: origins.site,
-    SETU_AUTH_SECRET: secret,
+    QUDITO_API_PORT: String(STAGING_PORTS.api),
+    QUDITO_REPO_DIR: p.sandbox,
+    QUDITO_MEDIA_DIR: path.join(p.sandbox, '.qudito', 'uploads'),
+    QUDITO_MEDIA_PUBLIC_URL: `${origins.api}/media`,
+    QUDITO_BASE_URL: origins.api,
+    QUDITO_ADMIN_ORIGIN: origins.admin,
+    QUDITO_TRUSTED_ORIGINS: origins.site,
+    QUDITO_AUTH_SECRET: secret,
     // Deploy-rebuild parity (site build env, flowing through makeBuildRunner):
-    SETU_CONTENT_DIR: path.join(p.sandbox, 'content'),
-    SETU_SITE_URL: origins.site,
-    SETU_API_URL: origins.api,
-    PUBLIC_SETU_MEDIA: origins.api,
+    QUDITO_CONTENT_DIR: path.join(p.sandbox, 'content'),
+    QUDITO_SITE_URL: origins.site,
+    QUDITO_API_URL: origins.api,
+    PUBLIC_QUDITO_MEDIA: origins.api,
     ...overlay
   }
 }
@@ -199,8 +202,8 @@ export function apiEnvFor({ root, overlay, secret }) {
 export function adminBuildEnvFor(overlay) {
   const origins = stagingOriginsFor(overlay)
   return {
-    VITE_SETU_API: origins.api,
-    VITE_SETU_SITE: origins.site,
+    VITE_QUDITO_API: origins.api,
+    VITE_QUDITO_SITE: origins.site,
     ...overlay
   }
 }
@@ -211,20 +214,20 @@ export function adminBuildEnvFor(overlay) {
 export function siteBuildEnvFor({ root, overlay }) {
   const p = stagingPaths(root)
   const captcha =
-    overlay.SETU_CAPTCHA_PROVIDER === 'turnstile' &&
-    overlay.SETU_TURNSTILE_SITE_KEY
+    overlay.QUDITO_CAPTCHA_PROVIDER === 'turnstile' &&
+    overlay.QUDITO_TURNSTILE_SITE_KEY
       ? {
           PUBLIC_CAPTCHA_PROVIDER: 'turnstile',
-          PUBLIC_CAPTCHA_SITE_KEY: overlay.SETU_TURNSTILE_SITE_KEY
+          PUBLIC_CAPTCHA_SITE_KEY: overlay.QUDITO_TURNSTILE_SITE_KEY
         }
       : {}
   const origins = stagingOriginsFor(overlay)
   return {
-    SETU_CONTENT_DIR: path.join(p.sandbox, 'content'),
-    SETU_SITE_URL: origins.site,
-    SETU_API_URL: origins.api,
-    PUBLIC_SETU_MEDIA: origins.api,
-    PUBLIC_SETU_API_BASE: origins.api,
+    QUDITO_CONTENT_DIR: path.join(p.sandbox, 'content'),
+    QUDITO_SITE_URL: origins.site,
+    QUDITO_API_URL: origins.api,
+    PUBLIC_QUDITO_MEDIA: origins.api,
+    PUBLIC_QUDITO_API_BASE: origins.api,
     ...captcha,
     ...overlay
   }
@@ -240,8 +243,8 @@ export function caddyfileFor(paths, overlay = stagingOverlay({})) {
   // bind, so a custom front port changes ONE place and every site follows.
   const host = (origin) => origin.replace('https://', '').replace(/:\d+$/, '')
   const origins = stagingOriginsFor(overlay)
-  const httpsPort = overlay.SETU_STAGING_HTTPS_PORT ?? '443'
-  const httpPort = overlay.SETU_STAGING_HTTP_PORT ?? '80'
+  const httpsPort = overlay.QUDITO_STAGING_HTTPS_PORT ?? '443'
+  const httpPort = overlay.QUDITO_STAGING_HTTP_PORT ?? '80'
   const portLines =
     httpsPort === '443' && httpPort === '80'
       ? ''
@@ -305,7 +308,7 @@ export function devServerRefusal(siteDir, pidOf = astroDevPid) {
 export function stagingMarkers(paths) {
   return {
     mailpit: paths.mailpitDb,
-    api: '@setu/api',
+    api: '@qudito/api',
     caddy: paths.caddyfile,
     staging: 'staging.mjs'
   }
@@ -392,7 +395,7 @@ function readPidsFile(pidsFile) {
 }
 
 function ensureAuthSecret(paths, overlay) {
-  if (overlay.SETU_AUTH_SECRET) return overlay.SETU_AUTH_SECRET
+  if (overlay.QUDITO_AUTH_SECRET) return overlay.QUDITO_AUTH_SECRET
   if (existsSync(paths.authSecretFile)) {
     const existing = readFileSync(paths.authSecretFile, 'utf8').trim()
     if (existing !== '') return existing
@@ -507,8 +510,8 @@ async function start() {
   // Port preflight — report, never kill (that is staging:stop's job, and only for OUR pids).
   // The Caddy front ports get a tailored message: 443/80 being owned by another stack
   // (Docker Desktop, DDEV, a local nginx) is common, and the fix is a .env line, not a kill.
-  const httpsPort = Number(overlay.SETU_STAGING_HTTPS_PORT ?? '443')
-  const httpPort = Number(overlay.SETU_STAGING_HTTP_PORT ?? '80')
+  const httpsPort = Number(overlay.QUDITO_STAGING_HTTPS_PORT ?? '443')
+  const httpPort = Number(overlay.QUDITO_STAGING_HTTP_PORT ?? '80')
   for (const [name, port, isFront] of [
     ['api', STAGING_PORTS.api, false],
     ['mailpit smtp', STAGING_PORTS.smtp, false],
@@ -526,8 +529,8 @@ async function start() {
         console.error(
           'staging: if another stack permanently owns 443/80 on this machine, pick free front ' +
             'ports in .env instead, e.g.:\n' +
-            '  SETU_STAGING_HTTPS_PORT=8443\n  SETU_STAGING_HTTP_PORT=8480\n' +
-            'The staging origins then carry the port suffix (https://admin.setu.localhost:8443).'
+            '  QUDITO_STAGING_HTTPS_PORT=8443\n  QUDITO_STAGING_HTTP_PORT=8480\n' +
+            'The staging origins then carry the port suffix (https://admin.qudito.localhost:8443).'
         )
       process.exit(1)
     }
@@ -545,8 +548,12 @@ async function start() {
   const secret = ensureAuthSecret(paths, overlay)
 
   // Production builds, staging origins baked in.
-  runBuild('admin SPA', '@setu/admin', adminBuildEnvFor(overlay))
-  runBuild('site', '@setu/site', siteBuildEnvFor({ root: REPO_ROOT, overlay }))
+  runBuild('admin SPA', '@qudito/admin', adminBuildEnvFor(overlay))
+  runBuild(
+    'site',
+    '@qudito/site',
+    siteBuildEnvFor({ root: REPO_ROOT, overlay })
+  )
 
   writeFileSync(paths.caddyfile, caddyfileFor(paths, overlay))
 
@@ -622,7 +629,7 @@ async function start() {
     launch({
       name: 'api',
       file: 'pnpm',
-      args: ['--filter', '@setu/api', 'start'],
+      args: ['--filter', '@qudito/api', 'start'],
       cwd: REPO_ROOT,
       env: {
         ...process.env,

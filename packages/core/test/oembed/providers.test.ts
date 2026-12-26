@@ -168,7 +168,7 @@ describe('oembedEndpoint — builds the fixed provider endpoint (never the user 
     const p = OEMBED_PROVIDERS.find((x) => x.name === 'videopress')!
     const ep = new URL(oembedEndpoint(p, 'https://videopress.com/v/abc12345'))
     expect(ep.host).toBe('public-api.wordpress.com')
-    expect(ep.searchParams.get('for')).toBe('setu')
+    expect(ep.searchParams.get('for')).toBe('qudito')
     expect(ep.searchParams.get('url')).toBe('https://videopress.com/v/abc12345')
     expect(ep.searchParams.get('format')).toBe('json')
   })

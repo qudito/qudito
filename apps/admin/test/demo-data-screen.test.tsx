@@ -122,7 +122,7 @@ const renderScreen = () =>
 
 beforeEach(() => {
   vi.stubEnv('DEV', true)
-  vi.stubEnv('VITE_SETU_API', 'http://api.test')
+  vi.stubEnv('VITE_QUDITO_API', 'http://api.test')
   fetchMock.mockReset()
 })
 afterEach(() => {
@@ -131,7 +131,7 @@ afterEach(() => {
 
 describe('environment gating', () => {
   it('shows an honest message instead of the panel when the dev API env is missing', () => {
-    vi.stubEnv('VITE_SETU_API', '')
+    vi.stubEnv('VITE_QUDITO_API', '')
     renderScreen()
     expect(screen.getByText(/Demo data needs the dev API/)).toBeInTheDocument()
     expect(fetchMock).not.toHaveBeenCalled()
@@ -321,12 +321,12 @@ describe('seeding', () => {
         seedSummary: {
           users: [
             {
-              email: 'demo-admin-1@demo.setu.test',
+              email: 'demo-admin-1@demo.qudito.test',
               role: 'admin',
               password: 'pw-abc'
             },
             {
-              email: 'demo-author-1@demo.setu.test',
+              email: 'demo-author-1@demo.qudito.test',
               role: 'author',
               password: null
             }
@@ -373,7 +373,7 @@ describe('seeding', () => {
         seedSummary: {
           users: [
             {
-              email: 'demo-admin-1@demo.setu.test',
+              email: 'demo-admin-1@demo.qudito.test',
               role: 'admin',
               password: 'pw-old'
             }

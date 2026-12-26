@@ -7,7 +7,7 @@ import type { StandardBlock } from './types'
  *  `published !== false` is the ONLY published-ness signal), a fraction of the knobs. */
 export const latestPostsBlock: StandardBlock = {
   tag: 'latest-posts',
-  renderer: '@setu/blocks/latest-posts.astro',
+  renderer: '@qudito/blocks/latest-posts.astro',
   contract: defineBlock({
     props: z.object({
       // Bounds live in the contract so the inspector input enforces them; the

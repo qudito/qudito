@@ -92,7 +92,7 @@ describe('buildEmailStatus', () => {
   })
 
   it('smtpConfigured is selection-INDEPENDENT (#890): the picker must say whether SMTP could be chosen', () => {
-    const env = { SETU_SMTP_HOST: '127.0.0.1', SETU_SMTP_PORT: '25' }
+    const env = { QUDITO_SMTP_HOST: '127.0.0.1', QUDITO_SMTP_PORT: '25' }
     // Selection is resend, yet smtp usability must still be reported for the dropdown.
     const s = buildEmailStatus(
       { from: from(), transport: transport() },
@@ -106,12 +106,12 @@ describe('buildEmailStatus', () => {
     const broken = transport({
       selected: 'smtp',
       effective: 'console',
-      problem: 'SETU_SMTP_PORT is not a number'
+      problem: 'QUDITO_SMTP_PORT is not a number'
     })
     expect(
       buildEmailStatus({ from: from(), transport: broken }, ctx()).secrets
         .smtpProblem
-    ).toBe('SETU_SMTP_PORT is not a number')
+    ).toBe('QUDITO_SMTP_PORT is not a number')
     expect(
       buildEmailStatus(
         { from: from(), transport: transport({ problem: 'irrelevant' }) },

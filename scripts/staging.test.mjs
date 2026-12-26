@@ -23,7 +23,7 @@ import {
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const repoRoot = path.resolve(__dirname, '..')
 
-const ROOT = '/Users/dev/setu'
+const ROOT = '/Users/dev/qudito'
 const SECRET = 'unit-test-secret'
 
 // ---------------------------------------------------------------------------
@@ -52,10 +52,10 @@ test('staging ports avoid every other lane the repo uses', () => {
 
 test('staging origins are the four subdomain HTTPS origins from #869', () => {
   assert.deepEqual(STAGING_ORIGINS, {
-    site: 'https://setu.localhost',
-    admin: 'https://admin.setu.localhost',
-    api: 'https://api.setu.localhost',
-    mailpit: 'https://mailpit.setu.localhost'
+    site: 'https://qudito.localhost',
+    admin: 'https://admin.qudito.localhost',
+    api: 'https://api.qudito.localhost',
+    mailpit: 'https://mailpit.qudito.localhost'
   })
 })
 
@@ -64,30 +64,30 @@ test('stagingOriginsFor is STAGING_ORIGINS verbatim on the default front port', 
 })
 
 test('stagingOriginsFor adds the port suffix when 443 is overridden (Docker/DDEV machines)', () => {
-  const overlay = stagingOverlay({ SETU_STAGING_HTTPS_PORT: '8443' })
+  const overlay = stagingOverlay({ QUDITO_STAGING_HTTPS_PORT: '8443' })
   assert.deepEqual(stagingOriginsFor(overlay), {
-    site: 'https://setu.localhost:8443',
-    admin: 'https://admin.setu.localhost:8443',
-    api: 'https://api.setu.localhost:8443',
-    mailpit: 'https://mailpit.setu.localhost:8443'
+    site: 'https://qudito.localhost:8443',
+    admin: 'https://admin.qudito.localhost:8443',
+    api: 'https://api.qudito.localhost:8443',
+    mailpit: 'https://mailpit.qudito.localhost:8443'
   })
 })
 
 test('a front-port override flows into api env, build envs, and Caddyfile together', () => {
   const overlay = stagingOverlay({
-    SETU_STAGING_HTTPS_PORT: '8443',
-    SETU_STAGING_HTTP_PORT: '8480'
+    QUDITO_STAGING_HTTPS_PORT: '8443',
+    QUDITO_STAGING_HTTP_PORT: '8480'
   })
   const api = apiEnvFor({ root: ROOT, overlay, secret: SECRET })
-  assert.equal(api.SETU_ADMIN_ORIGIN, 'https://admin.setu.localhost:8443')
-  assert.equal(api.SETU_BASE_URL, 'https://api.setu.localhost:8443')
+  assert.equal(api.QUDITO_ADMIN_ORIGIN, 'https://admin.qudito.localhost:8443')
+  assert.equal(api.QUDITO_BASE_URL, 'https://api.qudito.localhost:8443')
   const admin = adminBuildEnvFor(overlay)
-  assert.equal(admin.VITE_SETU_API, 'https://api.setu.localhost:8443')
+  assert.equal(admin.VITE_QUDITO_API, 'https://api.qudito.localhost:8443')
   const caddy = caddyfileFor(stagingPaths(ROOT), overlay)
   assert.ok(caddy.includes('https_port 8443'))
   assert.ok(caddy.includes('http_port 8480'))
   // Addresses stay bare hostnames — the global ports decide where they bind.
-  assert.ok(caddy.includes('admin.setu.localhost {'))
+  assert.ok(caddy.includes('admin.qudito.localhost {'))
 })
 
 test('the default Caddyfile sets no port overrides (clean 443/80)', () => {
@@ -131,16 +131,16 @@ test('parseDotenv performs no expansion — values are literal', () => {
 
 test('stagingOverlay ships complete zero-secret defaults', () => {
   const o = stagingOverlay({})
-  assert.equal(o.SETU_EMAIL_ADAPTER, 'smtp')
-  assert.equal(o.SETU_SMTP_HOST, '127.0.0.1')
-  assert.equal(o.SETU_SMTP_PORT, String(STAGING_PORTS.smtp))
-  assert.equal(o.SETU_FORMS_NOTIFY_FROM, 'staging@setu.localhost')
+  assert.equal(o.QUDITO_EMAIL_ADAPTER, 'smtp')
+  assert.equal(o.QUDITO_SMTP_HOST, '127.0.0.1')
+  assert.equal(o.QUDITO_SMTP_PORT, String(STAGING_PORTS.smtp))
+  assert.equal(o.QUDITO_FORMS_NOTIFY_FROM, 'staging@qudito.localhost')
   // Cloudflare's public always-pass Turnstile test pair (see apps/api/README.md, #868).
-  assert.equal(o.SETU_CAPTCHA_PROVIDER, 'turnstile')
-  assert.equal(o.SETU_TURNSTILE_SITE_KEY, '1x00000000000000000000AA')
-  assert.equal(o.SETU_TURNSTILE_SECRET, '1x0000000000000000000000000000000AA')
+  assert.equal(o.QUDITO_CAPTCHA_PROVIDER, 'turnstile')
+  assert.equal(o.QUDITO_TURNSTILE_SITE_KEY, '1x00000000000000000000AA')
+  assert.equal(o.QUDITO_TURNSTILE_SECRET, '1x0000000000000000000000000000000AA')
   // Never a baked-in auth secret: it is generated per sandbox at start time.
-  assert.equal(o.SETU_AUTH_SECRET, undefined)
+  assert.equal(o.QUDITO_AUTH_SECRET, undefined)
 })
 
 // Finding 1 (#884 review, the #815 mechanism): an unvalidated front port from .env would sail
@@ -149,45 +149,45 @@ test('stagingOverlay ships complete zero-secret defaults', () => {
 // the garbage in. The overlay must refuse loudly, naming the value, before anything runs.
 test('stagingOverlay refuses a NaN-typo front port, naming the value', () => {
   assert.throws(
-    () => stagingOverlay({ SETU_STAGING_HTTPS_PORT: '517e' }),
+    () => stagingOverlay({ QUDITO_STAGING_HTTPS_PORT: '517e' }),
     /517e/
   )
 })
 
 test('stagingOverlay refuses out-of-range front ports', () => {
-  assert.throws(() => stagingOverlay({ SETU_STAGING_HTTPS_PORT: '0' }), /"0"/)
+  assert.throws(() => stagingOverlay({ QUDITO_STAGING_HTTPS_PORT: '0' }), /"0"/)
   assert.throws(
-    () => stagingOverlay({ SETU_STAGING_HTTP_PORT: '70000' }),
+    () => stagingOverlay({ QUDITO_STAGING_HTTP_PORT: '70000' }),
     /70000/
   )
 })
 
 test('stagingOverlay refuses injection-shaped front ports before they reach the Caddyfile', () => {
   assert.throws(() =>
-    stagingOverlay({ SETU_STAGING_HTTPS_PORT: '8443 } malicious {' })
+    stagingOverlay({ QUDITO_STAGING_HTTPS_PORT: '8443 } malicious {' })
   )
   assert.throws(() =>
-    stagingOverlay({ SETU_STAGING_HTTP_PORT: '80\n} evil {' })
+    stagingOverlay({ QUDITO_STAGING_HTTP_PORT: '80\n} evil {' })
   )
 })
 
 test('stagingOverlay accepts valid overridden front ports', () => {
   const o = stagingOverlay({
-    SETU_STAGING_HTTPS_PORT: '8443',
-    SETU_STAGING_HTTP_PORT: '8480'
+    QUDITO_STAGING_HTTPS_PORT: '8443',
+    QUDITO_STAGING_HTTP_PORT: '8480'
   })
-  assert.equal(o.SETU_STAGING_HTTPS_PORT, '8443')
-  assert.equal(o.SETU_STAGING_HTTP_PORT, '8480')
+  assert.equal(o.QUDITO_STAGING_HTTPS_PORT, '8443')
+  assert.equal(o.QUDITO_STAGING_HTTP_PORT, '8480')
 })
 
 test('stagingOverlay lets .env override any default', () => {
   const o = stagingOverlay({
-    SETU_SMTP_PORT: '2025',
-    SETU_CAPTCHA_PROVIDER: ''
+    QUDITO_SMTP_PORT: '2025',
+    QUDITO_CAPTCHA_PROVIDER: ''
   })
-  assert.equal(o.SETU_SMTP_PORT, '2025')
-  assert.equal(o.SETU_CAPTCHA_PROVIDER, '')
-  assert.equal(o.SETU_EMAIL_ADAPTER, 'smtp') // untouched defaults survive
+  assert.equal(o.QUDITO_SMTP_PORT, '2025')
+  assert.equal(o.QUDITO_CAPTCHA_PROVIDER, '')
+  assert.equal(o.QUDITO_EMAIL_ADAPTER, 'smtp') // untouched defaults survive
 })
 
 // ---------------------------------------------------------------------------
@@ -213,9 +213,9 @@ test('apiEnvFor wires the self-hosted posture: no local mode, prod NODE_ENV', ()
     overlay: stagingOverlay({}),
     secret: SECRET
   })
-  assert.equal(env.SETU_MODE, undefined) // fails closed to self-hosted in config.ts
+  assert.equal(env.QUDITO_MODE, undefined) // fails closed to self-hosted in config.ts
   assert.equal(env.NODE_ENV, 'production')
-  assert.equal(env.SETU_AUTH_SECRET, SECRET)
+  assert.equal(env.QUDITO_AUTH_SECRET, SECRET)
 })
 
 test('apiEnvFor wires the cross-origin cookie contract the issue exists for', () => {
@@ -224,11 +224,11 @@ test('apiEnvFor wires the cross-origin cookie contract the issue exists for', ()
     overlay: stagingOverlay({}),
     secret: SECRET
   })
-  assert.equal(env.SETU_BASE_URL, STAGING_ORIGINS.api)
-  assert.equal(env.SETU_ADMIN_ORIGIN, STAGING_ORIGINS.admin)
+  assert.equal(env.QUDITO_BASE_URL, STAGING_ORIGINS.api)
+  assert.equal(env.QUDITO_ADMIN_ORIGIN, STAGING_ORIGINS.admin)
   // The built site's own origin (forms fetch from site pages) — an explicit
   // allowlist entry, exactly like a real VPS deploy. Never a wildcard.
-  assert.equal(env.SETU_TRUSTED_ORIGINS, STAGING_ORIGINS.site)
+  assert.equal(env.QUDITO_TRUSTED_ORIGINS, STAGING_ORIGINS.site)
   assert.ok(!JSON.stringify(env).includes('*'), 'no wildcard origins')
 })
 
@@ -239,14 +239,14 @@ test('apiEnvFor points the api at the staging sandbox and mailpit', () => {
     secret: SECRET
   })
   const sandbox = path.join(ROOT, '.content-sandbox', 'staging')
-  assert.equal(env.SETU_REPO_DIR, sandbox)
-  assert.equal(env.SETU_MEDIA_DIR, path.join(sandbox, '.setu', 'uploads'))
-  assert.equal(env.SETU_MEDIA_PUBLIC_URL, `${STAGING_ORIGINS.api}/media`)
-  assert.equal(env.SETU_API_PORT, String(STAGING_PORTS.api))
-  assert.equal(env.SETU_EMAIL_ADAPTER, 'smtp')
-  assert.equal(env.SETU_SMTP_HOST, '127.0.0.1')
-  assert.equal(env.SETU_SMTP_PORT, String(STAGING_PORTS.smtp))
-  assert.equal(env.SETU_FORMS_NOTIFY_FROM, 'staging@setu.localhost')
+  assert.equal(env.QUDITO_REPO_DIR, sandbox)
+  assert.equal(env.QUDITO_MEDIA_DIR, path.join(sandbox, '.qudito', 'uploads'))
+  assert.equal(env.QUDITO_MEDIA_PUBLIC_URL, `${STAGING_ORIGINS.api}/media`)
+  assert.equal(env.QUDITO_API_PORT, String(STAGING_PORTS.api))
+  assert.equal(env.QUDITO_EMAIL_ADAPTER, 'smtp')
+  assert.equal(env.QUDITO_SMTP_HOST, '127.0.0.1')
+  assert.equal(env.QUDITO_SMTP_PORT, String(STAGING_PORTS.smtp))
+  assert.equal(env.QUDITO_FORMS_NOTIFY_FROM, 'staging@qudito.localhost')
 })
 
 test('apiEnvFor carries the site-build env so an admin-triggered Deploy rebuild works', () => {
@@ -256,18 +256,18 @@ test('apiEnvFor carries the site-build env so an admin-triggered Deploy rebuild 
     secret: SECRET
   })
   const sandbox = path.join(ROOT, '.content-sandbox', 'staging')
-  assert.equal(env.SETU_CONTENT_DIR, path.join(sandbox, 'content'))
-  assert.equal(env.SETU_SITE_URL, STAGING_ORIGINS.site)
-  assert.equal(env.PUBLIC_SETU_MEDIA, STAGING_ORIGINS.api)
-  assert.equal(env.SETU_API_URL, STAGING_ORIGINS.api)
+  assert.equal(env.QUDITO_CONTENT_DIR, path.join(sandbox, 'content'))
+  assert.equal(env.QUDITO_SITE_URL, STAGING_ORIGINS.site)
+  assert.equal(env.PUBLIC_QUDITO_MEDIA, STAGING_ORIGINS.api)
+  assert.equal(env.QUDITO_API_URL, STAGING_ORIGINS.api)
 })
 
 test('.env overrides beat every script-owned value (documented contract)', () => {
   const overlay = stagingOverlay({
-    SETU_ADMIN_ORIGIN: 'https://cms.example.test'
+    QUDITO_ADMIN_ORIGIN: 'https://cms.example.test'
   })
   const env = apiEnvFor({ root: ROOT, overlay, secret: SECRET })
-  assert.equal(env.SETU_ADMIN_ORIGIN, 'https://cms.example.test')
+  assert.equal(env.QUDITO_ADMIN_ORIGIN, 'https://cms.example.test')
 })
 
 // ---------------------------------------------------------------------------
@@ -275,27 +275,27 @@ test('.env overrides beat every script-owned value (documented contract)', () =>
 
 test('adminBuildEnvFor bakes the staging api/site origins into the SPA build', () => {
   const env = adminBuildEnvFor(stagingOverlay({}))
-  assert.equal(env.VITE_SETU_API, STAGING_ORIGINS.api)
-  assert.equal(env.VITE_SETU_SITE, STAGING_ORIGINS.site)
+  assert.equal(env.VITE_QUDITO_API, STAGING_ORIGINS.api)
+  assert.equal(env.VITE_QUDITO_SITE, STAGING_ORIGINS.site)
 })
 
 test('siteBuildEnvFor wires content dir, urls, and the public captcha pair', () => {
   const env = siteBuildEnvFor({ root: ROOT, overlay: stagingOverlay({}) })
   assert.equal(
-    env.SETU_CONTENT_DIR,
+    env.QUDITO_CONTENT_DIR,
     path.join(ROOT, '.content-sandbox', 'staging', 'content')
   )
-  assert.equal(env.SETU_SITE_URL, STAGING_ORIGINS.site)
-  assert.equal(env.SETU_API_URL, STAGING_ORIGINS.api)
-  assert.equal(env.PUBLIC_SETU_MEDIA, STAGING_ORIGINS.api)
-  assert.equal(env.PUBLIC_SETU_API_BASE, STAGING_ORIGINS.api)
+  assert.equal(env.QUDITO_SITE_URL, STAGING_ORIGINS.site)
+  assert.equal(env.QUDITO_API_URL, STAGING_ORIGINS.api)
+  assert.equal(env.PUBLIC_QUDITO_MEDIA, STAGING_ORIGINS.api)
+  assert.equal(env.PUBLIC_QUDITO_API_BASE, STAGING_ORIGINS.api)
   // blocks/contact/contact.astro reads these at build time (apps/site/.env.example).
   assert.equal(env.PUBLIC_CAPTCHA_PROVIDER, 'turnstile')
   assert.equal(env.PUBLIC_CAPTCHA_SITE_KEY, '1x00000000000000000000AA')
 })
 
 test('siteBuildEnvFor omits the captcha pair when the provider is disabled', () => {
-  const overlay = stagingOverlay({ SETU_CAPTCHA_PROVIDER: '' })
+  const overlay = stagingOverlay({ QUDITO_CAPTCHA_PROVIDER: '' })
   const env = siteBuildEnvFor({ root: ROOT, overlay })
   assert.equal(env.PUBLIC_CAPTCHA_PROVIDER, undefined)
   assert.equal(env.PUBLIC_CAPTCHA_SITE_KEY, undefined)
@@ -326,7 +326,7 @@ test('caddyfileFor serves the two production builds from their dist dirs', () =>
 test('caddyfileFor gives ONLY the admin block an SPA fallback', () => {
   const text = caddyfileFor(stagingPaths(ROOT))
   const adminBlock = text.split(/\n(?=\S)/).find((b) => b.startsWith('admin.'))
-  const siteBlock = text.split(/\n(?=\S)/).find((b) => b.startsWith('setu.'))
+  const siteBlock = text.split(/\n(?=\S)/).find((b) => b.startsWith('qudito.'))
   assert.ok(adminBlock.includes('try_files {path} /index.html'))
   assert.ok(!siteBlock.includes('try_files'))
 })
@@ -342,7 +342,7 @@ test('caddyfileFor disables the caddy admin endpoint (no :2019 collisions)', () 
 
 const aliveSet = new Set([100, 200])
 const commands = {
-  100: 'node /opt/homebrew/bin/pnpm --filter @setu/api start',
+  100: 'node /opt/homebrew/bin/pnpm --filter @qudito/api start',
   200: '/usr/bin/some-random-reused-pid --daemon'
 }
 const deps = {
@@ -351,7 +351,10 @@ const deps = {
 }
 
 test('planStop stops a live pid whose command matches its marker', () => {
-  const plan = planStop([{ name: 'api', pid: 100, marker: '@setu/api' }], deps)
+  const plan = planStop(
+    [{ name: 'api', pid: 100, marker: '@qudito/api' }],
+    deps
+  )
   assert.deepEqual(
     plan.stop.map((r) => r.pid),
     [100]
@@ -366,7 +369,10 @@ test('planStop skips a dead pid instead of erroring', () => {
 })
 
 test('planStop refuses a reused pid whose command no longer matches', () => {
-  const plan = planStop([{ name: 'api', pid: 200, marker: '@setu/api' }], deps)
+  const plan = planStop(
+    [{ name: 'api', pid: 200, marker: '@qudito/api' }],
+    deps
+  )
   assert.deepEqual(plan.stop, [])
   assert.equal(plan.skip[0].reason, 'command-mismatch')
 })
@@ -416,7 +422,7 @@ test('.env.example parses and matches the script defaults exactly', () => {
   const defaults = stagingOverlay({})
   // Key-set equality in BOTH directions (#884 review Finding 2): an example var the script
   // never reads would be a lie, and a new script default that never lands in the example
-  // would silently undocument itself. SETU_AUTH_SECRET is deliberately only a commented line
+  // would silently undocument itself. QUDITO_AUTH_SECRET is deliberately only a commented line
   // in the example (never a tracked value), so it must appear in NEITHER set.
   assert.deepEqual(
     Object.keys(parsed).sort(),
@@ -431,8 +437,8 @@ test('.env.example parses and matches the script defaults exactly', () => {
     )
   }
   // And the tracked example must never carry an auth secret value.
-  assert.equal(parsed.SETU_AUTH_SECRET, undefined)
-  assert.equal(defaults.SETU_AUTH_SECRET, undefined)
+  assert.equal(parsed.QUDITO_AUTH_SECRET, undefined)
+  assert.equal(defaults.QUDITO_AUTH_SECRET, undefined)
 })
 
 test('staging refuses to build under a live astro dev, naming the pid and the fix (#1200)', () => {

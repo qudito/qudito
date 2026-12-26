@@ -1,4 +1,4 @@
-import type { Actor, GitAuthor } from '@setu/core'
+import type { Actor, GitAuthor } from '@qudito/core'
 
 /** The resolved actor; `gitAuthor` (when the resolver knows the user's identity) is
  *  stamped server-side onto git commits — the client-supplied author is never trusted

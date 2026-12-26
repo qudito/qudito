@@ -1,9 +1,9 @@
 ---
 // blocks/contact/contact.astro
-import ContactForm from '@setu/blocks/ContactForm'
-import { contactApiBaseForBuild } from '@setu/blocks/contact-endpoint'
-import { CONTACT_DEFAULT_TEXT } from '@setu/core'
-import '@setu/blocks/contact.css'
+import ContactForm from '@qudito/blocks/ContactForm'
+import { contactApiBaseForBuild } from '@qudito/blocks/contact-endpoint'
+import { CONTACT_DEFAULT_TEXT } from '@qudito/core'
+import '@qudito/blocks/contact.css'
 
 const {
   formId,
@@ -23,13 +23,13 @@ const {
 
 const provider = (import.meta.env.PUBLIC_CAPTCHA_PROVIDER ?? 'turnstile') as 'turnstile' | 'recaptcha'
 const siteKey = import.meta.env.PUBLIC_CAPTCHA_SITE_KEY ?? ''
-// localhost only under `astro dev`; a production build without PUBLIC_SETU_API_BASE gets
+// localhost only under `astro dev`; a production build without PUBLIC_QUDITO_API_BASE gets
 // null → the form renders as unavailable and the build warns once (#1248). Keyed on the
 // Astro command, not import.meta.env.DEV, because DEV follows NODE_ENV (a build spawned
-// from vitest reports DEV=true) — see the setu:astro-command-env integration.
+// from vitest reports DEV=true) — see the qudito:astro-command-env integration.
 const apiBase = contactApiBaseForBuild(
-  import.meta.env.PUBLIC_SETU_API_BASE,
-  import.meta.env.SETU_ASTRO_COMMAND === 'dev',
+  import.meta.env.PUBLIC_QUDITO_API_BASE,
+  import.meta.env.QUDITO_ASTRO_COMMAND === 'dev',
 )
 const required = { name: nameRequired, subject: subjectRequired, message: messageRequired }
 const labels = { name: nameLabel, email: emailLabel, subject: subjectLabel, message: messageLabel }

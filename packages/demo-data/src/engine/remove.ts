@@ -19,8 +19,8 @@ import {
   parseCategories,
   parseMdoc,
   serializeCategories
-} from '@setu/core'
-import type { FileChange, MediaManifest, MediaRecord } from '@setu/core'
+} from '@qudito/core'
+import type { FileChange, MediaManifest, MediaRecord } from '@qudito/core'
 import { DEMO_DATA_AUTHOR, POSTS_PER_COMMIT, resolveDeps } from './seed'
 import { clearCheckpoint, clearManifest, loadManifestStrict } from './state'
 import type { RemoveOptions, RemoveSummary } from './types'
@@ -30,7 +30,7 @@ const decode = (bytes: Uint8Array): string => new TextDecoder().decode(bytes)
 /** Removal only ever deletes accounts seeding could have created. The
  *  manifest is a plain dev-editable file — a stray hand-added entry must
  *  never turn "unseed" into "delete an arbitrary user". */
-export const DEMO_USER_EMAIL = /^demo-[a-z]+-\d+@demo\.setu\.test$/
+export const DEMO_USER_EMAIL = /^demo-[a-z]+-\d+@demo\.qudito\.test$/
 
 export async function removeSeeded(
   options: RemoveOptions
@@ -124,7 +124,7 @@ export async function removeSeeded(
       usersSkipped++
       onProgress?.({
         phase: 'warning',
-        message: `manifest lists non-demo user ${user.email} — skipped (removal only deletes demo-*@demo.setu.test accounts)`
+        message: `manifest lists non-demo user ${user.email} — skipped (removal only deletes demo-*@demo.qudito.test accounts)`
       })
       continue
     }

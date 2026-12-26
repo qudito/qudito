@@ -81,7 +81,7 @@ describe('ResetPasswordScreen', () => {
     expect(await screen.findByText(/login placeholder/i)).toBeInTheDocument()
   })
 
-  // #453 (second clause): Setu does not revoke sessions on reset, so a SIGNED-IN visitor
+  // #453 (second clause): Qudito does not revoke sessions on reset, so a SIGNED-IN visitor
   // completing an emailed reset (the passwordless-maintainer recovery path) stays signed in —
   // telling them to "sign in with your new password" is a lie. They get success copy without the
   // sign-in instruction, and the same navigate('/') lands them on the dashboard (SessionGate

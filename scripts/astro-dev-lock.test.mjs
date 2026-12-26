@@ -7,7 +7,7 @@ import path from 'node:path'
 import { astroDevPid } from './astro-dev-lock.mjs'
 
 function withSite(body, fn) {
-  const dir = mkdtempSync(path.join(tmpdir(), 'setu-astrolock-'))
+  const dir = mkdtempSync(path.join(tmpdir(), 'qudito-astrolock-'))
   try {
     if (body !== undefined) {
       mkdirSync(path.join(dir, '.astro'))

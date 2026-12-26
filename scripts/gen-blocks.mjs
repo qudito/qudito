@@ -1,7 +1,7 @@
 // scripts/gen-blocks.mjs
 // Build-time codegen: scan repo-root blocks/, build the registry, and write the site's
 // Markdoc tags include. Run as apps/site's predev/prebuild. Pure build-time => zero
-// per-visitor cost. Uses jiti (like @setu/core) to import the TS block contracts + core.
+// per-visitor cost. Uses jiti (like @qudito/core) to import the TS block contracts + core.
 import { existsSync, readdirSync, statSync } from 'node:fs'
 import { writeFileAtomic } from './atomic-write.mjs'
 import path from 'node:path'
@@ -14,19 +14,19 @@ const BLOCKS_DIR = path.join(ROOT, 'blocks')
 const OUT = path.join(ROOT, 'apps', 'site', 'markdoc.blocks.generated.mjs')
 // The same config file apps/site/astro.config.mjs loads — the site that renders the blocks is
 // the site whose declared collections a `collectionRef()` prop may name (#1126).
-const SITE_CONFIG = path.join(ROOT, 'apps', 'site', 'setu.config.ts')
+const SITE_CONFIG = path.join(ROOT, 'apps', 'site', 'qudito.config.ts')
 
-// @setu/core, @setu/core/node and zod are NOT hoisted to the repo root (pnpm strict
+// @qudito/core, @qudito/core/node and zod are NOT hoisted to the repo root (pnpm strict
 // hoisting). Resolve them from packages/core where they ARE installed as dependencies.
-// Anchors Node module resolution to the @setu/core package location; assumes the packages/core repo layout.
+// Anchors Node module resolution to the @qudito/core package location; assumes the packages/core repo layout.
 const coreReq = createRequire(
   path.join(ROOT, 'packages', 'core', 'package.json')
 )
 
 const jiti = createJiti(import.meta.url, {
   alias: {
-    '@setu/core': coreReq.resolve('@setu/core'),
-    '@setu/core/node': coreReq.resolve('@setu/core/node'),
+    '@qudito/core': coreReq.resolve('@qudito/core'),
+    '@qudito/core/node': coreReq.resolve('@qudito/core/node'),
     zod: coreReq.resolve('zod')
   }
 })
@@ -69,9 +69,9 @@ export async function loadEntries(blocksDir = BLOCKS_DIR) {
 
 export async function main() {
   const { buildRegistry, mergeBlockSources, STANDARD_BLOCKS } =
-    await jiti.import('@setu/core')
+    await jiti.import('@qudito/core')
   const { generateMarkdocTagsInclude, loadConfig } =
-    await jiti.import('@setu/core/node')
+    await jiti.import('@qudito/core/node')
 
   const local = await loadEntries()
   const entries = mergeBlockSources({ standard: STANDARD_BLOCKS, local })

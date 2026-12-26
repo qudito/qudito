@@ -2,17 +2,17 @@
 // The latest-posts block (#192): build-time list of the N most recent published posts —
 // the query block's zero-config sibling. Data comes through the same content-index seam
 // query.astro uses: getCollection('entries') → toPostRow → selectPosts (which enforces
-// `published !== false`, Setu's ONLY published-ness signal) → the collision-aware
-// permalink map. `setu:post-row` / `setu:permalinks` are Vite aliases the site build
+// `published !== false`, Qudito's ONLY published-ness signal) → the collision-aware
+// permalink map. `qudito:post-row` / `qudito:permalinks` are Vite aliases the site build
 // provides (see apps/site/astro.config.mjs) — this component renders only inside that
 // pipeline, like every markdoc `component()` renderer. Card markup intentionally stays
 // minimal; a shared PostCard extraction is tracked in #175.
 import './latest-posts.css'
-import { selectPosts, entryUrlPath, ensureTrailingSlashPath, DEFAULT_LOCALE, type PostRow } from '@setu/core'
+import { selectPosts, entryUrlPath, ensureTrailingSlashPath, DEFAULT_LOCALE, type PostRow } from '@qudito/core'
 import { getCollection } from 'astro:content'
-import { permalinkMap } from 'setu:permalinks'
-import { toPostRow } from 'setu:post-row'
-import Image from '@setu/image-astro/Image.astro'
+import { permalinkMap } from 'qudito:permalinks'
+import { toPostRow } from 'qudito:post-row'
+import Image from '@qudito/image-astro/Image.astro'
 
 const {
   count = 5,

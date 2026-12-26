@@ -6,7 +6,7 @@ import Database from 'better-sqlite3'
 import { drizzle } from 'drizzle-orm/better-sqlite3'
 import { migrate } from 'drizzle-orm/better-sqlite3/migrator'
 import { Hono } from 'hono'
-import { createAuth, PROVISIONING, type AuthEvent } from '@setu/auth'
+import { createAuth, PROVISIONING, type AuthEvent } from '@qudito/auth'
 import { mountAuthWithFailureEvents } from '../src/auth/login-failure-events'
 
 /** #248 Task 9: `login.failure` cannot be observed through any better-auth databaseHooks

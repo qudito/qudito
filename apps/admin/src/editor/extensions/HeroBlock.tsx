@@ -1,5 +1,5 @@
-import { Hero } from '@setu/blocks'
-import type { HeroProps } from '@setu/blocks'
+import { Hero } from '@qudito/blocks'
+import type { HeroProps } from '@qudito/blocks'
 import { resolveMediaSrc } from '../media-src'
 import { attrString, attrStringOrUndefined } from '../attr-string'
 import { createAtomBlock, atomCoreView } from './atom-block'
@@ -37,6 +37,6 @@ function heroProps(md: Record<string, unknown>, apiBase: string): HeroProps {
  *  Node.create boilerplate + the shared canvas view come from the atom-block factory (#562). */
 export const HeroBlock = createAtomBlock({
   name: 'heroBlock',
-  dataAttr: 'data-setu-hero-block',
+  dataAttr: 'data-qudito-hero-block',
   view: atomCoreView('hero', Hero, heroProps)
 })

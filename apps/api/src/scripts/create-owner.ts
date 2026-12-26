@@ -1,6 +1,6 @@
 // `pnpm auth:create-owner <email>` — first-run account bootstrap for a proxied install (#1053).
 //
-// A Setu reached through a reverse proxy or tunnel has no other way to create its first account.
+// A Qudito reached through a reverse proxy or tunnel has no other way to create its first account.
 // The only path to a first session is the local-token handshake, and it is unreachable off
 // loopback BY DESIGN: `/local/exchange` requires a loopback `Host`, a proxy forwards the real
 // hostname, and the exchange correctly 403s. `ensureLocalOwner` only ever runs from that
@@ -22,16 +22,16 @@
 
 import { existsSync } from 'node:fs'
 import process from 'node:process'
-import { openSqliteDb } from '@setu/db-sqlite'
+import { openSqliteDb } from '@qudito/db-sqlite'
 import {
   openInternalAuthContext,
   PROVISIONING,
   type AuthEvent
-} from '@setu/auth'
+} from '@qudito/auth'
 import { isDirectInvocation, readPassword, resolveDbFile } from './cli-support'
 
 export interface CreateOwnerOptions {
-  /** Path to the api's sqlite auth DB (the SETU_SUBMISSIONS_DB file). */
+  /** Path to the api's sqlite auth DB (the QUDITO_SUBMISSIONS_DB file). */
   dbFile: string
   email: string
   password: string
@@ -68,8 +68,8 @@ export async function createOwner(
   if (!existsSync(dbFile)) {
     throw new Error(
       `no auth database at ${dbFile} — the api creates it on first boot. ` +
-        'Start the api once against this instance, or point SETU_REPO_DIR (or ' +
-        'SETU_SUBMISSIONS_DB) at the directory it runs against.'
+        'Start the api once against this instance, or point QUDITO_REPO_DIR (or ' +
+        'QUDITO_SUBMISSIONS_DB) at the directory it runs against.'
     )
   }
   const db = openSqliteDb(dbFile)

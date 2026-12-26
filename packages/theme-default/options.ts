@@ -1,13 +1,13 @@
-// #1076: the model and its resolvers moved to @setu/core so they apply to ANY theme's
+// #1076: the model and its resolvers moved to @qudito/core so they apply to ANY theme's
 // declaration. A theme now ships only the DECLARATION below — data, not code — because the admin
 // is a browser bundle and cannot import an installed theme's module at runtime.
-import type { ThemeOption } from '@setu/core'
+import type { ThemeOption } from '@qudito/core'
 
 export type {
   ThemeOption,
   ThemeOptionChoice,
   ThemeOptionType
-} from '@setu/core'
+} from '@qudito/core'
 
 const sans = (name: string) =>
   `'${name} Variable', '${name}', ui-sans-serif, system-ui, sans-serif`

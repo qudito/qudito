@@ -14,7 +14,7 @@ const adminUrl = `http://localhost:${ADMIN_PORT}`
 // The api has no root route (Hono 404s on `/`) — poll a real endpoint instead.
 const apiHealthUrl = `${apiUrl}/git/head`
 
-// Real auth (SessionGate is active whenever VITE_SETU_API is set — apps/admin/src/main.tsx), so the
+// Real auth (SessionGate is active whenever VITE_QUDITO_API is set — apps/admin/src/main.tsx), so the
 // suite must log in. The `setup` project mints per-role session state here; test projects load the
 // admin state by default (full access ≈ the old implicit owner) and the auth-* specs override it.
 const authDir = path.join(__dirname, '.auth')
@@ -142,58 +142,63 @@ export default defineConfig({
       // the sandbox reset must run here, `&&`-chained ahead of the api boot,
       // not in globalSetup. NOTE the `/git/head` health check is only a
       // process-liveness signal — it returns 200 even for a missing/empty
-      // SETU_REPO_DIR (git-local maps NotFoundError to `{ sha: null }`), so it
+      // QUDITO_REPO_DIR (git-local maps NotFoundError to `{ sha: null }`), so it
       // does NOT gate on the sandbox being seeded; ordering correctness comes
       // entirely from the shell `&&`. cwd is repoRoot so the script's own
       // `process.cwd()`-based root resolution is correct.
       command:
-        'node scripts/content-sandbox.mjs reset e2e && pnpm --filter @setu/api dev',
+        'node scripts/content-sandbox.mjs reset e2e && pnpm --filter @qudito/api dev',
       url: apiHealthUrl,
       cwd: repoRoot,
       env: {
-        // Explicit, not inherited (#643). The api's `dev` script happens to set SETU_MODE=local,
+        // Explicit, not inherited (#643). The api's `dev` script happens to set QUDITO_MODE=local,
         // and that indirection is what currently makes the in-editor preview slot mount in this
         // harness — resolvePreviewEnabled requires local mode AND non-production (apps/api's
         // config.ts, hardened in #627). Nothing in this file said so, so a change to that script
         // would silently 404 /preview and take the preview specs with it. Declaring it here makes
         // the harness's topology a property of the harness. Same value the script sets, so this
         // changes no behavior; it removes a hidden dependency.
-        SETU_MODE: 'local',
-        SETU_API_PORT: String(API_PORT),
-        SETU_REPO_DIR: path.join(repoRoot, '.content-sandbox', 'e2e'),
+        QUDITO_MODE: 'local',
+        QUDITO_API_PORT: String(API_PORT),
+        QUDITO_REPO_DIR: path.join(repoRoot, '.content-sandbox', 'e2e'),
         // The real site config, exactly as `pnpm dev` derives it (scripts/dev-lanes.mjs laneEnv). Unset,
-        // resolveSetuConfigPath looks for <SETU_REPO_DIR>/setu.config.ts, which the sandbox lacks, and
+        // resolveQuditoConfigPath looks for <QUDITO_REPO_DIR>/qudito.config.ts, which the sandbox lacks, and
         // the api boots its write-path field gate on FALLBACK_CONFIG instead (#975, #1200).
-        SETU_CONFIG_PATH: path.join(repoRoot, 'apps', 'site', 'setu.config.ts'),
-        SETU_MEDIA_DIR: path.join(repoRoot, '.setu', 'e2e-uploads'),
+        QUDITO_CONFIG_PATH: path.join(
+          repoRoot,
+          'apps',
+          'site',
+          'qudito.config.ts'
+        ),
+        QUDITO_MEDIA_DIR: path.join(repoRoot, '.qudito', 'e2e-uploads'),
         // The admin runs on ADMIN_PORT (5175), not the 5173 default — so the CORS/origin allowlist
         // MUST be told the real admin origin, or the cross-origin capabilities GET and the login
         // POST are rejected and the app never leaves the loading/login wall. (This mismatch is the
         // class of bug the rescue/248-cors-fix branch had to fix; here the harness would silently
         // fail to authenticate without it.)
-        SETU_ADMIN_ORIGIN: adminUrl,
+        QUDITO_ADMIN_ORIGIN: adminUrl,
         // Deterministic auth lane: the harness signs in several times per run and Better Auth's
         // /sign-in/email limit (3/10s) shares one bucket for loopback traffic, so a CI retry could
         // trip a 429 that masks the real result. Default stays ON everywhere else.
-        SETU_AUTH_RATELIMIT_ENABLED: 'false'
+        QUDITO_AUTH_RATELIMIT_ENABLED: 'false'
       },
       reuseExistingServer: !process.env.CI,
       timeout: 60_000
     },
     {
-      command: `pnpm --filter @setu/admin exec vite --port ${ADMIN_PORT} --strictPort`,
+      command: `pnpm --filter @qudito/admin exec vite --port ${ADMIN_PORT} --strictPort`,
       url: adminUrl,
       cwd: repoRoot,
       env: {
-        VITE_SETU_API: apiUrl,
-        VITE_SETU_SITE: 'http://localhost:4321',
+        VITE_QUDITO_API: apiUrl,
+        VITE_QUDITO_SITE: 'http://localhost:4321',
         // Suppress the dev-only branch badge (apps/admin/src/shell/DevBadge.tsx). vite runs
         // in serve mode here, so it would otherwise inject the current git branch into the
         // admin shell — making the visual baselines depend on which ref CI checked out (a PR
         // merge ref has an empty branch, `main` does not), which is exactly why those
         // baselines flipped red on push-to-main while passing on PRs (#830). Off here makes
         // the harness's rendered shell a property of the harness, not of the checkout.
-        SETU_ADMIN_DEV_BADGE: 'off'
+        QUDITO_ADMIN_DEV_BADGE: 'off'
       },
       reuseExistingServer: !process.env.CI,
       timeout: 30_000

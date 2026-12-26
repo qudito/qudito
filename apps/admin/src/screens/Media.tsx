@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
-import type { MediaIndexRow, MediaUsage } from '@setu/core'
+import type { MediaIndexRow, MediaUsage } from '@qudito/core'
 import { PageHeader } from '../shell/PageHeader'
 import { PageBody } from '../shell/PageBody'
 import {
@@ -34,7 +34,7 @@ import {
 } from '@/components/ui/alert-dialog'
 import { Button } from '@/components/ui/button'
 
-const apiBase = import.meta.env.VITE_SETU_API ?? ''
+const apiBase = import.meta.env.VITE_QUDITO_API ?? ''
 
 function humanSize(bytes: number): string {
   if (bytes < 1024) return `${bytes} B`

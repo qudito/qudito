@@ -111,7 +111,7 @@ function SpamProtectionStatus({ apiBase }: { apiBase: string }) {
       <p className="text-sm text-muted-foreground">
         Spam protection: {provider} — secret missing ⚠ (set{' '}
         <code className="rounded bg-muted px-1 py-0.5 font-mono text-xs">
-          SETU_{provider.toUpperCase()}_SECRET
+          QUDITO_{provider.toUpperCase()}_SECRET
         </code>
         )
       </p>

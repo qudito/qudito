@@ -7,8 +7,8 @@ import {
   ReactNodeViewRenderer
 } from '@tiptap/react'
 import type { ReactNodeViewProps } from '@tiptap/react'
-import type { BlockControl, ResolvedBlock } from '@setu/core'
-import type { BlockCore } from '@setu/blocks'
+import type { BlockControl, ResolvedBlock } from '@qudito/core'
+import type { BlockCore } from '@qudito/blocks'
 import { attrString } from '../attr-string'
 import { resolveMediaSrc } from '../media-src'
 
@@ -36,7 +36,11 @@ function viewFor(
   byTag: Record<string, ResolvedBlock>,
   cores: Record<string, BlockCore>
 ) {
-  return function SetuBlockView({ node, editor, getPos }: ReactNodeViewProps) {
+  return function QuditoBlockView({
+    node,
+    editor,
+    getPos
+  }: ReactNodeViewProps) {
     const onMouseDown = (e: React.MouseEvent) => {
       placeCaretFromBlockChrome(
         editor.view,
@@ -64,7 +68,7 @@ function viewFor(
       )
       return (
         <NodeViewWrapper onMouseDown={onMouseDown}>
-          <div className="setu-block" data-tag={tag}>
+          <div className="qudito-block" data-tag={tag}>
             <Core {...coreProps}>
               <NodeViewContent />
             </Core>
@@ -75,11 +79,11 @@ function viewFor(
 
     return (
       <NodeViewWrapper onMouseDown={onMouseDown}>
-        <div className="setu-block" data-tag={tag}>
-          <div className="setu-block-head" contentEditable={false}>
-            <span className="setu-block-label">{label}</span>
+        <div className="qudito-block" data-tag={tag}>
+          <div className="qudito-block-head" contentEditable={false}>
+            <span className="qudito-block-label">{label}</span>
           </div>
-          <NodeViewContent className="setu-block-body" />
+          <NodeViewContent className="qudito-block-body" />
         </div>
       </NodeViewWrapper>
     )
@@ -104,7 +108,7 @@ const INTERACTIVE =
  *  NodeView.stopEvent claims mousedowns on a node view's chrome, so plugins never see
  *  them, and the caret used to move afterwards when ProseMirror read the browser's DOM
  *  selection. preventDefault() stops the browser placing that DOM selection at all.
- *  apps/admin/test-browser/setu-block-chrome-click.test.tsx fails if this stops holding. */
+ *  apps/admin/test-browser/qudito-block-chrome-click.test.tsx fails if this stops holding. */
 export function placeCaretFromBlockChrome(
   view: EditorView,
   event: MouseEvent,
@@ -115,10 +119,10 @@ export function placeCaretFromBlockChrome(
     return false
   const target = event.target
   if (!(target instanceof Element)) return false
-  // Only this node view's own chrome: the first `.setu-block` inside the wrapper is its
+  // Only this node view's own chrome: the first `.qudito-block` inside the wrapper is its
   // own, and a nested block's chrome resolves to the nested block (handled there first).
-  const own = wrapper.querySelector('.setu-block')
-  if (!own || target.closest('.setu-block') !== own) return false
+  const own = wrapper.querySelector('.qudito-block')
+  if (!own || target.closest('.qudito-block') !== own) return false
   // The first content element inside the block is its own; nested blocks sit inside it.
   const content = own.querySelector('[data-node-view-content]')
   if (!content || content.contains(target)) return false
@@ -135,13 +139,13 @@ export function placeCaretFromBlockChrome(
 /** The generic folder-block node. `tag` selects the registry entry + (optionally) a React
  *  core; `mdAttrs` is the round-tripped attribute bag (JSON-only, kept out of the DOM like
  *  callout). With a core, the view renders the real visual; otherwise generic chrome. */
-export function createSetuBlock(
+export function createQuditoBlock(
   blocks: ResolvedBlock[],
   cores: Record<string, BlockCore> = {}
 ): Node {
   const byTag = Object.fromEntries(blocks.map((b) => [b.tag, b]))
   return Node.create({
-    name: 'setuBlock',
+    name: 'quditoBlock',
     group: 'block',
     content: 'block+',
     defining: true,
@@ -169,14 +173,14 @@ export function createSetuBlock(
       }
     },
     parseHTML() {
-      return [{ tag: 'div[data-setu-block]' }]
+      return [{ tag: 'div[data-qudito-block]' }]
     },
     renderHTML({ HTMLAttributes, node }) {
       return [
         'div',
         {
           ...HTMLAttributes,
-          'data-setu-block': '',
+          'data-qudito-block': '',
           'data-tag': attrString(node.attrs.tag)
         },
         0

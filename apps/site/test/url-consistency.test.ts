@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { DEFAULT_SETTINGS } from '@setu/core'
+import { DEFAULT_SETTINGS } from '@qudito/core'
 import { pageSeo } from '../src/lib/seo'
 import { toFeedItem } from '../src/lib/feed'
 import { withTrailingSlash, entryUrls } from '../src/lib/sitemap'

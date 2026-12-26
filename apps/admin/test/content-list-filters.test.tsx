@@ -7,9 +7,9 @@ import {
   cleanup
 } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
-import type { TiptapDoc } from '@setu/core'
-import { createMemoryGitPort } from '@setu/git-memory'
-import { createMemoryDataPort } from '@setu/db-memory'
+import type { TiptapDoc } from '@qudito/core'
+import { createMemoryGitPort } from '@qudito/git-memory'
+import { createMemoryDataPort } from '@qudito/db-memory'
 import { ServicesProvider, servicesFor } from '../src/data/store'
 import { DeployProvider } from '../src/deploy/deploy'
 import { IndexProvider } from '../src/data/index-store'

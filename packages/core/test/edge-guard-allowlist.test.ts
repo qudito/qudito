@@ -36,7 +36,7 @@ const KNOWN_TYPECHECK_GAPS: string[] = []
 /** Top-level `src/*.ts` files that are deliberately NOT edge-reachable, so they are absent
  *  from `include` on purpose rather than by oversight.
  *
- *  `src/node.ts` is the documented Node-only entrypoint (`@setu/core/node`): it exists
+ *  `src/node.ts` is the documented Node-only entrypoint (`@qudito/core/node`): it exists
  *  precisely to keep the jiti-based config loader out of the browser/edge barrel, so putting
  *  it under the edge lint rule would ban the thing it is for. Enforced below by
  *  `it('keeps declared Node-only entrypoints out of include')`. */

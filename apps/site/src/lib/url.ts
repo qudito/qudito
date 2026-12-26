@@ -1,7 +1,7 @@
-import { DEFAULT_LOCALE } from '@setu/core'
+import { DEFAULT_LOCALE } from '@qudito/core'
 import { permalinkMap } from './permalinks'
 
-// DEFAULT_LOCALE and the locale-dropping rule now live in @setu/core (entryUrlPath),
+// DEFAULT_LOCALE and the locale-dropping rule now live in @qudito/core (entryUrlPath),
 // so the site and the admin's "View Page" link share one source of truth and can't drift.
 export { DEFAULT_LOCALE }
 
@@ -10,7 +10,7 @@ export async function urlPathOf(id: string): Promise<string> {
   const map = await permalinkMap()
   const path = map.get(id)
   if (path === undefined)
-    throw new Error(`[setu] permalinks: unknown entry id "${id}"`)
+    throw new Error(`[qudito] permalinks: unknown entry id "${id}"`)
   return path
 }
 

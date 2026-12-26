@@ -110,44 +110,44 @@ test('laneEnv derives every origin from the lane, so nothing is hand-configured'
     repoDir: '/s/dev',
     checkoutDir: '/s/.claude/worktrees/a'
   })
-  assert.equal(env.SETU_ADMIN_PORT, '5273')
-  assert.equal(env.SETU_API_PORT, '4544')
-  assert.equal(env.SETU_SITE_PORT, '4421')
-  assert.equal(env.SETU_ADMIN_ORIGIN, 'https://a-admin.example.com')
-  assert.equal(env.VITE_SETU_API, 'https://a-api.example.com')
-  assert.equal(env.VITE_SETU_SITE, 'https://a-site.example.com')
-  assert.equal(env.SETU_API_URL, 'https://a-api.example.com')
-  assert.equal(env.PUBLIC_SETU_MEDIA, 'https://a-api.example.com')
-  assert.equal(env.SETU_MEDIA_PUBLIC_URL, 'https://a-api.example.com/media')
+  assert.equal(env.QUDITO_ADMIN_PORT, '5273')
+  assert.equal(env.QUDITO_API_PORT, '4544')
+  assert.equal(env.QUDITO_SITE_PORT, '4421')
+  assert.equal(env.QUDITO_ADMIN_ORIGIN, 'https://a-admin.example.com')
+  assert.equal(env.VITE_QUDITO_API, 'https://a-api.example.com')
+  assert.equal(env.VITE_QUDITO_SITE, 'https://a-site.example.com')
+  assert.equal(env.QUDITO_API_URL, 'https://a-api.example.com')
+  assert.equal(env.PUBLIC_QUDITO_MEDIA, 'https://a-api.example.com')
+  assert.equal(env.QUDITO_MEDIA_PUBLIC_URL, 'https://a-api.example.com/media')
   assert.equal(
-    env.PUBLIC_SETU_API_BASE,
+    env.PUBLIC_QUDITO_API_BASE,
     'https://a-api.example.com',
     "unset, the contact block posts to http://localhost:4444 — the MAIN lane's api (#1200)"
   )
   assert.equal(
-    env.SETU_BASE_URL,
+    env.QUDITO_BASE_URL,
     'https://a-api.example.com',
     'unset, better-auth builds reset links from http://localhost:<port> (#1200)'
   )
-  assert.equal(env.SETU_REPO_DIR, '/s/dev')
+  assert.equal(env.QUDITO_REPO_DIR, '/s/dev')
   assert.equal(
-    env.SETU_CONTENT_DIR,
+    env.QUDITO_CONTENT_DIR,
     path.join('/s/dev', 'content'),
     'the site must read the lane sandbox; unset, content.config.ts falls back to the tracked fixtures (#1086)'
   )
   assert.equal(
-    env.SETU_CONFIG_PATH,
-    path.join('/s/.claude/worktrees/a', 'apps', 'site', 'setu.config.ts'),
-    'unset, resolveSetuConfigPath finds no config in the sandbox and the api boots on FALLBACK_CONFIG (#1086)'
+    env.QUDITO_CONFIG_PATH,
+    path.join('/s/.claude/worktrees/a', 'apps', 'site', 'qudito.config.ts'),
+    'unset, resolveQuditoConfigPath finds no config in the sandbox and the api boots on FALLBACK_CONFIG (#1086)'
   )
   assert.equal(
-    env.SETU_DEV_ALLOWED_HOSTS,
+    env.QUDITO_DEV_ALLOWED_HOSTS,
     'a-admin.example.com,a-site.example.com',
     'only this lane widens the host check, and only by naming its own hosts'
   )
 })
 
-test('laneEnv takes setu.config.ts from the lane checkout, and content from the sandbox', () => {
+test('laneEnv takes qudito.config.ts from the lane checkout, and content from the sandbox', () => {
   // The two paths have DIFFERENT roots on purpose: the sandbox is shared across lanes (#1053)
   // while the config file belongs to the worktree being run, so a worktree that edits it gets
   // its own rather than the main checkout's.
@@ -159,12 +159,12 @@ test('laneEnv takes setu.config.ts from the lane checkout, and content from the 
     checkoutDir: '/s/.claude/worktrees/b'
   })
   assert.equal(
-    env.SETU_CONTENT_DIR,
+    env.QUDITO_CONTENT_DIR,
     path.join('/s/.content-sandbox/dev', 'content')
   )
   assert.equal(
-    env.SETU_CONFIG_PATH,
-    path.join('/s/.claude/worktrees/b', 'apps', 'site', 'setu.config.ts')
+    env.QUDITO_CONFIG_PATH,
+    path.join('/s/.claude/worktrees/b', 'apps', 'site', 'qudito.config.ts')
   )
 })
 
@@ -176,9 +176,9 @@ test('laneEnv without a domain keeps every origin on loopback', () => {
     repoDir: '/s/dev',
     checkoutDir: '/s'
   })
-  assert.equal(env.VITE_SETU_API, 'http://localhost:4444')
-  assert.equal(env.SETU_ADMIN_ORIGIN, 'http://localhost:5173')
-  assert.equal(env.PUBLIC_SETU_API_BASE, 'http://localhost:4444')
+  assert.equal(env.VITE_QUDITO_API, 'http://localhost:4444')
+  assert.equal(env.QUDITO_ADMIN_ORIGIN, 'http://localhost:5173')
+  assert.equal(env.PUBLIC_QUDITO_API_BASE, 'http://localhost:4444')
   assert.equal(
     laneEnv({
       lane: 'b',
@@ -186,19 +186,19 @@ test('laneEnv without a domain keeps every origin on loopback', () => {
       slot: 1,
       repoDir: '/s/dev',
       checkoutDir: '/s'
-    }).PUBLIC_SETU_API_BASE,
+    }).PUBLIC_QUDITO_API_BASE,
     'http://localhost:4544',
     "a non-main lane's contact form posts to its OWN api (#1200)"
   )
   assert.equal(
-    env.SETU_DEV_ALLOWED_HOSTS,
+    env.QUDITO_DEV_ALLOWED_HOSTS,
     undefined,
     'no domain means nothing to allow beyond loopback'
   )
 })
 
-test('laneEnv gives the build its own lane site origin as SETU_SITE_URL (#1183)', () => {
-  // Since #1118 `astro build` refuses to run without SETU_SITE_URL, and the api's Rebuild child
+test('laneEnv gives the build its own lane site origin as QUDITO_SITE_URL (#1183)', () => {
+  // Since #1118 `astro build` refuses to run without QUDITO_SITE_URL, and the api's Rebuild child
   // inherits the lane env — unset, Publish from a dev admin always failed.
   const loopback = laneEnv({
     lane: 'dev',
@@ -207,8 +207,8 @@ test('laneEnv gives the build its own lane site origin as SETU_SITE_URL (#1183)'
     repoDir: '/s/dev',
     checkoutDir: '/s'
   })
-  assert.equal(loopback.SETU_SITE_URL, 'http://localhost:4321')
-  assert.equal(loopback.SETU_SITE_URL, loopback.VITE_SETU_SITE)
+  assert.equal(loopback.QUDITO_SITE_URL, 'http://localhost:4321')
+  assert.equal(loopback.QUDITO_SITE_URL, loopback.VITE_QUDITO_SITE)
 
   const tunnelled = laneEnv({
     lane: 'a',
@@ -217,40 +217,41 @@ test('laneEnv gives the build its own lane site origin as SETU_SITE_URL (#1183)'
     repoDir: '/s/dev',
     checkoutDir: '/s/.claude/worktrees/a'
   })
-  assert.equal(tunnelled.SETU_SITE_URL, 'https://a-site.example.com')
-  assert.equal(tunnelled.SETU_SITE_URL, tunnelled.VITE_SETU_SITE)
+  assert.equal(tunnelled.QUDITO_SITE_URL, 'https://a-site.example.com')
+  assert.equal(tunnelled.QUDITO_SITE_URL, tunnelled.VITE_QUDITO_SITE)
 })
 
-test('an operator-set SETU_SITE_URL is never overridden by the derived one (#1183)', () => {
-  const derived = { SETU_SITE_URL: 'http://localhost:4321', OTHER: 'x' }
+test('an operator-set QUDITO_SITE_URL is never overridden by the derived one (#1183)', () => {
+  const derived = { QUDITO_SITE_URL: 'http://localhost:4321', OTHER: 'x' }
   // Shell env first, then .env — the first non-blank value wins.
   assert.deepEqual(
     preferOperatorSiteUrl(
       derived,
-      { SETU_SITE_URL: 'https://shell.example' },
-      { SETU_SITE_URL: 'https://dotenv.example' }
+      { QUDITO_SITE_URL: 'https://shell.example' },
+      { QUDITO_SITE_URL: 'https://dotenv.example' }
     ),
-    { SETU_SITE_URL: 'https://shell.example', OTHER: 'x' }
+    { QUDITO_SITE_URL: 'https://shell.example', OTHER: 'x' }
   )
   assert.equal(
     preferOperatorSiteUrl(
       derived,
       {},
-      { SETU_SITE_URL: 'https://dotenv.example' }
-    ).SETU_SITE_URL,
+      { QUDITO_SITE_URL: 'https://dotenv.example' }
+    ).QUDITO_SITE_URL,
     'https://dotenv.example'
   )
   // Blank counts as unset: an empty value would only make the build refuse again.
   assert.equal(
-    preferOperatorSiteUrl(derived, { SETU_SITE_URL: '  ' }, {}).SETU_SITE_URL,
+    preferOperatorSiteUrl(derived, { QUDITO_SITE_URL: '  ' }, {})
+      .QUDITO_SITE_URL,
     'http://localhost:4321'
   )
   assert.equal(
-    preferOperatorSiteUrl(derived, {}, {}).SETU_SITE_URL,
+    preferOperatorSiteUrl(derived, {}, {}).QUDITO_SITE_URL,
     'http://localhost:4321'
   )
   assert.equal(
-    derived.SETU_SITE_URL,
+    derived.QUDITO_SITE_URL,
     'http://localhost:4321',
     'input not mutated'
   )
@@ -315,7 +316,7 @@ test('the generated config pins the lane Caddy to its own admin endpoint (#1199)
 
 test('real Caddy adapts the generated config to loopback-only listeners (skipped without caddy)', (t) => {
   let adapted
-  const dir = mkdtempSync(path.join(tmpdir(), 'setu-caddy-'))
+  const dir = mkdtempSync(path.join(tmpdir(), 'qudito-caddy-'))
   try {
     const file = path.join(dir, 'Caddyfile')
     writeFileSync(
@@ -362,7 +363,7 @@ test('MAIN_LANE is the historical sandbox name, so existing setups do not move',
 // --- media dir (#1161) -----------------------------------------------------
 
 test('laneEnv exports the sandbox media dir, so the site reads the manifests the api writes', () => {
-  // Without SETU_MEDIA_DIR the site's manifest reader returns null and every image renders with
+  // Without QUDITO_MEDIA_DIR the site's manifest reader returns null and every image renders with
   // no srcset/<picture>/dimensions, silently. The api's default is per-sandbox; this is the same
   // value (parity with resolveMediaDir is held by apps/api/test/media-dir-parity.test.ts).
   const env = laneEnv({
@@ -373,8 +374,8 @@ test('laneEnv exports the sandbox media dir, so the site reads the manifests the
     checkoutDir: '/s/.claude/worktrees/b'
   })
   assert.equal(
-    env.SETU_MEDIA_DIR,
-    path.join('/s/.content-sandbox/dev', '.setu', 'uploads')
+    env.QUDITO_MEDIA_DIR,
+    path.join('/s/.content-sandbox/dev', '.qudito', 'uploads')
   )
 })
 
@@ -387,7 +388,7 @@ test('laneEnv keeps an operator-chosen media dir from .env', () => {
     checkoutDir: '/s',
     mediaDir: '/var/media'
   })
-  assert.equal(env.SETU_MEDIA_DIR, '/var/media')
+  assert.equal(env.QUDITO_MEDIA_DIR, '/var/media')
 })
 
 // #1213: lanes share one sandbox, so the api's sign-in link file is keyed by lane — otherwise
@@ -405,7 +406,7 @@ test('laneEnv names the lane to the api, so its sign-in link file is its own (#1
       repoDir: '/s/dev',
       checkoutDir: '/s'
     })
-    assert.equal(env.SETU_DEV_LANE, lane)
+    assert.equal(env.QUDITO_DEV_LANE, lane)
   }
 })
 

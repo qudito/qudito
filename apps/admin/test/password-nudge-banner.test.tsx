@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, afterEach, beforeEach } from 'vitest'
 import { render, screen, fireEvent, waitFor } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
-import type { Role } from '@setu/core'
+import type { Role } from '@qudito/core'
 import { ActorProvider } from '../src/auth/actor'
 import { PasswordNudgeBanner } from '../src/auth/PasswordNudgeBanner'
 import { authClient } from '../src/auth/auth-client'
@@ -15,7 +15,7 @@ vi.mock('../src/auth/auth-client', () => ({
 
 const mockListAccounts = vi.mocked(authClient.listAccounts)
 
-const STORAGE_KEY = 'setu.password-nudge-dismissed'
+const STORAGE_KEY = 'qudito.password-nudge-dismissed'
 const BANNER_TEXT = /you haven't set a password/i
 
 function stubCapabilities(mode: string) {

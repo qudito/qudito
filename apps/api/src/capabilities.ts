@@ -1,6 +1,6 @@
 import { Hono } from 'hono'
 import { z } from 'zod'
-import { sendableFromAddress } from '@setu/core'
+import { sendableFromAddress } from '@qudito/core'
 import { apiOnError } from './errors'
 
 export interface AuthCapabilities {
@@ -12,10 +12,10 @@ export interface AuthCapabilities {
 
 /** #364/#498/#890: which email transport this boot selected, and whether it's the kind of adapter
  *  that actually delivers mail anywhere. `transport` is the RESOLVED selection (settings.json's
- *  `email.provider` wins, `SETU_EMAIL_ADAPTER` is the fallback — resolveEmailProvider below);
+ *  `email.provider` wins, `QUDITO_EMAIL_ADAPTER` is the fallback — resolveEmailProvider below);
  *  `deliverable` requires BOTH a usable real transport (usableEmailTransport below — resend
  *  with its API key, or smtp with a parseable config) AND a from-address from either source
- *  (settings.json `email.fromAddress` wins, `SETU_FORMS_NOTIFY_FROM` is the fallback —
+ *  (settings.json `email.fromAddress` wins, `QUDITO_FORMS_NOTIFY_FROM` is the fallback —
  *  resolveFromAddress below). Both derivations are pinned by
  *  apps/api/test/capabilities.test.ts. Since #890 this block is resolved PER REQUEST on the
  *  unauthenticated /api/capabilities (createCapabilitiesApi's `resolveEmail` thunk) — a settings
@@ -67,13 +67,13 @@ export function buildCapabilities(opts: {
   }
 }
 
-/** Parsed, validated SMTP connection config from `SETU_SMTP_*` env vars — the single parser
+/** Parsed, validated SMTP connection config from `QUDITO_SMTP_*` env vars — the single parser
  *  intended to be shared by emailCapabilityFromEnv (below) and server.ts's adapter construction.
  *  apps/api/test/capabilities.test.ts pins the parser and the deliverable derivation; server.ts's
  *  construction side is not covered by that test — it holds because server.ts calls this same
  *  function on the same env, so keep it that way (don't fork a second parse there). `problem` is
  *  a human-readable, boot-log-safe reason: it may echo the (non-secret) port value, and the test
- *  above proves it never echoes SETU_SMTP_USER/SETU_SMTP_PASS values. */
+ *  above proves it never echoes QUDITO_SMTP_USER/QUDITO_SMTP_PASS values. */
 export type SmtpEnvResult =
   | {
       config: {
@@ -104,36 +104,39 @@ const timeoutMsSchema = z.coerce.number().int().min(1).max(3_600_000)
 
 /** env var → the SmtpEmailAdapterOptions field it overrides. */
 const SMTP_TIMEOUT_VARS = [
-  ['SETU_SMTP_CONNECTION_TIMEOUT_MS', 'connectionTimeout'],
-  ['SETU_SMTP_GREETING_TIMEOUT_MS', 'greetingTimeout'],
-  ['SETU_SMTP_SOCKET_TIMEOUT_MS', 'socketTimeout'],
-  ['SETU_SMTP_DNS_TIMEOUT_MS', 'dnsTimeout']
+  ['QUDITO_SMTP_CONNECTION_TIMEOUT_MS', 'connectionTimeout'],
+  ['QUDITO_SMTP_GREETING_TIMEOUT_MS', 'greetingTimeout'],
+  ['QUDITO_SMTP_SOCKET_TIMEOUT_MS', 'socketTimeout'],
+  ['QUDITO_SMTP_DNS_TIMEOUT_MS', 'dnsTimeout']
 ] as const
 
 export function smtpConfigFromEnv(
   env: NodeJS.ProcessEnv = process.env
 ): SmtpEnvResult {
-  const host = env.SETU_SMTP_HOST
-  if (!host) return { problem: 'SETU_SMTP_HOST is unset' }
+  const host = env.QUDITO_SMTP_HOST
+  if (!host) return { problem: 'QUDITO_SMTP_HOST is unset' }
   // 587 = mail submission, the standard client-to-relay port; Mailpit and
   // SMTPS deployments override it explicitly.
-  const rawPort = env.SETU_SMTP_PORT ?? '587'
+  const rawPort = env.QUDITO_SMTP_PORT ?? '587'
   const port = smtpPortSchema.safeParse(rawPort)
   if (!port.success) {
     return {
-      problem: `SETU_SMTP_PORT is not a valid TCP port (got ${JSON.stringify(rawPort)})`
+      problem: `QUDITO_SMTP_PORT is not a valid TCP port (got ${JSON.stringify(rawPort)})`
     }
   }
-  const user = env.SETU_SMTP_USER
-  const pass = env.SETU_SMTP_PASS
+  const user = env.QUDITO_SMTP_USER
+  const pass = env.QUDITO_SMTP_PASS
   if (Boolean(user) !== Boolean(pass)) {
     // Half-configured auth is a misconfiguration, not "no auth" — sending
     // unauthenticated to a server the operator meant to authenticate against
     // would fail confusingly at send time (or worse, silently relay). The
     // message deliberately names the variables, never their values.
-    return { problem: 'SETU_SMTP_USER and SETU_SMTP_PASS must be set together' }
+    return {
+      problem: 'QUDITO_SMTP_USER and QUDITO_SMTP_PASS must be set together'
+    }
   }
-  const secure = env.SETU_SMTP_SECURE === 'true' || env.SETU_SMTP_SECURE === '1'
+  const secure =
+    env.QUDITO_SMTP_SECURE === 'true' || env.QUDITO_SMTP_SECURE === '1'
   const timeouts: Record<string, number> = {}
   for (const [varName, field] of SMTP_TIMEOUT_VARS) {
     const raw = env[varName]
@@ -179,12 +182,12 @@ export type ResendEnvResult =
 export function resendConfigFromEnv(
   env: NodeJS.ProcessEnv = process.env
 ): ResendEnvResult {
-  const raw = env.SETU_RESEND_TIMEOUT_MS
+  const raw = env.QUDITO_RESEND_TIMEOUT_MS
   if (raw === undefined || raw === '') return { config: {} }
   const parsed = timeoutMsSchema.safeParse(raw)
   if (!parsed.success) {
     return {
-      problem: `SETU_RESEND_TIMEOUT_MS is not a positive whole number of milliseconds (got ${JSON.stringify(raw)})`
+      problem: `QUDITO_RESEND_TIMEOUT_MS is not a positive whole number of milliseconds (got ${JSON.stringify(raw)})`
     }
   }
   return { config: { requestTimeoutMs: parsed.data } }
@@ -192,7 +195,7 @@ export function resendConfigFromEnv(
 
 /** #890: which transport the instance is asked to use, and where that instruction came from.
  *  Precedence mirrors resolveFromAddress below exactly: a non-empty settings.json
- *  `email.provider` (chosen by an admin in Settings → Email) WINS; the `SETU_EMAIL_ADAPTER` env
+ *  `email.provider` (chosen by an admin in Settings → Email) WINS; the `QUDITO_EMAIL_ADAPTER` env
  *  var is the fallback for deployments configured before that control existed; console is the
  *  zero-config default. `source` names the winner (it is served on GET /api/email/status, so the
  *  order is observable), and the both-set case is pinned ORDER-SENSITIVELY by
@@ -212,12 +215,12 @@ export function resolveEmailProvider(
 ): EmailProviderResolution {
   if (settingsProvider)
     return { selected: settingsProvider, source: 'settings' }
-  const fromEnv = env.SETU_EMAIL_ADAPTER
+  const fromEnv = env.QUDITO_EMAIL_ADAPTER
   if (fromEnv) return { selected: fromEnv, source: 'env' }
   return { selected: 'console', source: 'default' }
 }
 
-/** The transports Setu can actually construct. An id outside this set is a misconfiguration,
+/** The transports Qudito can actually construct. An id outside this set is a misconfiguration,
  *  not a capability gap — see KNOWN_TRANSPORTS' use in usableEmailTransport below. */
 const KNOWN_TRANSPORTS = ['console', 'resend', 'smtp'] as const
 
@@ -235,7 +238,7 @@ const orList = (items: readonly string[]): string =>
  *  (apps/api/test/capabilities.test.ts pins every branch):
  *  - resend needs RESEND_API_KEY (#885 review Finding 2 — a keyless resend adapter throws on
  *    first send, so it must not count as a real transport);
- *  - smtp needs a parseable SETU_SMTP_* config (#256, via smtpConfigFromEnv);
+ *  - smtp needs a parseable QUDITO_SMTP_* config (#256, via smtpConfigFromEnv);
  *  - an id outside KNOWN_TRANSPORTS falls back to console AND names the typo (#942);
  *  - console / unset / '' is the silent zero-config default.
  *  `problem` is a boot-log-safe reason naming the missing/broken variable, never a value —
@@ -253,7 +256,7 @@ export type UsableEmailTransport = {
   /** The adapter kind that should actually be constructed for this selection. */
   effective: 'console' | 'resend' | 'smtp'
   /** Why the selection fell back to console: a missing secret, a broken SMTP config, or (#942)
-   *  an id Setu does not know. Null when nothing fell back, and null for the plain console
+   *  an id Qudito does not know. Null when nothing fell back, and null for the plain console
    *  default — unset/'' is "not configured", which is the normal zero-config state and must not
    *  shout on every boot. Branches pinned by apps/api/test/capabilities.test.ts
    *  ("usableEmailTransport" describe). */
@@ -273,8 +276,8 @@ export function usableEmailTransport(
         effective: 'console',
         problem: 'RESEND_API_KEY is unset'
       }
-    // #930: a broken SETU_RESEND_TIMEOUT_MS makes resend unusable, exactly as a broken
-    // SETU_SMTP_*_TIMEOUT_MS makes smtp unusable below. Silently ignoring it would leave the
+    // #930: a broken QUDITO_RESEND_TIMEOUT_MS makes resend unusable, exactly as a broken
+    // QUDITO_SMTP_*_TIMEOUT_MS makes smtp unusable below. Silently ignoring it would leave the
     // operator believing they had moved the bound.
     const resend = resendConfigFromEnv(env)
     if ('config' in resend)
@@ -288,7 +291,7 @@ export function usableEmailTransport(
     return { selected, source, effective: 'console', problem: smtp.problem }
   }
   // #942: an id we cannot construct. Name it — the boot "selected but not usable" error keys on
-  // `problem !== null`, so `null` here meant a typo'd SETU_EMAIL_ADAPTER produced no diagnostic
+  // `problem !== null`, so `null` here meant a typo'd QUDITO_EMAIL_ADAPTER produced no diagnostic
   // at all. The fallback is deliberately kept: refusing to boot would be a NEW fail-closed
   // behaviour on upgrade for a deployment that is currently limping along on the console.
   // Which source is named matters — the remediation is a different file in each case.
@@ -299,9 +302,9 @@ export function usableEmailTransport(
       effective: 'console',
       problem:
         (source === 'env'
-          ? `SETU_EMAIL_ADAPTER is set to "${selected}"`
+          ? `QUDITO_EMAIL_ADAPTER is set to "${selected}"`
           : `settings.json's email.provider is "${selected}"`) +
-        `, which is not a transport Setu knows (expected ${orList(KNOWN_TRANSPORTS)})` +
+        `, which is not a transport Qudito knows (expected ${orList(KNOWN_TRANSPORTS)})` +
         ' — emails fall back to the console adapter until it is corrected'
     }
   return { selected, source, effective: 'console', problem: null }
@@ -346,10 +349,10 @@ export function emailTransportOptions(
       usable: smtpUsable,
       problem: smtpUsable
         ? null
-        : !env.SETU_SMTP_HOST
-          ? 'Add SETU_SMTP_HOST to the server environment to enable SMTP.'
+        : !env.QUDITO_SMTP_HOST
+          ? 'Add QUDITO_SMTP_HOST to the server environment to enable SMTP.'
           : // Host is present but the rest of the config is broken — the specific reason is
-            // more useful than "add SETU_SMTP_HOST", and smtpConfigFromEnv's problem strings
+            // more useful than "add QUDITO_SMTP_HOST", and smtpConfigFromEnv's problem strings
             // are credential-safe by construction.
             `SMTP is misconfigured: ${'problem' in smtp ? smtp.problem : ''}. Fix it in the server environment.`
     }
@@ -357,7 +360,7 @@ export function emailTransportOptions(
 }
 
 /** The one from-address the instance sends everything from, resolved with the #498 precedence:
- *  a non-empty settings.json `email.fromAddress` WINS; the `SETU_FORMS_NOTIFY_FROM` env var is
+ *  a non-empty settings.json `email.fromAddress` WINS; the `QUDITO_FORMS_NOTIFY_FROM` env var is
  *  the fallback for deployments configured before the Settings → Email screen existed. `source`
  *  names the winner (it is served on GET /api/email/status, so the order is observable), and the
  *  both-set case is pinned order-sensitively by apps/api/test/capabilities.test.ts
@@ -395,13 +398,13 @@ export function publicFrom(r: FromAddressResolution): PublicFromAddress {
   return { effective: r.effective, source: r.source, problem: r.problem }
 }
 
-/** #957: ONE rule, in `@setu/core`, for every surface that decides whether a from-address is
+/** #957: ONE rule, in `@qudito/core`, for every surface that decides whether a from-address is
  *  usable — this env branch, `emailSchema.fromAddress` and the admin field. Re-exported rather than
  *  re-implemented: a second copy of the control-character check would be a security divergence, not
  *  just duplication. Behavior is pinned by packages/core/src/settings/from-address.test.ts and, at
  *  this surface, by apps/api/test/capabilities.test.ts ("rejects a control character anywhere in
  *  the value, including inside the display name"). */
-export { sendableFromAddress } from '@setu/core'
+export { sendableFromAddress } from '@qudito/core'
 
 export function resolveFromAddress(
   settingsFromAddress: string | undefined,
@@ -415,13 +418,13 @@ export function resolveFromAddress(
   // control character").
   if (settingsFromAddress)
     return { effective: settingsFromAddress, source: 'settings', problem: null }
-  const fromEnv = env.SETU_FORMS_NOTIFY_FROM
+  const fromEnv = env.QUDITO_FORMS_NOTIFY_FROM
   if (fromEnv) {
     // #942: truthiness alone let a whitespace-only value through here, and from here it
     // satisfied `deliverable`, the reset gate's `Boolean(p.from)` and the submission gate —
     // an address no transport could ever send from. Degrade to "none configured" and say so.
     // The check goes through sendableFromAddress rather than a bare `z.string().email()` over the
-    // whole value, which would reject `Setu <hello@example.com>` — a form both transports accept
+    // whole value, which would reject `Qudito <hello@example.com>` — a form both transports accept
     // and the normal way a From header is configured (#957).
     const sendable = sendableFromAddress(fromEnv)
     if (sendable !== null)
@@ -430,8 +433,8 @@ export function resolveFromAddress(
       effective: null,
       source: null,
       problem:
-        'SETU_FORMS_NOTIFY_FROM is set on the server but is not a usable from-address ' +
-        '(expected hello@example.com or Setu <hello@example.com>), so it is ignored and ' +
+        'QUDITO_FORMS_NOTIFY_FROM is set on the server but is not a usable from-address ' +
+        '(expected hello@example.com or Qudito <hello@example.com>), so it is ignored and ' +
         'no from-address is configured'
     }
   }

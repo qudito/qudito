@@ -2,10 +2,10 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import { DEFAULT_SETTINGS, type SiteSettings } from '@setu/core'
+import { DEFAULT_SETTINGS, type SiteSettings } from '@qudito/core'
 import { pageSeo } from '../src/lib/seo'
 
-// og:image:* dimensions come from the media manifest, read from SETU_MEDIA_DIR at build time.
+// og:image:* dimensions come from the media manifest, read from QUDITO_MEDIA_DIR at build time.
 // Seed a manifest for /media/2026/06/test-cat.jpg so pageSeo can resolve intrinsic dims (#215).
 const settings: SiteSettings = DEFAULT_SETTINGS
 const SITE = new URL('https://example.com')
@@ -17,7 +17,7 @@ const meta = (r: ReturnType<typeof pageSeo>, property: string) =>
 let prevMediaDir: string | undefined
 let dir = ''
 beforeAll(() => {
-  prevMediaDir = process.env.SETU_MEDIA_DIR
+  prevMediaDir = process.env.QUDITO_MEDIA_DIR
   dir = mkdtempSync(join(tmpdir(), 'seo-dims-'))
   mkdirSync(join(dir, '2026', '06'), { recursive: true })
   writeFileSync(
@@ -34,12 +34,12 @@ beforeAll(() => {
       variants: []
     })
   )
-  process.env.SETU_MEDIA_DIR = dir
+  process.env.QUDITO_MEDIA_DIR = dir
 })
 
 afterAll(() => {
-  if (prevMediaDir === undefined) delete process.env.SETU_MEDIA_DIR
-  else process.env.SETU_MEDIA_DIR = prevMediaDir
+  if (prevMediaDir === undefined) delete process.env.QUDITO_MEDIA_DIR
+  else process.env.QUDITO_MEDIA_DIR = prevMediaDir
   if (dir) rmSync(dir, { recursive: true, force: true })
 })
 

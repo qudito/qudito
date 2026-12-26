@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { NodeViewWrapper } from '@tiptap/react'
 import type { ReactNodeViewProps } from '@tiptap/react'
-import { STANDARD_BLOCKS, resolveControls } from '@setu/core'
+import { STANDARD_BLOCKS, resolveControls } from '@qudito/core'
 import { createAtomBlock } from './atom-block'
 
 // Single source of truth for the height range: the spacer contract's zod schema.
@@ -92,7 +92,7 @@ function SpacerBlockView({
 
   return (
     <NodeViewWrapper>
-      <div className="setu-block" data-tag="spacer" contentEditable={false}>
+      <div className="qudito-block" data-tag="spacer" contentEditable={false}>
         <div
           className={`blk-spacer-editor${selected ? ' is-selected' : ''}${drag ? ' is-dragging' : ''}`}
           style={{ height }}
@@ -129,6 +129,6 @@ function SpacerBlockView({
  *  owns the Node.create boilerplate here, not the interactive view (#562). */
 export const SpacerBlock = createAtomBlock({
   name: 'spacerBlock',
-  dataAttr: 'data-setu-spacer-block',
+  dataAttr: 'data-qudito-spacer-block',
   view: SpacerBlockView
 })

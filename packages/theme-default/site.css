@@ -173,38 +173,38 @@ body {
 }
 
 /* {% image %} figure block (media #5a) */
-.prose figure.setu-image {
+.prose figure.qudito-image {
   margin: 1.75rem 0;
 }
-.prose figure.setu-image img {
+.prose figure.qudito-image img {
   display: block;
   max-width: 100%;
   height: auto;
   border-radius: var(--r-md);
 }
-.prose figure.setu-image figcaption {
+.prose figure.qudito-image figcaption {
   margin-top: 0.5rem;
   font-size: 0.9rem;
   color: var(--text-2);
   text-align: center;
 }
 /* Wide / Full breakout for image, hero, gallery, video, embed and section, and the shared
-   `.setu-post-card__*` internals, ship in @setu/blocks/base.css (imported first by theme.css,
+   `.qudito-post-card__*` internals, ship in @qudito/blocks/base.css (imported first by theme.css,
    #1296). This theme adds no overrides to them; a rule here repeating one of those selectors
    would be a deliberate restyle layered after the base. */
-.prose figure.setu-image.align-left {
+.prose figure.qudito-image.align-left {
   float: left;
   max-width: 50%;
   margin: 0.3rem 1.25rem 1rem 0;
 }
-.prose figure.setu-image.align-right {
+.prose figure.qudito-image.align-right {
   float: right;
   max-width: 50%;
   margin: 0.3rem 0 1rem 1.25rem;
 }
 @media (max-width: 38rem) {
-  .prose figure.setu-image.align-left,
-  .prose figure.setu-image.align-right {
+  .prose figure.qudito-image.align-left,
+  .prose figure.qudito-image.align-right {
     float: none;
     max-width: 100%;
     margin: 1.75rem 0;

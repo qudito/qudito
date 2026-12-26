@@ -1,5 +1,5 @@
 {
-  "name": "@setu/email-resend",
+  "name": "@qudito/email-resend",
   "version": "0.0.0",
   "type": "module",
   "license": "AGPL-3.0-only",
@@ -14,12 +14,12 @@
     "lint": "eslint ."
   },
   "dependencies": {
-    "@setu/core": "workspace:*",
+    "@qudito/core": "workspace:*",
     "resend": "^6.32.1"
   },
   "devDependencies": {
     "@types/node": "^22.10.2",
-    "@setu/email-testing": "workspace:*",
+    "@qudito/email-testing": "workspace:*",
     "typescript": "^5.6.3",
     "vitest": "^5.0.4"
   }

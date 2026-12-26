@@ -71,7 +71,7 @@ class RouteErrorBoundary extends Component<
         </h2>
         <p className="mt-2.5 text-[13.5px] leading-relaxed text-muted-foreground">
           Part of the admin failed to download. That usually means the
-          connection dropped, or Setu was updated while this tab was open.
+          connection dropped, or Qudito was updated while this tab was open.
           Reloading picks up the current version.
         </p>
         <Button className="mt-6" onClick={() => window.location.reload()}>

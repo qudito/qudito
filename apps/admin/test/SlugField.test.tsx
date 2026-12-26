@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 import { render, screen, fireEvent, waitFor } from '@testing-library/react'
-import type { RenameResult } from '@setu/core'
+import type { RenameResult } from '@qudito/core'
 import { SlugField } from '../src/editor/SlugField'
 
 const ok: RenameResult = { renamed: true, committedSha: null }

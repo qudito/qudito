@@ -1,5 +1,5 @@
 ---
-import { entryUrlPath, ensureTrailingSlashPath, DEFAULT_LOCALE, type PostRow } from '@setu/core'
+import { entryUrlPath, ensureTrailingSlashPath, DEFAULT_LOCALE, type PostRow } from '@qudito/core'
 import type { Page } from 'astro'
 import { paginationWindow } from './pagination'
 
@@ -32,66 +32,66 @@ const pageItems = paginationWindow(page.currentPage, page.lastPage)
 
 <h1>{heading}</h1>
 
-<ul class="setu-posts setu-posts--grid setu-posts--cols-3">
+<ul class="qudito-posts qudito-posts--grid qudito-posts--cols-3">
   {page.data.map((p) => (
-    <li class="setu-post-card">
+    <li class="qudito-post-card">
       {p.featuredImage && (
-        <a href={hrefOf(p)} class="setu-post-card__media">
+        <a href={hrefOf(p)} class="qudito-post-card__media">
           <img src={resolveImg(p.featuredImage)} alt={p.title} loading="lazy" />
         </a>
       )}
-      <a href={hrefOf(p)} class="setu-post-card__title">{p.title}</a>
+      <a href={hrefOf(p)} class="qudito-post-card__title">{p.title}</a>
       {p.date !== null && (
-        <time class="setu-post-card__date" datetime={new Date(p.date).toISOString().slice(0, 10)}>
+        <time class="qudito-post-card__date" datetime={new Date(p.date).toISOString().slice(0, 10)}>
           {fmtDate(p.date, p.locale)}
         </time>
       )}
-      {p.excerpt && <p class="setu-post-card__excerpt">{p.excerpt}</p>}
+      {p.excerpt && <p class="qudito-post-card__excerpt">{p.excerpt}</p>}
     </li>
   ))}
 </ul>
 
 {page.lastPage > 1 && (
-  <nav class="setu-pager" aria-label="Pagination">
-    <a class="setu-pager__step" href={page.url.prev ?? undefined} aria-disabled={page.url.prev ? undefined : 'true'} rel="prev">← Prev</a>
-    <ol class="setu-pager__pages">
+  <nav class="qudito-pager" aria-label="Pagination">
+    <a class="qudito-pager__step" href={page.url.prev ?? undefined} aria-disabled={page.url.prev ? undefined : 'true'} rel="prev">← Prev</a>
+    <ol class="qudito-pager__pages">
       {pageItems.map((item) =>
         item === 'gap' ? (
-          <li class="setu-pager__gap" aria-hidden="true">…</li>
+          <li class="qudito-pager__gap" aria-hidden="true">…</li>
         ) : (
           <li>
-            <a href={pageHref(item)} class="setu-pager__page" aria-current={item === page.currentPage ? 'page' : undefined}>{item}</a>
+            <a href={pageHref(item)} class="qudito-pager__page" aria-current={item === page.currentPage ? 'page' : undefined}>{item}</a>
           </li>
         )
       )}
     </ol>
-    <a class="setu-pager__step" href={page.url.next ?? undefined} aria-disabled={page.url.next ? undefined : 'true'} rel="next">Next →</a>
+    <a class="qudito-pager__step" href={page.url.next ?? undefined} aria-disabled={page.url.next ? undefined : 'true'} rel="next">Next →</a>
   </nav>
 )}
 
 <style>
-  .setu-posts { list-style: none; padding: 0; margin: 1.5rem 0; display: grid; gap: 1.25rem; }
-  .setu-posts--cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  @media (max-width: 900px) { .setu-posts--grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-  @media (max-width: 560px) { .setu-posts--grid { grid-template-columns: 1fr; } }
-  /* The shared `.setu-post-card__*` card internals live once, global, in @setu/blocks/base.css
+  .qudito-posts { list-style: none; padding: 0; margin: 1.5rem 0; display: grid; gap: 1.25rem; }
+  .qudito-posts--cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  @media (max-width: 900px) { .qudito-posts--grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 560px) { .qudito-posts--grid { grid-template-columns: 1fr; } }
+  /* The shared `.qudito-post-card__*` card internals live once, global, in @qudito/blocks/base.css
      (#424, #1296), loaded first by theme.css — this
      component keeps only its grid layout + the pager chrome below. (Previously duplicated here
      with hardcoded fallbacks and non-contract vars; the global copy reads only contract tokens.) */
-  .setu-pager { display: flex; align-items: center; justify-content: center; gap: 0.75rem; margin: 2.5rem 0 1rem; flex-wrap: wrap; }
-  .setu-pager__pages { display: flex; gap: 0.35rem; list-style: none; margin: 0; padding: 0; }
-  .setu-pager__page, .setu-pager__step {
+  .qudito-pager { display: flex; align-items: center; justify-content: center; gap: 0.75rem; margin: 2.5rem 0 1rem; flex-wrap: wrap; }
+  .qudito-pager__pages { display: flex; gap: 0.35rem; list-style: none; margin: 0; padding: 0; }
+  .qudito-pager__page, .qudito-pager__step {
     display: inline-flex; align-items: center; justify-content: center;
     min-width: 2rem; height: 2rem; padding: 0 0.6rem;
     border: 1px solid var(--border, #e5e7eb); border-radius: var(--r-md, 8px);
     color: var(--text, inherit); text-decoration: none; font-size: 0.95rem;
   }
-  .setu-pager__gap {
+  .qudito-pager__gap {
     display: inline-flex; align-items: center; justify-content: center;
     min-width: 2rem; height: 2rem; padding: 0 0.6rem;
     color: var(--text-2, inherit); font-size: 0.95rem; user-select: none;
   }
-  .setu-pager__page:hover, .setu-pager__step:hover { border-color: var(--accent, #4f46e5); }
-  .setu-pager__page[aria-current='page'] { background: var(--accent, #4f46e5); border-color: var(--accent, #4f46e5); color: #fff; }
-  .setu-pager__step[aria-disabled='true'] { opacity: 0.4; pointer-events: none; }
+  .qudito-pager__page:hover, .qudito-pager__step:hover { border-color: var(--accent, #4f46e5); }
+  .qudito-pager__page[aria-current='page'] { background: var(--accent, #4f46e5); border-color: var(--accent, #4f46e5); color: #fff; }
+  .qudito-pager__step[aria-disabled='true'] { opacity: 0.4; pointer-events: none; }
 </style>

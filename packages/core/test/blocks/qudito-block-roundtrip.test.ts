@@ -4,18 +4,18 @@ import { tiptapToMarkdoc } from '../../src/markdoc/to-markdoc'
 
 const known = new Set(['callout', 'notice'])
 
-describe('setuBlock round-trip', () => {
-  it('maps a known non-callout tag to a generic setuBlock node', () => {
+describe('quditoBlock round-trip', () => {
+  it('maps a known non-callout tag to a generic quditoBlock node', () => {
     const doc = markdocToTiptap(
       '{% notice tone="warn" %}\nHi there.\n{% /notice %}',
       { knownBlockTags: known }
     )
     const block = doc.content[0]!
-    expect(block.type).toBe('setuBlock')
+    expect(block.type).toBe('quditoBlock')
     expect(block.attrs).toEqual({ tag: 'notice', mdAttrs: { tone: 'warn' } })
     expect(block.content?.[0]?.type).toBe('paragraph')
   })
-  it('serializes a setuBlock back to its own tag (byte-stable)', () => {
+  it('serializes a quditoBlock back to its own tag (byte-stable)', () => {
     const src = '{% notice tone="warn" %}\nHi there.\n{% /notice %}'
     expect(
       tiptapToMarkdoc(markdocToTiptap(src, { knownBlockTags: known })).trim()
@@ -28,12 +28,12 @@ describe('setuBlock round-trip', () => {
     )
     expect(doc.content[0]!.type).toBe('callout')
   })
-  it('throws (never serializes {% undefined %}) when a setuBlock has no tag', () => {
+  it('throws (never serializes {% undefined %}) when a quditoBlock has no tag', () => {
     const doc = {
       type: 'doc' as const,
       content: [
         {
-          type: 'setuBlock',
+          type: 'quditoBlock',
           attrs: { mdAttrs: {} },
           content: [
             { type: 'paragraph', content: [{ type: 'text', text: 'x' }] }
@@ -43,7 +43,7 @@ describe('setuBlock round-trip', () => {
     }
     expect(() => tiptapToMarkdoc(doc)).toThrow(/missing its "tag"/)
   })
-  it('round-trips a multi-attr setuBlock with nested block content byte-stably', () => {
+  it('round-trips a multi-attr quditoBlock with nested block content byte-stably', () => {
     const src =
       '{% notice tone="warn" title="Hi" %}\nIntro line.\n\n- a\n- b\n{% /notice %}'
     const out = tiptapToMarkdoc(

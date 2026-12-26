@@ -6,19 +6,19 @@
 // (everything is computed fresh per build).
 import { dirname, join } from 'node:path'
 
-/** The settings.json to watch, derived from SETU_CONTENT_DIR (content dir → sibling file).
+/** The settings.json to watch, derived from QUDITO_CONTENT_DIR (content dir → sibling file).
  *  Env-only on purpose: this .mjs runs at config time and can't reach src/lib/content-root.ts's
  *  fuller resolution; the dev stack always sets the env, and without it there is nothing
  *  sensible to watch. Exported for unit tests. */
 export function settingsWatchPath(env = process.env) {
-  const contentDir = env.SETU_CONTENT_DIR
+  const contentDir = env.QUDITO_CONTENT_DIR
   if (!contentDir) return null
   return join(dirname(contentDir), 'settings.json')
 }
 
 export function settingsWatcher() {
   return {
-    name: 'setu:settings-watcher',
+    name: 'qudito:settings-watcher',
     hooks: {
       'astro:server:setup': ({ server, logger }) => {
         const file = settingsWatchPath()

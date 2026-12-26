@@ -5,8 +5,8 @@ import { join } from 'node:path'
 import Database from 'better-sqlite3'
 import { drizzle } from 'drizzle-orm/better-sqlite3'
 import { migrate } from 'drizzle-orm/better-sqlite3/migrator'
-import { createAuth, PROVISIONING } from '@setu/auth'
-import { createConsoleEmailAdapter } from '@setu/email-console'
+import { createAuth, PROVISIONING } from '@qudito/auth'
+import { createConsoleEmailAdapter } from '@qudito/email-console'
 import {
   DEFAULT_SETTINGS,
   EMAIL_TYPE_PASSWORD_RESET,
@@ -15,7 +15,7 @@ import {
   type EmailTemplateOverride,
   type EmailTemplateOverrides,
   type SiteSettings
-} from '@setu/core'
+} from '@qudito/core'
 import type { UsableEmailTransport } from '../src/capabilities'
 import { createLiveEmailConfig, type EmailConfig } from '../src/email-config'
 import { createLiveEmailTemplates } from '../src/email-templates'
@@ -52,7 +52,7 @@ const configOf = (
   },
   transport: reading(effective),
   templates,
-  siteTitle: DEFAULT_SETTINGS.general.title || 'Setu'
+  siteTitle: DEFAULT_SETTINGS.general.title || 'Qudito'
 })
 
 /** #894 end-to-end: the REAL better-auth reset flow, the REAL console adapter, and a REAL
@@ -243,7 +243,7 @@ describe('password reset never writes a token to the console transport (#894)', 
     expect(h.logged[0]).not.toContain(encodeURIComponent(token))
     // Still a useful dev log line: who it went to, and that it was a reset.
     expect(h.logged[0]).toContain(USER_EMAIL)
-    expect(h.logged[0]).toContain('Reset your Setu password')
+    expect(h.logged[0]).toContain('Reset your Qudito password')
   })
 
   /**
@@ -367,7 +367,7 @@ describe('password reset never writes a token to the console transport (#894)', 
     const logged: string[] = []
     const consoleAdapter = createConsoleEmailAdapter((l) => logged.push(l))
     const smtpSent: EmailMessage[] = []
-    const env = { SETU_SMTP_HOST: '127.0.0.1', SETU_SMTP_PORT: '11025' }
+    const env = { QUDITO_SMTP_HOST: '127.0.0.1', QUDITO_SMTP_PORT: '11025' }
     // 'smtp' on the FIRST read, 'console' on every read after: the settings flip, at the worst
     // possible instant. Pre-#919 the gate read first (smtp → admit) and the send read second
     // (console → log the link). The flip lives in the SETTINGS getter — where a `git pull` puts
@@ -433,7 +433,7 @@ describe('password reset never writes a token to the console transport (#894)', 
       `/reset-password/${tokenOf(smtpSent[0]!)}`
     )
     // One reading per send — a second settings read is the whole defect. Since #958 that also
-    // covers the BODY, which used to come from a separate @setu/auth callback with a reading of
+    // covers the BODY, which used to come from a separate @qudito/auth callback with a reading of
     // its own (apps/api/test/email-read-count.test.ts counts it directly).
     expect(settingsReads).toBe(1)
   })
@@ -460,7 +460,7 @@ describe('password reset never writes a token to the console transport (#894)', 
  * gate judges is the object that dispatches (#919), plus the body, which its `render` arm builds
  * from that same reading. It used to be two-plus-one: the body came from a separate `content:`
  * callback with a reading of its own, because `content` and `send` were two independent
- * @setu/auth callbacks, which is what made this path cost two settings parses (#939). So this file
+ * @qudito/auth callbacks, which is what made this path cost two settings parses (#939). So this file
  * now proves the three concerns agree on one MESSAGE *and* come from one reading; the exact count
  * is asserted by apps/api/test/email-read-count.test.ts, 'parses settings.json exactly ONCE, and a
  * save applies to the next reset'.
@@ -495,10 +495,10 @@ describe('the composed send path: settings drive transport, from-address and bod
     // Env deliberately says CONSOLE and carries a DIFFERENT from-address, so every assertion
     // below distinguishes "settings won" from "the env happened to agree".
     const env = {
-      SETU_EMAIL_ADAPTER: 'console',
-      SETU_FORMS_NOTIFY_FROM: 'env-from@example.test',
-      SETU_SMTP_HOST: '127.0.0.1',
-      SETU_SMTP_PORT: '11025'
+      QUDITO_EMAIL_ADAPTER: 'console',
+      QUDITO_FORMS_NOTIFY_FROM: 'env-from@example.test',
+      QUDITO_SMTP_HOST: '127.0.0.1',
+      QUDITO_SMTP_PORT: '11025'
     }
     const liveEmailConfig = createLiveEmailConfig({
       settings: () => SETTINGS,
@@ -560,11 +560,11 @@ describe('the composed send path: settings drive transport, from-address and bod
     })
     expect(res.status).toBe(200)
 
-    // 1. TRANSPORT followed settings.json's `provider: 'smtp'`, not SETU_EMAIL_ADAPTER=console.
+    // 1. TRANSPORT followed settings.json's `provider: 'smtp'`, not QUDITO_EMAIL_ADAPTER=console.
     expect(smtpSent).toHaveLength(1)
     expect(consoleLog).toEqual([])
     const msg = smtpSent[0]!
-    // 2. FROM followed settings.json's `fromAddress`, not SETU_FORMS_NOTIFY_FROM and not the
+    // 2. FROM followed settings.json's `fromAddress`, not QUDITO_FORMS_NOTIFY_FROM and not the
     //    gate's boot-time fallback.
     expect(msg.from).toBe('settings-from@example.test')
     // 3. BODY followed the stored override — subject, html, AND the `{{site_title}}` ambient

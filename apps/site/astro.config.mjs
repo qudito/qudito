@@ -5,8 +5,8 @@ import { fileURLToPath } from 'node:url'
 import { join, dirname } from 'node:path'
 import markdoc from '@astrojs/markdoc'
 import react from '@astrojs/react'
-import { loadConfig } from '@setu/core/node'
-import { parseThemeOptions } from '@setu/core'
+import { loadConfig } from '@qudito/core/node'
+import { parseThemeOptions } from '@qudito/core'
 import { mediaManifestCheck } from './integrations/media-manifest-check.mjs'
 import { perPageCssPurge } from './integrations/per-page-css-purge.mjs'
 import { securityHeaders } from './integrations/security-headers.mjs'
@@ -23,19 +23,19 @@ import {
 import { parseAllowedHosts } from '../../scripts/dev-allowed-hosts.mjs'
 import { parsePort } from '../../scripts/dev-port.mjs'
 
-// Read the active theme from setu.config (single source of truth) and alias '@theme'
+// Read the active theme from qudito.config (single source of truth) and alias '@theme'
 // to it, so pages render through whichever theme is configured.
 const config = await loadConfig(
-  new URL('./setu.config.ts', import.meta.url).pathname
+  new URL('./qudito.config.ts', import.meta.url).pathname
 )
-// `SETU_TEST_THEME` lets the render-smoke build through a fixture theme (a package name or a
-// directory). It is honoured only under vitest: the admin's Customizer reads setu.config's
+// `QUDITO_TEST_THEME` lets the render-smoke build through a fixture theme (a package name or a
+// directory). It is honoured only under vitest: the admin's Customizer reads qudito.config's
 // theme, so a deployment that overrode it here would edit one theme and publish another.
-const testTheme = process.env.VITEST ? process.env.SETU_TEST_THEME : undefined
-const activeTheme = testTheme || (config.theme ?? '@setu/theme-default')
+const testTheme = process.env.VITEST ? process.env.QUDITO_TEST_THEME : undefined
+const activeTheme = testTheme || (config.theme ?? '@qudito/theme-default')
 
 // The theme's option declaration, validated with the same parseThemeOptions the API runs, so a
-// bad one stops the build naming the option (#1294). Setu — not the theme — then writes the
+// bad one stops the build naming the option (#1294). Qudito — not the theme — then writes the
 // resulting override into every page; see integrations/theme-options.mjs.
 const themeDeclaration = await loadThemeDeclaration(activeTheme, {
   importModule: (specifier) => import(/* @vite-ignore */ specifier),
@@ -44,14 +44,14 @@ const themeDeclaration = await loadThemeDeclaration(activeTheme, {
 })
 
 // Bundle ONLY the selected font family (+ mono), not every font the theme offers. The values live
-// in setu.config themeOptions / the Customizer-published theme-options.json (file wins, matching
+// in qudito.config themeOptions / the Customizer-published theme-options.json (file wins, matching
 // loadThemeOptions); `themeFontImports` reads the family from the declaration's typeface-ROLE
-// option, never from a fixed key (#1295). The theme's Layout imports `virtual:setu-fonts`.
+// option, never from a fixed key (#1295). The theme's Layout imports `virtual:qudito-fonts`.
 function themeOptionValues() {
   let fromFile = {}
   try {
-    const p = process.env.SETU_CONTENT_DIR
-      ? join(process.env.SETU_CONTENT_DIR, '..', 'theme-options.json')
+    const p = process.env.QUDITO_CONTENT_DIR
+      ? join(process.env.QUDITO_CONTENT_DIR, '..', 'theme-options.json')
       : fileURLToPath(new URL('../../theme-options.json', import.meta.url))
     const parsed = JSON.parse(readFileSync(p, 'utf8'))
     if (parsed && typeof parsed === 'object' && !Array.isArray(parsed))
@@ -78,17 +78,17 @@ const fontImports = await themeFontImports(activeTheme, themeOptionValues(), {
   logger: console
 })
 
-// Serve `virtual:setu-fonts` with only the resolved font imports. Empty for a theme that ships
+// Serve `virtual:qudito-fonts` with only the resolved font imports. Empty for a theme that ships
 // its own fonts — the no-op import in such a theme's Layout is then harmless.
 const virtualFonts = {
-  name: 'setu:virtual-fonts',
+  name: 'qudito:virtual-fonts',
   resolveId: (id) =>
-    id === 'virtual:setu-fonts' ? '\0virtual:setu-fonts' : null,
-  load: (id) => (id === '\0virtual:setu-fonts' ? fontImports : null)
+    id === 'virtual:qudito-fonts' ? '\0virtual:qudito-fonts' : null,
+  load: (id) => (id === '\0virtual:qudito-fonts' ? fontImports : null)
 }
 
-// Serve `setu:collections` — the declared collections' names + labels from the resolved
-// setu.config — so dynamic block renderers (the query block's empty state, #1126) speak the
+// Serve `qudito:collections` — the declared collections' names + labels from the resolved
+// qudito.config — so dynamic block renderers (the query block's empty state, #1126) speak the
 // site's own nouns ("No products found.") instead of guessing from the raw name.
 const collectionLabels = JSON.stringify(
   config.collections.map(({ name, label, labelPlural }) => ({
@@ -98,10 +98,11 @@ const collectionLabels = JSON.stringify(
   }))
 )
 const virtualCollections = {
-  name: 'setu:virtual-collections',
-  resolveId: (id) => (id === 'setu:collections' ? '\0setu:collections' : null),
+  name: 'qudito:virtual-collections',
+  resolveId: (id) =>
+    id === 'qudito:collections' ? '\0qudito:collections' : null,
   load: (id) =>
-    id === '\0setu:collections'
+    id === '\0qudito:collections'
       ? `export const collections = ${collectionLabels}\n`
       : null
 }
@@ -114,8 +115,8 @@ const virtualCollections = {
 // no matter where they live on disk.
 const require = createRequire(import.meta.url)
 
-// The @setu/* packages that repo-root blocks/<tag>/*.astro import with bare specifiers.
-// Those files live outside apps/site, and the repo-root node_modules has no @setu/blocks —
+// The @qudito/* packages that repo-root blocks/<tag>/*.astro import with bare specifiers.
+// Those files live outside apps/site, and the repo-root node_modules has no @qudito/blocks —
 // so the specifier cannot resolve from the importer's own location. TWO mechanisms below
 // have to cover this set, and #613 happened because only one of them did; both now derive
 // from this single list so they cannot drift apart:
@@ -126,7 +127,11 @@ const require = createRequire(import.meta.url)
 // importer's directory and fails. `astro build` bundles the whole SSR graph, so it was
 // never affected, which is why the render-smoke suite and CI stayed green while every
 // root-block page 500'd in `astro dev`.
-const ROOT_BLOCK_PACKAGES = ['@setu/blocks', '@setu/core', '@setu/image-astro']
+const ROOT_BLOCK_PACKAGES = [
+  '@qudito/blocks',
+  '@qudito/core',
+  '@qudito/image-astro'
+]
 
 const isRootBlockPackage = (id) =>
   ROOT_BLOCK_PACKAGES.some((pkg) => id === pkg || id.startsWith(`${pkg}/`))
@@ -137,7 +142,7 @@ const rootBlockNoExternal = ROOT_BLOCK_PACKAGES.map(
 )
 
 const resolveMarkdocFromApp = {
-  name: 'setu:resolve-markdoc-from-app',
+  name: 'qudito:resolve-markdoc-from-app',
   enforce: 'pre',
   resolveId(id) {
     if (
@@ -159,7 +164,7 @@ const resolveMarkdocFromApp = {
 // enters the static build (astro build + the render tests are untouched). Production/edge preview
 // is a later, adapter-backed concern; locally `astro dev` serves it on demand with no adapter.
 const devPreviewRoute = {
-  name: 'setu:dev-preview-route',
+  name: 'qudito:dev-preview-route',
   hooks: {
     'astro:config:setup': ({ command, injectRoute }) => {
       if (command === 'dev') {
@@ -174,18 +179,18 @@ const devPreviewRoute = {
   }
 }
 
-// Exposes which Astro command is running as `import.meta.env.SETU_ASTRO_COMMAND`. `import.meta
+// Exposes which Astro command is running as `import.meta.env.QUDITO_ASTRO_COMMAND`. `import.meta
 // .env.PROD` is not that signal: it follows NODE_ENV, so a build run with NODE_ENV=test (e.g.
 // spawned from vitest) reports PROD=false. Gates that must fail every build but only warn in
 // `astro dev` key on this instead (the reserved-route check in src/lib/permalinks.ts, #1122).
 const astroCommandEnv = {
-  name: 'setu:astro-command-env',
+  name: 'qudito:astro-command-env',
   hooks: {
     'astro:config:setup': ({ command, updateConfig }) => {
       updateConfig({
         vite: {
           define: {
-            'import.meta.env.SETU_ASTRO_COMMAND': JSON.stringify(command)
+            'import.meta.env.QUDITO_ASTRO_COMMAND': JSON.stringify(command)
           }
         }
       })
@@ -198,13 +203,13 @@ export default defineConfig({
   // the supported seam (#1051). Loopback-only unless an operator names extra hosts; see
   // scripts/dev-allowed-hosts.mjs for why widening stays enumerable.
   server: {
-    port: parsePort(process.env.SETU_SITE_PORT, 4321, 'SETU_SITE_PORT'),
-    allowedHosts: parseAllowedHosts(process.env.SETU_DEV_ALLOWED_HOSTS) ?? []
+    port: parsePort(process.env.QUDITO_SITE_PORT, 4321, 'QUDITO_SITE_PORT'),
+    allowedHosts: parseAllowedHosts(process.env.QUDITO_DEV_ALLOWED_HOSTS) ?? []
   },
   // Absolute base URL for builds (used by RSS/sitemap/canonical links). Deployment-specific →
   // env at build; dev/sync/preview fall back to the local origin. `astro build` refuses to run
-  // without SETU_SITE_URL — see requireSiteUrl() below (#1118).
-  site: process.env.SETU_SITE_URL || DEV_SITE_URL,
+  // without QUDITO_SITE_URL — see requireSiteUrl() below (#1118).
+  site: process.env.QUDITO_SITE_URL || DEV_SITE_URL,
   // Astro 7 changed the compressHTML default from `true` to `'jsx'`, which collapses
   // whitespace between inline elements using JSX rules. Our blocks + content templates
   // were authored under the v6 (`true`) model, so pin it to preserve exact prior output.
@@ -214,7 +219,7 @@ export default defineConfig({
   // each page's inline <style> blocks and single-page stylesheets against that page; the
   // shared theme + block bundle stays external, cached and unpurged (see `purgeDist`, #1119).
   integrations: [
-    // First, so a build missing SETU_SITE_URL stops before any other integration does work.
+    // First, so a build missing QUDITO_SITE_URL stops before any other integration does work.
     // Enforced by apps/site/test/require-site-url.test.ts.
     requireSiteUrl(),
     markdoc(),
@@ -225,7 +230,7 @@ export default defineConfig({
     // Emits dist/_headers (default security headers, report-only CSP) at build; a user-supplied
     // public/_headers wins. Build-only, like perPageCssPurge — dev is untouched. (#289)
     securityHeaders(),
-    // Warns (never fails) when built pages use uploaded /media/ images but SETU_MEDIA_DIR is
+    // Warns (never fails) when built pages use uploaded /media/ images but QUDITO_MEDIA_DIR is
     // unset, so they shipped without srcset/<picture> (#1161). Build-only.
     mediaManifestCheck(),
     settingsWatcher(),
@@ -236,15 +241,15 @@ export default defineConfig({
       alias: {
         '@theme': activeTheme,
         // How repo-root blocks/ (bare-specifier imports only) reach the site's collision-aware
-        // permalink map — same trick as the existing `virtual:setu-fonts`. Nothing imports this
+        // permalink map — same trick as the existing `virtual:qudito-fonts`. Nothing imports this
         // yet; Task 6 (block permalink-aware links) is the first consumer.
-        'setu:permalinks': fileURLToPath(
+        'qudito:permalinks': fileURLToPath(
           new URL('./src/lib/permalinks.ts', import.meta.url)
         ),
         // Same seam for the shared entry→PostRow projection, so dynamic block renderers
-        // (@setu/blocks latest-posts today; query is a candidate under #175) reuse ONE
+        // (@qudito/blocks latest-posts today; query is a candidate under #175) reuse ONE
         // projection instead of hand-copying it per component.
-        'setu:post-row': fileURLToPath(
+        'qudito:post-row': fileURLToPath(
           new URL('./src/lib/post-row.ts', import.meta.url)
         )
       }
@@ -254,7 +259,7 @@ export default defineConfig({
     // resolve to .css. In `astro build` Vite bundles these, but in `astro dev` SSR Node's
     // loader tries to load the raw .css as a module and throws "Unknown file extension .css".
     // Force Vite to bundle the fontsource packages for SSR too.
-    // ...and the @setu/* packages the repo-root blocks/ import, so those bare specifiers reach
+    // ...and the @qudito/* packages the repo-root blocks/ import, so those bare specifiers reach
     // `resolveMarkdocFromApp` instead of Node's resolver in dev SSR (#613 — see the comment on
     // ROOT_BLOCK_PACKAGES for why externalization is the root cause).
     ssr: {

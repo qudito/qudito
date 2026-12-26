@@ -3,14 +3,14 @@ import { bodyLimit } from 'hono/body-limit'
 import { z } from 'zod'
 import { asc, eq } from 'drizzle-orm'
 import type { BetterSQLite3Database } from 'drizzle-orm/better-sqlite3'
-import { account, user } from '@setu/db-sqlite/schema'
+import { account, user } from '@qudito/db-sqlite/schema'
 import {
   createAuthz,
   DEFAULT_ROLES,
   canonicalRoleOf,
   outranks
-} from '@setu/core'
-import type { Actor } from '@setu/core'
+} from '@qudito/core'
+import type { Actor } from '@qudito/core'
 import { authMiddleware } from './auth/middleware'
 import { apiOnError } from './errors'
 import { createWindowLimiter } from './rate-limit'
@@ -105,8 +105,8 @@ export function createUsersApi(opts: UsersApiOptions) {
   /** `users.view`-gated user roster. The admin Users screen previously listed via better-auth's admin
    *  plugin (`authClient.admin.listUsers` → `/api/auth/admin/list-users`), which authorizes against
    *  the plugin's OWN role map where only `admin` holds `user:list` — so a maintainer, who DOES hold
-   *  Setu's `users.view` and sees the nav/screen, got "not allowed to list users" (UAT 2026-07-05:
-   *  the two authz systems disagreed). This Setu-owned route authorizes against the SAME `authz`
+   *  Qudito's `users.view` and sees the nav/screen, got "not allowed to list users" (UAT 2026-07-05:
+   *  the two authz systems disagreed). This Qudito-owned route authorizes against the SAME `authz`
    *  matrix that gates the nav/route, so `users.view` "just works" for maintainer+. User MANAGEMENT
    *  (invite/setRole/disable/delete) stays on the admin plugin (admin-only) until #364 wires
    *  maintainer's rank-scoped management to the matrix. Fail-closed: no session -> 401; session

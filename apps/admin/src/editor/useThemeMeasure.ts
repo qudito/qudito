@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import type { CSSProperties } from 'react'
-import { resolveThemeTokens } from '@setu/core'
+import { resolveThemeTokens } from '@qudito/core'
 import { useServices } from '../data/store'
 import { useCan } from '../auth/actor'
 import { useNotify } from '../ui/notify'
@@ -24,7 +24,7 @@ const MEASURE_TOKENS = ['--measure-post', '--measure-page'] as const
  *
  * `undefined` until resolved, and for an actor who cannot read the declaration (it is gated on
  * `theme.manage`): the canvas then falls back to the contract defaults from
- * @setu/blocks/tokens.css. Only measures the theme DECLARES as options are returned; a measure a
+ * @qudito/blocks/tokens.css. Only measures the theme DECLARES as options are returned; a measure a
  * theme fixes in its own CSS cannot be read from the admin and stays at the contract default.
  * Behaviour: apps/admin/test-browser/editor-canvas-measure.test.tsx.
  */

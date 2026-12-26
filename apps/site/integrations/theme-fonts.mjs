@@ -1,8 +1,8 @@
-// Resolve the ACTIVE theme's font imports for the `virtual:setu-fonts` module (#1075).
+// Resolve the ACTIVE theme's font imports for the `virtual:qudito-fonts` module (#1075).
 //
 // This used to be gated on the theme's package NAME:
 //
-//   if (activeTheme === '@setu/theme-default') { … }
+//   if (activeTheme === '@qudito/theme-default') { … }
 //
 // so every other theme fell straight past it and got no fonts at all — the site built, rendered,
 // and looked wrong with nothing saying why. Themes are installable (#342), so nothing outside a
@@ -21,7 +21,7 @@
 //
 // Behaviour is covered by apps/site/test/theme-fonts.test.ts.
 
-import { parseThemeOptions, selectedTypeface } from '@setu/core'
+import { parseThemeOptions, selectedTypeface } from '@qudito/core'
 
 /** True when `err` means "this package has no such subpath", as opposed to "something inside
  *  that module failed to load". Node reports the first as ERR_PACKAGE_PATH_NOT_EXPORTED; it
@@ -50,14 +50,14 @@ async function loadDeclaration(activeTheme, importModule) {
     return parseThemeOptions(mod?.themeOptions)
   } catch (err) {
     throw new Error(
-      `[setu] theme ${activeTheme}: ${err instanceof Error ? err.message : String(err)}`
+      `[qudito] theme ${activeTheme}: ${err instanceof Error ? err.message : String(err)}`
     )
   }
 }
 
 /**
  * @param {string} activeTheme    Package name of the configured theme.
- * @param {Record<string, string>} values  The theme option values (Customizer file over setu.config).
+ * @param {Record<string, string>} values  The theme option values (Customizer file over qudito.config).
  * @param {{
  *   importModule: (specifier: string) => Promise<unknown>,
  *   resolvePackageFile: (pkg: string, fromTheme: string) => string,
@@ -70,7 +70,7 @@ export async function themeFontImports(activeTheme, values, deps) {
   const fontChoice = selectedTypeface(declaration, values ?? {})
   if (fontChoice === undefined)
     deps.logger.info(
-      `[setu] theme ${activeTheme} declares no typeface option (role: "typeface") — no family is selectable; the theme's own font set is used as-is`
+      `[qudito] theme ${activeTheme} declares no typeface option (role: "typeface") — no family is selectable; the theme's own font set is used as-is`
     )
 
   const specifier = `${activeTheme}/fonts`
@@ -80,7 +80,7 @@ export async function themeFontImports(activeTheme, values, deps) {
   } catch (err) {
     if (isMissingExport(err, specifier)) {
       deps.logger.info(
-        `[setu] theme ${activeTheme} ships no fonts (no "./fonts" export) — none will be bundled`
+        `[qudito] theme ${activeTheme} ships no fonts (no "./fonts" export) — none will be bundled`
       )
       return ''
     }
@@ -91,7 +91,7 @@ export async function themeFontImports(activeTheme, values, deps) {
   if (typeof fontPackagesFor !== 'function') {
     // Present but unusable: a broken theme, not a font-less one.
     throw new Error(
-      `[setu] theme ${activeTheme} exports "./fonts" but no fontPackagesFor() — cannot resolve its fonts`
+      `[qudito] theme ${activeTheme} exports "./fonts" but no fontPackagesFor() — cannot resolve its fonts`
     )
   }
 

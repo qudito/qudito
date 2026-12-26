@@ -5,7 +5,7 @@ import {
   validateContactFields,
   submitContact,
   type ContactRequired
-} from '@setu/core'
+} from '@qudito/core'
 import { mountCaptcha, type CaptchaProvider } from './mount-captcha'
 import './contact.css'
 
@@ -26,7 +26,7 @@ const fieldValue = (fd: FormData, name: string): string => {
  *  Only this island reads it; the wire key the server checks stays `honeypot`, so pages
  *  cached with the old field name keep working. Enforced by
  *  packages/blocks/test/contact-form.test.tsx ("honeypot"). */
-export const HONEYPOT_FIELD = 'setu_hp_k7'
+export const HONEYPOT_FIELD = 'qudito_hp_k7'
 
 type FieldName = 'name' | 'email' | 'subject' | 'message'
 const FIELD_ORDER: FieldName[] = ['name', 'email', 'subject', 'message']
@@ -50,7 +50,7 @@ export interface ContactFormProps {
   formId: string
   formLabel?: string
   /** The forms API origin. `null` = no endpoint is configured for this build (a production
-   *  build without PUBLIC_SETU_API_BASE): the form renders as unavailable instead of posting
+   *  build without PUBLIC_QUDITO_API_BASE): the form renders as unavailable instead of posting
    *  somewhere that cannot receive it. */
   apiBase: string | null
   /** Captcha provider ('turnstile' | 'recaptcha'). */
@@ -199,7 +199,7 @@ export default function ContactForm(props: ContactFormProps) {
 
   if (status === 'done') {
     return (
-      <p ref={successRef} className="setu-contact__success" tabIndex={-1}>
+      <p ref={successRef} className="qudito-contact__success" tabIndex={-1}>
         {successMessage}
       </p>
     )
@@ -223,7 +223,7 @@ export default function ContactForm(props: ContactFormProps) {
     name === 'email' ? true : required[name]
 
   const field = (name: FieldName, type: 'text' | 'email' | 'textarea') => {
-    const id = `setu-${formId}-${name}`
+    const id = `qudito-${formId}-${name}`
     const errorId = `${id}-error`
     const error = errors[name]
     const common = {
@@ -236,11 +236,11 @@ export default function ContactForm(props: ContactFormProps) {
       'aria-describedby': error ? errorId : undefined
     }
     return (
-      <div className="setu-contact__row">
+      <div className="qudito-contact__row">
         <label htmlFor={id}>
           {labels[name] || DEFAULT_LABELS[name]}
           {isRequired(name) && (
-            <span className="setu-contact__req" aria-hidden="true">
+            <span className="qudito-contact__req" aria-hidden="true">
               {' *'}
             </span>
           )}
@@ -263,7 +263,7 @@ export default function ContactForm(props: ContactFormProps) {
           />
         )}
         {error && (
-          <span id={errorId} className="setu-contact__error">
+          <span id={errorId} className="qudito-contact__error">
             {error}
           </span>
         )}
@@ -273,7 +273,7 @@ export default function ContactForm(props: ContactFormProps) {
 
   return (
     <form
-      className="setu-contact"
+      className="qudito-contact"
       onSubmit={(e) => void onSubmit(e)}
       noValidate
     >
@@ -284,7 +284,7 @@ export default function ContactForm(props: ContactFormProps) {
       {/* Honeypot: off-screen, hidden from AT and the tab order, and opted out of browser
           autofill (unrecognised autocomplete token) and the password managers that ignore
           it (1Password, LastPass, Bitwarden, Dashlane, Proton Pass). Bots fill it. */}
-      <div className="setu-contact__hp" aria-hidden="true">
+      <div className="qudito-contact__hp" aria-hidden="true">
         <label>
           Leave this field empty
           {/* autoComplete is deliberately NOT a valid token: "off" is ignored by autofill and
@@ -295,7 +295,7 @@ export default function ContactForm(props: ContactFormProps) {
             name={HONEYPOT_FIELD}
             type="text"
             tabIndex={-1}
-            autoComplete="setu-trap"
+            autoComplete="qudito-trap"
             data-1p-ignore=""
             data-lpignore="true"
             data-bwignore=""
@@ -306,15 +306,15 @@ export default function ContactForm(props: ContactFormProps) {
       </div>
       {/* captcha provider renders explicitly into this div once its script has loaded. */}
       {captchaWanted && (
-        <div ref={widgetRef} className="setu-contact__captcha" />
+        <div ref={widgetRef} className="qudito-contact__captcha" />
       )}
       {captcha === 'loading' && (
-        <p className="setu-contact__hint">Loading the spam check…</p>
+        <p className="qudito-contact__hint">Loading the spam check…</p>
       )}
       {/* One persistent polite region for form-level status; per-field errors are tied to
           their inputs via aria-describedby and announced when focus lands there. */}
       <p
-        className={`setu-contact__status${message?.tone === 'error' ? ' is-error' : ''}`}
+        className={`qudito-contact__status${message?.tone === 'error' ? ' is-error' : ''}`}
         role="status"
         aria-live="polite"
       >
@@ -323,7 +323,7 @@ export default function ContactForm(props: ContactFormProps) {
       {captcha === 'failed' && (
         <button
           type="button"
-          className="setu-contact__retry"
+          className="qudito-contact__retry"
           onClick={retryCaptcha}
         >
           Retry spam check

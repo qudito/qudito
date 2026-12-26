@@ -31,9 +31,9 @@ export function authCaptchaFromEnv(
 
 /** A social provider as this module emits it: credentials plus the invite-only sign-up lock.
  *
- *  #624 — Setu is invite-only. `createAuth` sets `disableSignUp: true` on emailAndPassword so
+ *  #624 — Qudito is invite-only. `createAuth` sets `disableSignUp: true` on emailAndPassword so
  *  `POST /api/auth/sign-up/email` has no legitimate caller, but the social providers carried NO
- *  sign-up restriction: setting SETU_GITHUB_CLIENT_ID/SECRET (or the Google pair) silently
+ *  sign-up restriction: setting QUDITO_GITHUB_CLIENT_ID/SECRET (or the Google pair) silently
  *  reopened open self-registration through the OAuth door. Any stranger could OAuth in and be
  *  created with the schema default role `author` (packages/db-sqlite/src/schema.ts), and could
  *  also permanently pre-empt first-run owner setup — the exact hole `disableSignUp` was added to
@@ -59,7 +59,7 @@ export function authCaptchaFromEnv(
  *
  *  These flags are therefore defence in depth, NOT the wall. The wall is
  *  `packages/auth/src/signup-origin-guard.ts`: a `user.create.before` databaseHook that allowlists
- *  the request paths Setu legitimately creates accounts from (`/setup`, `/admin/create-user`, and
+ *  the request paths Qudito legitimately creates accounts from (`/setup`, `/admin/create-user`, and
  *  host-side calls with no request context) and fails closed everywhere else — independent of any
  *  better-auth flag plumbing. Read that file before changing anything here.
  *
@@ -92,16 +92,16 @@ export function authSocialProvidersFromEnv(
     github?: SocialProviderConfig
     google?: SocialProviderConfig
   } = {}
-  const githubId = env.SETU_GITHUB_CLIENT_ID
-  const githubSecret = env.SETU_GITHUB_CLIENT_SECRET
+  const githubId = env.QUDITO_GITHUB_CLIENT_ID
+  const githubSecret = env.QUDITO_GITHUB_CLIENT_SECRET
   if (githubId && githubSecret)
     out.github = {
       clientId: githubId,
       clientSecret: githubSecret,
       ...SIGNUP_LOCKED
     }
-  const googleId = env.SETU_GOOGLE_CLIENT_ID
-  const googleSecret = env.SETU_GOOGLE_CLIENT_SECRET
+  const googleId = env.QUDITO_GOOGLE_CLIENT_ID
+  const googleSecret = env.QUDITO_GOOGLE_CLIENT_SECRET
   if (googleId && googleSecret)
     out.google = {
       clientId: googleId,
@@ -128,12 +128,12 @@ export function socialProvidersEnabled(
  *  its public site-key env is set. The SECRET is never read here — only the site-key envs, which
  *  are safe to expose to any authenticated capabilities caller.
  *
- *  Site-key env names (SETU_TURNSTILE_SITE_KEY / SETU_RECAPTCHA_SITE_KEY): no such convention
+ *  Site-key env names (QUDITO_TURNSTILE_SITE_KEY / QUDITO_RECAPTCHA_SITE_KEY): no such convention
  *  existed before this task — the forms/contact block reads its site key from a build-time Astro
  *  public env (PUBLIC_CAPTCHA_SITE_KEY, see blocks/contact/contact.astro), which is a different
  *  consumer (static site build) than this runtime admin-facing capabilities endpoint. These two
- *  new SETU_*_SITE_KEY server env vars are introduced here to mirror the existing
- *  SETU_TURNSTILE_SECRET/SETU_RECAPTCHA_SECRET naming convention.
+ *  new QUDITO_*_SITE_KEY server env vars are introduced here to mirror the existing
+ *  QUDITO_TURNSTILE_SECRET/QUDITO_RECAPTCHA_SECRET naming convention.
  */
 export function captchaCapabilityFromEnv(
   env: NodeJS.ProcessEnv = process.env

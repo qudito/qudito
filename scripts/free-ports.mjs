@@ -96,7 +96,7 @@ export function describeBusyPorts(ports, listenersFor, ownerOf, selfRoot) {
 }
 
 /** Decide, for one port, WHICH of its listeners this invocation may signal.
- *  `ownerOf(pid)` returns `{ root, branch }` for a Setu worktree or null; `selfRoot` is the
+ *  `ownerOf(pid)` returns `{ root, branch }` for a Qudito worktree or null; `selfRoot` is the
  *  invoking worktree. Returns `{ port, pids, skipped }` where `skipped` carries the branch so the
  *  caller can name what it left alone. Pure — the planning half, tested without touching real
  *  processes. Enforced by the four planPort tests in free-ports.test.mjs. */
@@ -161,7 +161,7 @@ export async function stop(pids, kill = process.kill, sleepFn = sleep) {
   }
 }
 
-/** pid → owning Setu worktree, or null. Reuses dev-status.mjs's resolution rather than a second
+/** pid → owning Qudito worktree, or null. Reuses dev-status.mjs's resolution rather than a second
  *  copy of the same `lsof -d cwd` + `git rev-parse` walk. */
 export function ownerOfPid(pid) {
   const cwd = cwdOf(pid)
@@ -211,7 +211,7 @@ export async function run({
         )
       } else {
         log(
-          `port ${port}: skipped pid ${s.pid} — owner unknown (not a Setu worktree, or its cwd is unreadable); pass --force to stop it anyway`
+          `port ${port}: skipped pid ${s.pid} — owner unknown (not a Qudito worktree, or its cwd is unreadable); pass --force to stop it anyway`
         )
       }
     }

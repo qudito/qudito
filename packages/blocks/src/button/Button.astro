@@ -10,7 +10,7 @@ const { href, variant = 'primary' } = Astro.props
 // apps/site/test/url-guard-sinks.test.ts (#972 — the helper suite never renders a block,
 // so it could not have caught an unwired guard).
 const safeHref = safeLinkHref(href)
-const cls = `setu-button setu-button--${variant}`
+const cls = `qudito-button qudito-button--${variant}`
 ---
 {safeHref ? (
   <a href={safeHref} class={cls}><slot /></a>

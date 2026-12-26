@@ -1,5 +1,5 @@
 /** Deploy job + state types (#207 epic, slice #208+#209). Mirrors the reprocess job
- *  pattern (reprocess/job.ts): core holds the types, @setu/db-sqlite the store, and the
+ *  pattern (reprocess/job.ts): core holds the types, @qudito/db-sqlite the store, and the
  *  Node-only runner lives in apps/api — a build is a Node-topology capability.
  *
  *  Unlike reprocess there is no cursor/progress: an `astro build` is opaque — a job is
@@ -42,7 +42,7 @@ export interface DeployJobStore {
 }
 
 /** What "live" is: the last successfully deployed build. Persisted server-side
- *  (`.setu/deploy.json`) — the previous client-side snapshot reset on every reload. */
+ *  (`.qudito/deploy.json`) — the previous client-side snapshot reset on every reload. */
 export interface DeployState {
   sha: string
   /** ISO timestamp of the successful deploy. */

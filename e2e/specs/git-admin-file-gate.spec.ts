@@ -48,7 +48,7 @@ async function expectForbiddenAndUnwritten(
   who: Who
 ) {
   const marker = uniqueTitle(`#1201 refused ${path}`)
-  const content = `${JSON.stringify({ setuE2eRefusedMarker: marker }, null, 2)}\n`
+  const content = `${JSON.stringify({ quditoE2eRefusedMarker: marker }, null, 2)}\n`
   for (const route of ROUTES) {
     const res = await attempt(request, route, path, content, marker, who)
     // 403, not 400 (the path is canonical and allowlisted, so the request reached permission
@@ -91,12 +91,12 @@ async function expectAdmitted(
   expect(sandboxRepoFile(path), `${path} on disk`).toBe(content)
 }
 
-const AUTHOR: Who = { name: 'E2E Author', email: 'author-e2e@setu.test' }
+const AUTHOR: Who = { name: 'E2E Author', email: 'author-e2e@qudito.test' }
 const MAINTAINER: Who = {
   name: 'E2E Maintainer',
-  email: 'maintainer-e2e@setu.test'
+  email: 'maintainer-e2e@qudito.test'
 }
-const ADMIN: Who = { name: 'E2E Admin', email: 'admin-e2e@setu.test' }
+const ADMIN: Who = { name: 'E2E Admin', email: 'admin-e2e@qudito.test' }
 
 test.describe('#1201 canonical writes to the repo-root admin files are role-gated', () => {
   test.describe('wrong actor: an author', () => {

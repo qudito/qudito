@@ -1,10 +1,10 @@
-/* @setu/blocks base layer — what every theme gets without implementing it (#1296).
+/* @qudito/blocks base layer — what every theme gets without implementing it (#1296).
 
-   A theme loads this ONE file first (`@import '@setu/blocks/base.css';`), then sets its own
+   A theme loads this ONE file first (`@import '@qudito/blocks/base.css';`), then sets its own
    tokens and overrides after it. It brings:
      1. the token defaults (./tokens.css) — every contract token, themeless-safe;
      2. the width primitives — Wide / Full breakout for every block family that offers them;
-     3. the post-card internals — the `.setu-post-card__*` markup query / related / archive render.
+     3. the post-card internals — the `.qudito-post-card__*` markup query / related / archive render.
 
    A theme sets `--measure-post` / `--measure-page` (and the colour tokens) and may restyle any of
    the rules below by repeating the selector later in its own CSS; it no longer has to write them.
@@ -28,20 +28,20 @@
 /* {% image %} — the `align-*` vocabulary. wide/full stretch the image to fill their band
    (matches Gutenberg): without width:100% a source narrower than the band renders at its
    natural size, left-aligned. */
-.prose figure.setu-image.align-wide {
+.prose figure.qudito-image.align-wide {
   width: min(var(--measure-page), calc(100vw - 2rem));
   margin-left: 50%;
   transform: translateX(-50%);
 }
-.prose figure.setu-image.align-wide img {
+.prose figure.qudito-image.align-wide img {
   width: 100%;
 }
-.prose figure.setu-image.align-full {
+.prose figure.qudito-image.align-full {
   width: 100vw;
   margin-left: 50%;
   transform: translateX(-50%);
 }
-.prose figure.setu-image.align-full img {
+.prose figure.qudito-image.align-full img {
   width: 100%;
   border-radius: 0;
 }
@@ -141,17 +141,17 @@
 }
 
 /* ---------- Post-card internals ----------
-   The `.setu-post-card__*` markup that {% query %}, {% related %} and a theme's archive list all
+   The `.qudito-post-card__*` markup that {% query %}, {% related %} and a theme's archive list all
    render (#424). One copy here; each consumer keeps only its own grid / heading / pager chrome
    in its scoped <style>. Global (not a frontmatter import inside the query/related folder blocks)
    so the rules reach every page that renders a card, including a theme's archive list, through
    the theme's single import of this file.
 
-   Scoped under `.setu-posts` (two classes → specificity 0,2,0) so the card rules out-specify a
+   Scoped under `.qudito-posts` (two classes → specificity 0,2,0) so the card rules out-specify a
    theme's content-link styling (`.prose a`, 0,1,1) — the blocks render inside `.prose`, and a
-   bare `.setu-post-card__title` (0,1,0) would lose the cascade and the titles would fall back to
+   bare `.qudito-post-card__title` (0,1,0) would lose the cascade and the titles would fall back to
    underlined accent links. A theme restyling a card repeats the same selector after this file. */
-.setu-posts .setu-post-card__media img {
+.qudito-posts .qudito-post-card__media img {
   width: 100%;
   height: auto;
   aspect-ratio: 16 / 9;
@@ -159,7 +159,7 @@
   border-radius: var(--r-md);
   display: block;
 }
-.setu-posts .setu-post-card__title {
+.qudito-posts .qudito-post-card__title {
   display: inline-block;
   margin-top: 0.5rem;
   font-family: var(--font-ui);
@@ -167,16 +167,16 @@
   color: var(--text);
   text-decoration: none;
 }
-.setu-posts .setu-post-card__title:hover {
+.qudito-posts .qudito-post-card__title:hover {
   color: var(--accent);
 }
-.setu-posts .setu-post-card__date {
+.qudito-posts .qudito-post-card__date {
   display: block;
   margin-top: 0.25rem;
   font-size: 0.8125rem;
   color: var(--text-2);
 }
-.setu-posts .setu-post-card__excerpt {
+.qudito-posts .qudito-post-card__excerpt {
   margin: 0.4rem 0 0;
   font-size: 0.9375rem;
   line-height: 1.5;
@@ -187,7 +187,7 @@
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
-.setu-posts__empty {
+.qudito-posts__empty {
   margin: 1.5rem 0;
   color: var(--text-2);
   font-style: italic;

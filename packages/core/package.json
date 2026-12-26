@@ -1,5 +1,5 @@
 {
-  "name": "@setu/core",
+  "name": "@qudito/core",
   "version": "0.0.0",
   "type": "module",
   "sideEffects": false,
@@ -20,11 +20,11 @@
     "@markdoc/markdoc": "^0.5.10",
     "jiti": "^2.4.2",
     "js-yaml": "^4.3.1",
-    "zod": "^3.23.8"
+    "zod": "^4.6.6"
   },
   "devDependencies": {
-    "@setu/db-memory": "workspace:*",
-    "@setu/git-memory": "workspace:*",
+    "@qudito/db-memory": "workspace:*",
+    "@qudito/git-memory": "workspace:*",
     "@types/js-yaml": "^4.0.9",
     "@types/node": "^22.10.2",
     "fast-check": "^4.10.2",

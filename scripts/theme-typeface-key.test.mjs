@@ -71,6 +71,6 @@ test('no code outside packages/theme-default assumes the typeface option is keye
   assert.deepEqual(
     offenders,
     [],
-    `find the typeface option by role (typefaceOption / selectedTypeface in @setu/core), not by key:\n${offenders.join('\n')}`
+    `find the typeface option by role (typefaceOption / selectedTypeface in @qudito/core), not by key:\n${offenders.join('\n')}`
   )
 })

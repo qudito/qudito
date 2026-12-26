@@ -1,4 +1,4 @@
-import type { IndexStatusFilter } from '@setu/core'
+import type { IndexStatusFilter } from '@qudito/core'
 
 export interface StatusFilterChoice {
   value: IndexStatusFilter

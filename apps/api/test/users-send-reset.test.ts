@@ -5,7 +5,7 @@ import { join } from 'node:path'
 import Database from 'better-sqlite3'
 import { drizzle } from 'drizzle-orm/better-sqlite3'
 import { migrate } from 'drizzle-orm/better-sqlite3/migrator'
-import { createAuth, PROVISIONING } from '@setu/auth'
+import { createAuth, PROVISIONING } from '@qudito/auth'
 import { resolveSessionActor } from '../src/auth/resolve-session-actor'
 import {
   createUsersApi,

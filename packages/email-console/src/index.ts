@@ -1,4 +1,4 @@
-import type { EmailPort, EmailMessage } from '@setu/core'
+import type { EmailPort, EmailMessage } from '@qudito/core'
 import { redactSecretsInUrls } from './redact'
 
 export { redactSecretsInUrls } from './redact'

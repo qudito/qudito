@@ -1,13 +1,13 @@
 import { Hono } from 'hono'
 import { createMiddleware } from 'hono/factory'
-import { createAuthz, DEFAULT_ROLES, resolveControls } from '@setu/core'
+import { createAuthz, DEFAULT_ROLES, resolveControls } from '@qudito/core'
 import type {
   Action,
   Actor,
   ResolvedCollection,
   ResolvedConfig,
   ResolvedControl
-} from '@setu/core'
+} from '@qudito/core'
 import { authMiddleware } from './auth/middleware'
 import { apiOnError } from './errors'
 import type { ResolveActor } from './auth/resolve-actor'

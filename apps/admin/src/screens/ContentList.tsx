@@ -1,8 +1,13 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { Plus } from 'lucide-react'
-import type { CategoryNode, ContentRow, IndexQuery, SortKey } from '@setu/core'
-import { buildTree, isIndexStatusFilter } from '@setu/core'
+import type {
+  CategoryNode,
+  ContentRow,
+  IndexQuery,
+  SortKey
+} from '@qudito/core'
+import { buildTree, isIndexStatusFilter } from '@qudito/core'
 import { useIndex } from '../data/index-store'
 import { useTaxonomy } from '../data/taxonomy-store'
 import { useCan } from '../auth/actor'
@@ -261,7 +266,7 @@ export function ContentList({
         count={rows !== null ? total : undefined}
         subtitle={
           // The two built-ins keep their hand-written blurbs; a collection declared
-          // in setu.config (#253) gets one derived from its own plural label, which
+          // in qudito.config (#253) gets one derived from its own plural label, which
           // beats falling through to the cross-collection line and claiming a
           // Products list contains posts and pages.
           collection === 'post'

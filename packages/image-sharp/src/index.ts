@@ -1,13 +1,13 @@
 import { Buffer } from 'node:buffer'
 import sharp from 'sharp'
-import { contentTypeFor } from '@setu/core'
+import { contentTypeFor } from '@qudito/core'
 import type {
   GeneratedVariant,
   ImageFormat,
   ImageMeta,
   ImagePort,
   VariantSpec
-} from '@setu/core'
+} from '@qudito/core'
 
 /** Conservative per-format defaults (good size/quality). PNG is lossless — no quality. */
 const DEFAULT_QUALITY: Record<ImageFormat, number | undefined> = {

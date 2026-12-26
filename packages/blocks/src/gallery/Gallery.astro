@@ -1,7 +1,7 @@
 ---
 import './gallery.css'
-import Image from '@setu/image-astro/Image.astro'
-import { resolveMediaBase } from '@setu/image-astro'
+import Image from '@qudito/image-astro/Image.astro'
+import { resolveMediaBase } from '@qudito/image-astro'
 import { safeMediaHref } from '../safe-media-href'
 import { galleryClasses, galleryImagesOf, sizesForColumns } from './gallery-classes'
 import { emittedFor } from './lightbox-script-registry'
@@ -15,7 +15,7 @@ const sizes = sizesForColumns(columns)
 // root-relative prefixed with the media base) — a persisted `javascript:`/`data:` src
 // renders its tile WITHOUT the anchor, never as a live link (middle-click/new-tab/no-JS
 // all bypass the script's preventDefault, so this must hold at render time).
-const base = resolveMediaBase(import.meta.env.PUBLIC_SETU_MEDIA, import.meta.env.DEV)
+const base = resolveMediaBase(import.meta.env.PUBLIC_QUDITO_MEDIA, import.meta.env.DEV)
 const tiles = items.map((img) => ({ img, href: safeMediaHref(img.src, base) }))
 const lightboxWanted = Boolean(lightbox)
 // The dialog/script only ship when at least one tile is actually linkable.
@@ -74,7 +74,7 @@ if (emitScript) emittedFor.add(Astro.request)
 {/* Progressive enhancement, blur-up precedent (Image.astro): an is:inline script shipped
     verbatim — plain browser JS, NO TypeScript — emitted ONCE PER PAGE via `emitScript`
     above (the module WeakSet in lightbox-script-registry.ts, keyed on Astro.request;
-    the window.__setuGalleryLightbox guard stays as a second belt for exotic
+    the window.__quditoGalleryLightbox guard stays as a second belt for exotic
     multi-fragment embeddings). Native <dialog> showModal() supplies the focus trap,
     Escape-to-close, and focus restore to the clicked tile; the script adds the
     slideshow (prev/next/arrows), on-demand full-size loading, caption + counter,
@@ -82,11 +82,11 @@ if (emitScript) emittedFor.add(Astro.request)
 {emitScript && (
   <script is:inline>
     (function () {
-      if (window.__setuGalleryLightbox) return;
-      window.__setuGalleryLightbox = 1;
+      if (window.__quditoGalleryLightbox) return;
+      window.__quditoGalleryLightbox = 1;
       function setup(root) {
-        if (root.__setuLb) return;
-        root.__setuLb = 1;
+        if (root.__quditoLb) return;
+        root.__quditoLb = 1;
         var dialog = root.querySelector('.blk-gallery-lightbox');
         var links = Array.prototype.slice.call(root.querySelectorAll('.blk-gallery-link'));
         if (!dialog || typeof dialog.showModal !== 'function' || links.length === 0) return;

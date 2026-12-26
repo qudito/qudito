@@ -9,8 +9,8 @@ import {
   FileSearch,
   Image
 } from 'lucide-react'
-import type { ContentRow, SortKey } from '@setu/core'
-import { resolvePermalinkConfig } from '@setu/core'
+import type { ContentRow, SortKey } from '@qudito/core'
+import { resolvePermalinkConfig } from '@qudito/core'
 import {
   Table,
   TableHeader,

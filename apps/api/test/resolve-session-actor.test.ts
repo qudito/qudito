@@ -3,8 +3,8 @@ import Database from 'better-sqlite3'
 import { drizzle } from 'drizzle-orm/better-sqlite3'
 import { migrate } from 'drizzle-orm/better-sqlite3/migrator'
 import { eq } from 'drizzle-orm'
-import { user as userTable } from '@setu/db-sqlite/schema'
-import { createAuth, PROVISIONING } from '@setu/auth'
+import { user as userTable } from '@qudito/db-sqlite/schema'
+import { createAuth, PROVISIONING } from '@qudito/auth'
 import { resolveSessionActor } from '../src/auth/resolve-session-actor'
 
 function makeAuth() {

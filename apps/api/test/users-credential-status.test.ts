@@ -5,7 +5,7 @@ import { join } from 'node:path'
 import Database from 'better-sqlite3'
 import { drizzle } from 'drizzle-orm/better-sqlite3'
 import { migrate } from 'drizzle-orm/better-sqlite3/migrator'
-import { createAuth, PROVISIONING } from '@setu/auth'
+import { createAuth, PROVISIONING } from '@qudito/auth'
 import { resolveSessionActor } from '../src/auth/resolve-session-actor'
 import { createUsersApi } from '../src/users'
 
@@ -191,8 +191,8 @@ describe('GET /api/users/credential-status', () => {
 })
 
 // UAT 2026-07-05 — the Users screen listed via better-auth's admin plugin (admin-only), so a
-// maintainer (who holds Setu's `users.view` and sees the screen) got "not allowed to list users".
-// This Setu-owned route authorizes against the same `users.view` matrix that gates the nav/route.
+// maintainer (who holds Qudito's `users.view` and sees the screen) got "not allowed to list users".
+// This Qudito-owned route authorizes against the same `users.view` matrix that gates the nav/route.
 describe('GET /api/users', () => {
   it('401s with no session', async () => {
     const { app } = build()

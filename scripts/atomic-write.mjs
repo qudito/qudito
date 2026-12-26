@@ -1,8 +1,8 @@
 // Atomic file replacement for the site generators (#1207).
 //
 // gen-blocks / gen-relations / gen-redirects rewrite shared generated files, and more than one
-// of them can run at once: turbo starts @setu/site#test (whose suites run `pnpm build` ->
-// `prebuild`) and @setu/site#lint in parallel, both re-running the generators, and `pnpm dev`'s
+// of them can run at once: turbo starts @qudito/site#test (whose suites run `pnpm build` ->
+// `prebuild`) and @qudito/site#lint in parallel, both re-running the generators, and `pnpm dev`'s
 // `predev` can overlap a turbo task too. A plain writeFileSync truncates the target first, so a
 // concurrent reader (astro sync, tsc, a build) can observe an empty or half-written file.
 //

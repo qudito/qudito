@@ -4,7 +4,7 @@ import {
   taxonomyArchivePath,
   taxonomyTermLocales,
   type PostRow
-} from '@setu/core'
+} from '@qudito/core'
 import { bucketPostsByTerm } from './build-cache'
 
 export type TaxonomyKind = 'category' | 'tag'

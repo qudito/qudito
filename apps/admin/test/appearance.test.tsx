@@ -7,9 +7,9 @@ import {
   within
 } from '@testing-library/react'
 import type { ReactNode } from 'react'
-import { createMemoryDataPort } from '@setu/db-memory'
-import { createMemoryGitPort } from '@setu/git-memory'
-import type { GitPort, ThemeOption } from '@setu/core'
+import { createMemoryDataPort } from '@qudito/db-memory'
+import { createMemoryGitPort } from '@qudito/git-memory'
+import type { GitPort, ThemeOption } from '@qudito/core'
 import { ActorProvider } from '../src/auth/actor'
 import {
   ServicesProvider,
@@ -22,7 +22,7 @@ import { Appearance } from '../src/screens/Appearance'
 // #1076: the Customizer no longer imports a theme's options — it FETCHES the active theme's
 // declaration, so ANY installed theme can be customised. The fixture below is therefore a
 // third-party theme's declaration, not the shipped one: nothing in `apps/admin` may import a
-// theme package, and importing @setu/theme-default here would quietly reinstate exactly the
+// theme package, and importing @qudito/theme-default here would quietly reinstate exactly the
 // build-time binding this issue removed. The shipped theme's own declaration is covered by
 // packages/theme-default/options.test.ts and apps/site/test/theme-options.test.ts.
 const themeOptions: ThemeOption[] = [
@@ -213,7 +213,7 @@ describe('Appearance — Publish to site', () => {
     })
     // working copy already matches the committed (published) width
     localStorage.setItem(
-      'setu-theme-options',
+      'qudito-theme-options',
       JSON.stringify({ width: 'wide' })
     )
     await renderAppearance(services)

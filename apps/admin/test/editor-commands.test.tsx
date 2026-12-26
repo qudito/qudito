@@ -1,13 +1,13 @@
 import { describe, it, expect, vi } from 'vitest'
 import { render, screen, waitFor } from '@testing-library/react'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
-import type { Draft, TiptapDoc } from '@setu/core'
-import { createBulkService, createMediaIndexService } from '@setu/core'
+import type { Draft, TiptapDoc } from '@qudito/core'
+import { createBulkService, createMediaIndexService } from '@qudito/core'
 import {
   createMemoryIndexPort,
   createMemoryMediaIndexPort,
   createMemorySubmissionPort
-} from '@setu/db-memory'
+} from '@qudito/db-memory'
 import { ActorProvider } from '../src/auth/actor'
 import { ServicesProvider } from '../src/data/store'
 import type { Services } from '../src/data/store'

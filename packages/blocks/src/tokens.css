@@ -1,4 +1,4 @@
-/* @setu/blocks base token layer — the themeless-safe defaults for every block-contract
+/* @qudito/blocks base token layer — the themeless-safe defaults for every block-contract
    token (see src/tokens.ts + docs/block-styling-contract.md). Themes import this FIRST,
    then override in their own :root to re-skin. Blocks read these names with no inline
    fallback; this file guarantees they are always defined. */

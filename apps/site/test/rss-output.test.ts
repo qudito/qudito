@@ -52,7 +52,7 @@ describe('rss output (serialized)', () => {
   it('emits language, generator (with version), atom:self and lastBuildDate', async () => {
     const xml = await renderFeed()
     expect(xml).toContain('<language>en</language>')
-    expect(xml).toContain('<generator>https://setu.build/?v=1.0</generator>')
+    expect(xml).toContain('<generator>https://qudito.com/?v=1.0</generator>')
     expect(xml).toContain(
       '<atom:link href="https://example.dev/rss.xml" rel="self" type="application/rss+xml"'
     )

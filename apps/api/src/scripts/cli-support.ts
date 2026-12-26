@@ -13,28 +13,28 @@ import { dirname, join, resolve } from 'node:path'
 import process from 'node:process'
 import { fileURLToPath } from 'node:url'
 
-/** Resolve the api's auth DB file the same way server.ts does (`SETU_SUBMISSIONS_DB ??
- *  ${SETU_REPO_DIR ?? cwd}/.setu/submissions.db`), plus ONE extra dev-ergonomics step: with no
- *  env set, `pnpm --filter @setu/api run …` executes from apps/api, but the root `pnpm dev`
- *  script starts the api with `SETU_REPO_DIR=$PWD/.content-sandbox/dev` (see root package.json)
+/** Resolve the api's auth DB file the same way server.ts does (`QUDITO_SUBMISSIONS_DB ??
+ *  ${QUDITO_REPO_DIR ?? cwd}/.qudito/submissions.db`), plus ONE extra dev-ergonomics step: with no
+ *  env set, `pnpm --filter @qudito/api run …` executes from apps/api, but the root `pnpm dev`
+ *  script starts the api with `QUDITO_REPO_DIR=$PWD/.content-sandbox/dev` (see root package.json)
  *  — so if we're inside a pnpm workspace whose dev sandbox DB exists, that's the instance a dev
  *  user means. Order: env file → env dir → workspace dev sandbox → cwd. */
 export function resolveDbFile(env: NodeJS.ProcessEnv, cwd: string): string {
-  if (env.SETU_SUBMISSIONS_DB) return env.SETU_SUBMISSIONS_DB
-  if (env.SETU_REPO_DIR)
-    return join(env.SETU_REPO_DIR, '.setu', 'submissions.db')
+  if (env.QUDITO_SUBMISSIONS_DB) return env.QUDITO_SUBMISSIONS_DB
+  if (env.QUDITO_REPO_DIR)
+    return join(env.QUDITO_REPO_DIR, '.qudito', 'submissions.db')
   const root = findWorkspaceRoot(cwd)
   if (root) {
     const sandboxDb = join(
       root,
       '.content-sandbox',
       'dev',
-      '.setu',
+      '.qudito',
       'submissions.db'
     )
     if (existsSync(sandboxDb)) return sandboxDb
   }
-  return join(cwd, '.setu', 'submissions.db')
+  return join(cwd, '.qudito', 'submissions.db')
 }
 
 /** Nearest ancestor of `cwd` (inclusive) containing pnpm-workspace.yaml, or null. */

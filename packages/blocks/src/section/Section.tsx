@@ -17,7 +17,7 @@ export interface SectionProps {
 }
 
 /** The section visual core — a Group/Cover-style band wrapping arbitrary blocks.
- *  Rendered live in the editor canvas (via the generic setuBlock node, body editable
+ *  Rendered live in the editor canvas (via the generic quditoBlock node, body editable
  *  in place) and mirrored by Section.astro on the site, sharing section.css. The
  *  media layer is contentEditable=false so the caret can never enter it in-canvas. */
 export function Section({

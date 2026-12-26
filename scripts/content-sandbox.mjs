@@ -6,7 +6,7 @@
 // which is its own throwaway git repo (the bridge's git-local needs a .git to commit into).
 //
 // Kept dependency-free and path-portable (everything resolves under a passed `root`) so this
-// same script templates verbatim into a `create-setu`-scaffolded user site.
+// same script templates verbatim into a `create-qudito`-scaffolded user site.
 //
 // Usage:  node scripts/content-sandbox.mjs seed  [name=dev]   # create+seed if missing (no-op if exists)
 //         node scripts/content-sandbox.mjs reset [name=dev]   # wipe + re-seed
@@ -74,9 +74,9 @@ function git(cwd, args) {
     'git',
     [
       '-c',
-      'user.name=Setu UAT',
+      'user.name=Qudito UAT',
       '-c',
-      'user.email=uat@setu.local',
+      'user.email=uat@qudito.local',
       '-c',
       'commit.gpgsign=false',
       ...NO_AUTO_MAINTENANCE.flatMap(([k, v]) => ['-c', `${k}=${v}`]),
@@ -151,7 +151,7 @@ export function seedSandbox(root, name = DEFAULT_NAME) {
 
 /** Copy `.content-sandbox/<from>/` to `.content-sandbox/<to>/` (#1051).
  *
- *  Why this exists rather than just seeding: a sandbox carries the auth DB under `.setu/`, so a
+ *  Why this exists rather than just seeding: a sandbox carries the auth DB under `.qudito/`, so a
  *  freshly seeded one has an empty `user` table and needs the whole first-account bootstrap again
  *  (#1053). Cloning starts a per-worktree sandbox from one that is already bootstrapped, so the
  *  account — and any UAT state — travels with it, while each branch keeps its own DB and cannot
@@ -209,7 +209,7 @@ export function resetSandbox(root, name = DEFAULT_NAME) {
 /** The checkout a sandbox NAME lives in (#1200). The lane sandbox (`dev`) is shared by every
  *  `pnpm dev` lane since #1053, so it resolves to the MAIN checkout through scripts/lane-sandbox.mjs
  *  — from a worktree, `pnpm content:reset` used to reset a worktree-local sandbox no lane reads.
- *  When the operator pointed the lanes at their own SETU_REPO_DIR, that directory is theirs and is
+ *  When the operator pointed the lanes at their own QUDITO_REPO_DIR, that directory is theirs and is
  *  refused rather than touched. Every other name (e2e, staging, …) is rooted where the command
  *  runs, which is what the e2e harness and `pnpm staging` expect. Pinned in
  *  scripts/content-sandbox.test.mjs. */
@@ -222,7 +222,7 @@ export function rootForSandbox(
   const lane = laneSandboxFor(cwd)
   if (!lane.owned)
     throw new Error(
-      `content-sandbox: the dev lanes read SETU_REPO_DIR=${lane.dir} (set in ${path.join(lane.mainRoot, '.env')}), ` +
+      `content-sandbox: the dev lanes read QUDITO_REPO_DIR=${lane.dir} (set in ${path.join(lane.mainRoot, '.env')}), ` +
         'not a sandbox this script manages — refusing to touch it.'
     )
   return lane.mainRoot

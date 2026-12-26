@@ -5,7 +5,7 @@ import { join } from 'node:path'
 import Database from 'better-sqlite3'
 import { drizzle } from 'drizzle-orm/better-sqlite3'
 import { migrate } from 'drizzle-orm/better-sqlite3/migrator'
-import { createAuth, PROVISIONING } from '@setu/auth'
+import { createAuth, PROVISIONING } from '@qudito/auth'
 import { resolveSessionActor } from '../src/auth/resolve-session-actor'
 import { usableEmailTransport } from '../src/capabilities'
 import { createEmailDispatcher } from '../src/email-transport'
@@ -48,7 +48,7 @@ function resendConfig(over: Partial<EmailConfig> = {}): EmailConfig {
       problem: null
     },
     templates: {},
-    siteTitle: 'Setu',
+    siteTitle: 'Qudito',
     ...over
   }
 }
@@ -452,7 +452,7 @@ describe('test-send goes through the SETTINGS-chosen transport (live, no restart
           // `usableEmailTransport` call `resolveEmailConfig` makes, over the flipping provider.
           transport: usableEmailTransport(env, readProvider()),
           templates: {},
-          siteTitle: 'Setu'
+          siteTitle: 'Qudito'
         }
       },
       statusContext: {
@@ -484,9 +484,9 @@ describe('test-send goes through the SETTINGS-chosen transport (live, no restart
   }
 
   const SMTP_ENV = {
-    SETU_EMAIL_ADAPTER: 'console',
-    SETU_SMTP_HOST: '127.0.0.1',
-    SETU_SMTP_PORT: '11025'
+    QUDITO_EMAIL_ADAPTER: 'console',
+    QUDITO_SMTP_HOST: '127.0.0.1',
+    QUDITO_SMTP_PORT: '11025'
   }
 
   it('switching the stored provider between two sends changes the transport — the app is never rebuilt', async () => {
@@ -535,7 +535,7 @@ describe('test-send goes through the SETTINGS-chosen transport (live, no restart
   // succeed honestly (console, "logged") rather than 502 on an adapter that cannot work — and
   // the status must SAY so instead of reporting a transport that isn't sending.
   it('a stored provider whose secret is absent degrades to console and is reported honestly', async () => {
-    const live = makeLiveApp({ SETU_EMAIL_ADAPTER: 'console' })
+    const live = makeLiveApp({ QUDITO_EMAIL_ADAPTER: 'console' })
     live.setProvider('resend') // no RESEND_API_KEY in this env
     await makeUser(live.auth, {
       email: 'admin@test.com',

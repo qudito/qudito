@@ -119,20 +119,20 @@ test('appendExtras returns the extras it ACTUALLY appended, not a tail slice', (
 
   // THE BUG: when an extra collides with a spec id it is NOT appended, so the old unconditional
   // `items.slice(items.length - EXTRA_ITEMS.length)` stole a genuine spec item and emitted it
-  // under "Setu-specific (not in the spec checklist)".
+  // under "Qudito-specific (not in the spec checklist)".
   const collide = [{ ...extras[0], id: spec[0].id }, extras[1]]
   const res = appendExtras(spec, collide)
   assert.deepEqual(res.collisions, [spec[0].id])
   assert.deepEqual(
     res.extraItems.map((e) => e.id),
     ['x.two'],
-    'only the genuinely appended extra is reported as Setu-specific'
+    'only the genuinely appended extra is reported as Qudito-specific'
   )
   assert.equal(res.extraItems.length, 1, 'the logged count is the real count')
   assert.deepEqual(
     res.specItems.map((i) => i.id),
     spec.map((i) => i.id),
-    'no spec item was reclassified as Setu-specific'
+    'no spec item was reclassified as Qudito-specific'
   )
 })
 

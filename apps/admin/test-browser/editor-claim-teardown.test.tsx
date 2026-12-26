@@ -9,9 +9,9 @@ import {
   useLocation,
   useNavigate
 } from 'react-router-dom'
-import { contentPath, serializeMdoc } from '@setu/core'
-import { createMemoryDataPort } from '@setu/db-memory'
-import { createMemoryGitPort } from '@setu/git-memory'
+import { contentPath, serializeMdoc } from '@qudito/core'
+import { createMemoryDataPort } from '@qudito/db-memory'
+import { createMemoryGitPort } from '@qudito/git-memory'
 import { ActorProvider } from '../src/auth/actor'
 import { ServicesProvider, servicesFor } from '../src/data/store'
 import type { Services } from '../src/data/store'
@@ -276,14 +276,14 @@ describe('remount semantics preserved by the #549 fix', () => {
               {
                 sha: SHA_HEAD,
                 author: 'E2E Admin',
-                email: 'admin@setu.test',
+                email: 'admin@qudito.test',
                 date: new Date().toISOString(),
                 subject: 'Publish post/en/hello'
               },
               {
                 sha: SHA_OLD,
                 author: 'E2E Author',
-                email: 'author@setu.test',
+                email: 'author@qudito.test',
                 date: new Date(Date.now() - 3_600_000).toISOString(),
                 subject: 'Save draft post/en/hello'
               }

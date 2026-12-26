@@ -2,8 +2,8 @@ import { describe, it, expect, afterEach, beforeEach } from 'vitest'
 import { render, cleanup } from '@testing-library/react'
 import { page } from 'vitest/browser'
 // The ONLY stylesheet under test: no theme CSS at all, so everything below that works is owed to
-// @setu/blocks' base layer (#1296), not to a theme re-implementing it.
-import '@setu/blocks/base.css'
+// @qudito/blocks' base layer (#1296), not to a theme re-implementing it.
+import '@qudito/blocks/base.css'
 
 // ---------------------------------------------------------------------------------
 // #1296 — a theme sets the measure tokens and gets working Wide / Full and styled post cards
@@ -44,7 +44,7 @@ function renderPage() {
         <section className="blk-section w-full" data-testid="section-full">
           Full section
         </section>
-        <figure className="setu-image align-wide" data-testid="image-wide">
+        <figure className="qudito-image align-wide" data-testid="image-wide">
           <img
             alt=""
             width={10}
@@ -52,12 +52,12 @@ function renderPage() {
             src="data:image/gif;base64,R0lGODlhAQABAAAAACw="
           />
         </figure>
-        <ul className="setu-posts">
-          <li className="setu-post-card">
-            <a className="setu-post-card__title" href="#post">
+        <ul className="qudito-posts">
+          <li className="qudito-post-card">
+            <a className="qudito-post-card__title" href="#post">
               A post title
             </a>
-            <time className="setu-post-card__date">Oct 16, 2026</time>
+            <time className="qudito-post-card__date">Oct 16, 2026</time>
           </li>
         </ul>
       </article>
@@ -71,7 +71,7 @@ const box = (testId: string) =>
 const rem = (n: number) =>
   n * parseFloat(getComputedStyle(document.documentElement).fontSize)
 
-describe('@setu/blocks base layer on a theme that only sets the measures (#1296)', () => {
+describe('@qudito/blocks base layer on a theme that only sets the measures (#1296)', () => {
   it('Wide breaks out to --measure-page, centred on the column', () => {
     renderPage()
     const column = box('column')

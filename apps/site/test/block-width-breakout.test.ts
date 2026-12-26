@@ -7,13 +7,13 @@ import {
   STANDARD_BLOCKS,
   markdocAttributesFor,
   mergeBlockSources
-} from '@setu/core'
-import type { BlockEntry } from '@setu/core'
+} from '@qudito/core'
+import type { BlockEntry } from '@qudito/core'
 import { loadEntries } from '../../../scripts/gen-blocks.mjs'
 
 // #1249 — a block whose contract offers a Wide / Full width only works on the site if a
 // breakout rule moves it out of the reading measure (docs/block-styling-contract.md: since
-// #1296 those rules live in the shared @setu/blocks/base.css a theme loads first, never in a
+// #1296 those rules live in the shared @qudito/blocks/base.css a theme loads first, never in a
 // block's own CSS). Nothing tied the two
 // together: the embed shipped `align: none|wide|full` for months with no theme rule at all,
 // while the only test of this class covered `section`.

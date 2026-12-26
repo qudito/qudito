@@ -1,22 +1,22 @@
 import { describe, expect, it } from 'vitest'
-import { DEFAULT_ROLES } from '@setu/core'
-import type { Action, Role } from '@setu/core'
-import { setuAdminRoles } from '../src'
+import { DEFAULT_ROLES } from '@qudito/core'
+import type { Action, Role } from '@qudito/core'
+import { quditoAdminRoles } from '../src'
 import {
   ACTION_ENFORCEMENT,
   ADMIN_ONLY_EXTRA_STATEMENTS,
   betterAuthStatementsForRole
 } from '../src/action-statements'
 
-/** #631 — the link between Setu's `Action` matrix and better-auth's statement vocabulary.
+/** #631 — the link between Qudito's `Action` matrix and better-auth's statement vocabulary.
  *
- *  Setu carried TWO hand-maintained role tables with nothing connecting them:
- *  `packages/core/src/authz/default-roles.ts` (the `Action` matrix) and `setuAdminRoles` in
- *  `packages/auth/src/index.ts` (better-auth statements). The `satisfies Record<SETU_ROLES[number],
+ *  Qudito carried TWO hand-maintained role tables with nothing connecting them:
+ *  `packages/core/src/authz/default-roles.ts` (the `Action` matrix) and `quditoAdminRoles` in
+ *  `packages/auth/src/index.ts` (better-auth statements). The `satisfies Record<QUDITO_ROLES[number],
  *  ...>` on the latter checks only that the four role KEYS exist — nothing checked the ACTIONS
  *  agree. And `users.invite`/`users.setRole`/`users.disable`/`users.delete` are never passed to
  *  `authz.can` anywhere in `apps/api/src`: real enforcement of user management lives ENTIRELY in
- *  the statement map. So adding one word — `'delete'` to `setuAdminRoles.maintainer` — silently
+ *  the statement map. So adding one word — `'delete'` to `quditoAdminRoles.maintainer` — silently
  *  granted maintainers user deletion, with no failing test, past a route that `rank-guard.ts`
  *  documents as protected ONLY by the withheld statement.
  *
@@ -26,7 +26,7 @@ import {
  *  1.6.23 `dist/plugins/access/index.mjs`: `function role(statements) { return { authorize,
  *  statements } }`), so the literal table's statements are readable for comparison. */
 function statementsOf(role: Role): Record<string, string[]> {
-  return normalize(setuAdminRoles[role].statements)
+  return normalize(quditoAdminRoles[role].statements)
 }
 
 /** Sorted, empty-resource-free form so `{ user: [], session: [] }` and `{}` compare equal and
@@ -59,10 +59,10 @@ describe('Action ↔ better-auth statement mapping (#631)', () => {
     ).toEqual([])
   })
 
-  // THE load-bearing assertion. Kill-shot: add 'delete' to setuAdminRoles.maintainer in
+  // THE load-bearing assertion. Kill-shot: add 'delete' to quditoAdminRoles.maintainer in
   // packages/auth/src/index.ts and this fails for `maintainer`.
   it.each(['admin', 'maintainer', 'editor', 'author'] as const)(
-    'the %s statements in setuAdminRoles are exactly what the Setu matrix derives',
+    'the %s statements in quditoAdminRoles are exactly what the Qudito matrix derives',
     (role) => {
       expect(statementsOf(role)).toEqual(
         normalize(betterAuthStatementsForRole(role))
@@ -116,7 +116,7 @@ describe('Action ↔ better-auth statement mapping (#631)', () => {
   })
 
   // The subsumed-vs-forgotten distinction (#631 bonus): an Action enforced by NEITHER better-auth
-  // NOR a Setu `authz.can` call must say which it is — subsumed by another action's gate, or a
+  // NOR a Qudito `authz.can` call must say which it is — subsumed by another action's gate, or a
   // known unenforced gap with an issue behind it. "Absent from both tables" is no longer a
   // sayable state.
   it('every unmapped Action declares WHY — subsumed or a named gap, never silence', () => {

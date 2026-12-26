@@ -58,7 +58,7 @@ describe('AppSidebar', () => {
   })
   it('renders the workspace name and footer actions', () => {
     wrap()
-    expect(screen.getByText('Setu')).toBeInTheDocument()
+    expect(screen.getByText('Qudito')).toBeInTheDocument()
     expect(screen.getByRole('link', { name: /View site/ })).toBeInTheDocument()
   })
   // #513: the Demo Data item is DEV-only (vitest runs with DEV=true) and

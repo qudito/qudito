@@ -1,4 +1,4 @@
-import { runEmailPortContract } from '@setu/email-testing'
+import { runEmailPortContract } from '@qudito/email-testing'
 import { createConsoleEmailAdapter } from '../src/index'
 
 runEmailPortContract(() => {

@@ -1,9 +1,9 @@
 import { createContext, useCallback, useContext, useMemo } from 'react'
 import type { ReactNode } from 'react'
-import type { Action, Actor } from '@setu/core'
-import { createAuthz, DEFAULT_ROLES } from '@setu/core'
+import type { Action, Actor } from '@qudito/core'
+import { createAuthz, DEFAULT_ROLES } from '@qudito/core'
 
-// Default actor for the no-API in-browser topology (Bootstrap's no-VITE_SETU_API mode — see its
+// Default actor for the no-API in-browser topology (Bootstrap's no-VITE_QUDITO_API mode — see its
 // comment) and for tests: the app runs as a single local Admin with no session. When an API is
 // connected, SessionGate (#248 Task 6) resolves the REAL actor from the Better Auth session and
 // passes it in as the `actor` prop below — every gated action already flows through useCan(), so
