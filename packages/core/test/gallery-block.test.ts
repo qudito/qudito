@@ -5,10 +5,10 @@ import { markdocToTiptap, tiptapToMarkdoc } from '../src/index'
 const KNOWN = { knownBlockTags: new Set(['gallery']) }
 
 describe('gallery block', () => {
-  it('is registered as a standard block with the @setu/blocks renderer', () => {
+  it('is registered as a standard block with the @qudito/blocks renderer', () => {
     const gallery = STANDARD_BLOCKS.find((b) => b.tag === 'gallery')
     expect(gallery).toBeDefined()
-    expect(gallery!.renderer).toBe('@setu/blocks/gallery.astro')
+    expect(gallery!.renderer).toBe('@qudito/blocks/gallery.astro')
     expect(gallery!.contract.editor?.controls?.images).toBe('media-list')
   })
 

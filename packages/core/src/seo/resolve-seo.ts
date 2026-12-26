@@ -75,7 +75,7 @@ const TITLE_TOKENS = [
  */
 export function resolveSeo(settings: SiteSettings, page: SeoPage): ResolvedSeo {
   const { identity, general, reading } = settings
-  const siteName = general.title || 'Setu'
+  const siteName = general.title || 'Qudito'
   const sep = identity.titleSeparator || '·'
   const pageTitle = (page.title ?? '').trim()
   // #499: the shared {{token}} engine, called with the exact behavior this file used to

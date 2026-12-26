@@ -10,7 +10,7 @@ import { EmailSettings } from './EmailSettings'
 import { FormsSettings } from './FormsSettings'
 import { useCan } from '../../auth/actor'
 
-const apiBase = import.meta.env.VITE_SETU_API
+const apiBase = import.meta.env.VITE_QUDITO_API
 
 type GroupId =
   | 'general'

@@ -1,13 +1,13 @@
 import { describe, it, expect, vi, afterEach } from 'vitest'
 import { render, screen, waitFor, fireEvent } from '@testing-library/react'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
-import type { Draft, TiptapDoc } from '@setu/core'
-import { createBulkService, createMediaIndexService } from '@setu/core'
+import type { Draft, TiptapDoc } from '@qudito/core'
+import { createBulkService, createMediaIndexService } from '@qudito/core'
 import {
   createMemoryIndexPort,
   createMemoryMediaIndexPort,
   createMemorySubmissionPort
-} from '@setu/db-memory'
+} from '@qudito/db-memory'
 import { ActorProvider } from '../src/auth/actor'
 import { ServicesProvider, createServices } from '../src/data/store'
 import type { Services } from '../src/data/store'
@@ -256,7 +256,7 @@ describe('EditorScreen', () => {
         }
       ],
       message: 'Publish post/en/release-notes',
-      author: { name: 'Other Editor', email: 'other@setu.dev' }
+      author: { name: 'Other Editor', email: 'other@qudito.com' }
     })
 
     const slugInput = screen.getByRole('textbox', { name: 'Slug' })
@@ -287,7 +287,7 @@ describe('EditorScreen', () => {
     services.git.commitFiles({
       changes: [{ path: 'content/post/en/release-notes.mdoc', content }],
       message: 'Save draft post/en/release-notes',
-      author: { name: 'Other Editor', email: 'other@setu.dev' }
+      author: { name: 'Other Editor', email: 'other@qudito.com' }
     })
 
   it('warns that the old URL will 301 while typing a new slug on a committed entry (#947)', async () => {

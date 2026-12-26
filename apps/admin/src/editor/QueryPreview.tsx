@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { ImageIcon } from 'lucide-react'
-import type { ContentRow, IndexQuery } from '@setu/core'
+import type { ContentRow, IndexQuery } from '@qudito/core'
 import { resolveMediaSrc } from './media-src'
 import { useCollections } from '../data/collections-store'
 import { findCollection } from '../data/collections'

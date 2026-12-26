@@ -5,8 +5,12 @@
  *  covered by packages/demo-data's suite, and the fs/git reset implementations
  *  by demo-wiring.test.ts. */
 import { describe, expect, it } from 'vitest'
-import type { Actor } from '@setu/core'
-import type { SeedProgress, SeedSummary, RemoveSummary } from '@setu/demo-data'
+import type { Actor } from '@qudito/core'
+import type {
+  SeedProgress,
+  SeedSummary,
+  RemoveSummary
+} from '@qudito/demo-data'
 import { createDemoApi } from '../src/demo'
 import type { DemoEngine, DemoResetSummary } from '../src/demo'
 
@@ -15,7 +19,11 @@ const author: Actor = { id: 'a', role: 'author' }
 
 const seedSummary: SeedSummary = {
   users: [
-    { email: 'demo-admin-1@demo.setu.test', role: 'admin', password: 'pw-123' }
+    {
+      email: 'demo-admin-1@demo.qudito.test',
+      role: 'admin',
+      password: 'pw-123'
+    }
   ],
   posts: 2,
   images: 1,
@@ -375,7 +383,7 @@ describe('POST /api/demo/seed', () => {
     // everything else about the summary survives the strip
     expect(second.job.seedSummary.posts).toBe(2)
     expect(second.job.seedSummary.users[0]!.email).toBe(
-      'demo-admin-1@demo.setu.test'
+      'demo-admin-1@demo.qudito.test'
     )
   })
 

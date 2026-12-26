@@ -27,7 +27,7 @@ export const ROLE_WEIGHT: Record<SeedRole, number> = {
 }
 
 /** Expand per-role counts into concrete user specs with deterministic
- *  identities: `demo-<role>-<n>@demo.setu.test` / "Demo <Role> <n>". */
+ *  identities: `demo-<role>-<n>@demo.qudito.test` / "Demo <Role> <n>". */
 export function demoUserSpecs(
   users: Partial<Record<SeedRole, number>>
 ): DemoUserSpec[] {
@@ -38,7 +38,7 @@ export function demoUserSpecs(
       throw new Error(`Invalid user count for role "${role}": ${count}`)
     for (let n = 1; n <= count; n++) {
       specs.push({
-        email: `demo-${role}-${n}@demo.setu.test`,
+        email: `demo-${role}-${n}@demo.qudito.test`,
         name: `Demo ${ROLE_LABEL[role]} ${n}`,
         role
       })

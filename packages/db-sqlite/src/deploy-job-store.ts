@@ -4,7 +4,7 @@ import type {
   DeployJobStore,
   DeployJobStatus,
   DeployMode
-} from '@setu/core'
+} from '@qudito/core'
 
 interface Row {
   id: string

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { createMemoryDataPort, createMemoryIndexPort } from '@setu/db-memory'
-import { createMemoryGitPort } from '@setu/git-memory'
+import { createMemoryDataPort, createMemoryIndexPort } from '@qudito/db-memory'
+import { createMemoryGitPort } from '@qudito/git-memory'
 import type { GitPort } from '../git/git-port'
 import type { IndexPort } from './types'
 import type { DeployInfo } from '../content-index/list-entries'

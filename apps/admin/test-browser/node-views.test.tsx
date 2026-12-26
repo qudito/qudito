@@ -4,7 +4,7 @@ import { page } from 'vitest/browser'
 import { useEditor, EditorContent } from '@tiptap/react'
 import StarterKit from '@tiptap/starter-kit'
 import type { JSONContent } from '@tiptap/core'
-import type { ContentRow } from '@setu/core'
+import type { ContentRow } from '@qudito/core'
 import { HeroBlock } from '../src/editor/extensions/HeroBlock'
 import { ImageBlock } from '../src/editor/extensions/ImageBlock'
 import { ContactBlock } from '../src/editor/extensions/ContactBlock'
@@ -55,7 +55,7 @@ describe('HeroBlock node view (real browser)', () => {
               type: 'heroBlock',
               attrs: {
                 mdAttrs: {
-                  headline: 'Welcome to Setu',
+                  headline: 'Welcome to Qudito',
                   subhead: 'A Git-backed CMS',
                   ctaLabel: 'Get started',
                   layout: 'centered'
@@ -67,7 +67,7 @@ describe('HeroBlock node view (real browser)', () => {
       />
     )
     await expect
-      .element(page.getByRole('heading', { name: 'Welcome to Setu' }))
+      .element(page.getByRole('heading', { name: 'Welcome to Qudito' }))
       .toBeInTheDocument()
     await expect.element(page.getByText('A Git-backed CMS')).toBeInTheDocument()
     await expect.element(page.getByText('Get started')).toBeInTheDocument()

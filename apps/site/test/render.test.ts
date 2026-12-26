@@ -76,8 +76,8 @@ beforeAll(() => {
     stdio: 'inherit',
     env: {
       ...process.env,
-      SETU_MEDIA_DIR: mediaDir,
-      PUBLIC_SETU_MEDIA: 'https://cdn.example.test'
+      QUDITO_MEDIA_DIR: mediaDir,
+      PUBLIC_QUDITO_MEDIA: 'https://cdn.example.test'
     }
   })
   html = page('post/kitchen-sink')
@@ -99,7 +99,7 @@ describe('render pipeline — standard nodes', () => {
     expect(html).toContain('<h2 id="a-subheading">A subheading</h2>')
   })
   it('renders a button block (token-themed)', () => {
-    expect(html).toContain('class="setu-button setu-button--primary"')
+    expect(html).toContain('class="qudito-button qudito-button--primary"')
     expect(html).toContain('href="/signup"')
     expect(html).toContain('Get started')
   })
@@ -115,7 +115,7 @@ describe('render pipeline — callout', () => {
     const aside = html.slice(html.lastIndexOf('<aside', i), i)
     expect(aside).toContain(lockPath)
   })
-  it('renders the callout via the shared @setu/blocks core with attrs + body', () => {
+  it('renders the callout via the shared @qudito/blocks core with attrs + body', () => {
     expect(html).toContain('blk-callout tone-amber')
     expect(html).toContain('<svg')
     expect(html).toContain('class="callout-title">Heads up</span>')
@@ -240,7 +240,7 @@ describe('render pipeline — baseline + passthrough', () => {
     expect(h1s.length).toBe(1)
   })
   it('wires the baseline stylesheet (inlined CSS rule present)', () => {
-    // Assert a known rule from @setu/blocks callout.css is wired into the build. Astro inlines
+    // Assert a known rule from @qudito/blocks callout.css is wired into the build. Astro inlines
     // small CSS but externalizes once the combined block CSS crosses ~4 kB, so read via the
     // themeCss() helper (inline <style> OR the emitted _astro stylesheet) rather than raw html.
     expect(themeCss()).toContain('.blk-callout')
@@ -268,9 +268,9 @@ describe('default theme — templates by collection', () => {
   })
   it('renders the home page entry at the site root', () => {
     const home = page('') // dist/index.html
-    expect(home).toContain('<h1>Welcome to Setu</h1>')
+    expect(home).toContain('<h1>Welcome to Qudito</h1>')
     // #160: the homepage <title> is the bare site name — never "<page title> · <site>".
-    expect(home).toContain('<title>Setu</title>')
+    expect(home).toContain('<title>Qudito</title>')
     expect(home).toContain('class="prose measure-page"')
   })
   it('carries the entry locale as <html lang>', () => {
@@ -283,9 +283,9 @@ describe('default theme — shell + tokens', () => {
   it('renders the header (brand + nav) and footer', () => {
     expect(html).toContain('class="site-header"')
     expect(html).toContain('class="brand"')
-    expect(html).toContain('Setu')
+    expect(html).toContain('Qudito')
     expect(html).toContain('class="site-footer"')
-    expect(html).toContain('Built with Setu')
+    expect(html).toContain('Built with Qudito')
   })
   it('self-hosts the theme web fonts (no Google Fonts)', () => {
     expect(html).not.toContain('fonts.googleapis.com')
@@ -323,7 +323,7 @@ describe('default theme — prose typography', () => {
 
 describe('render pipeline — images', () => {
   it('renders an uploaded image responsively from its manifest', () => {
-    // src resolved against the configured PUBLIC_SETU_MEDIA origin (set for this build)
+    // src resolved against the configured PUBLIC_QUDITO_MEDIA origin (set for this build)
     expect(html).toContain(
       'src="https://cdn.example.test/media/2026/06/test-cat.jpg"'
     )
@@ -348,7 +348,7 @@ describe('render pipeline — {% image %} figure block', () => {
   it('renders {% image %} as a responsive figure with caption and alignment', () => {
     const figure =
       html.match(
-        /<figure class="setu-image align-wide">[\s\S]*?<\/figure>/
+        /<figure class="qudito-image align-wide">[\s\S]*?<\/figure>/
       )?.[0] ?? ''
     expect(figure).not.toBe('')
     expect(figure).toContain('/media/2026/06/test-cat-400w.webp 400w')
@@ -360,7 +360,7 @@ describe('render pipeline — {% image %} figure block', () => {
     expect(figure).toContain('<figcaption>A caption with detail</figcaption>')
   })
   it('styles the alignment classes from the theme stylesheet', () => {
-    expect(themeCss()).toContain('figure.setu-image')
+    expect(themeCss()).toContain('figure.qudito-image')
     expect(themeCss()).toContain('.align-full')
   })
 })

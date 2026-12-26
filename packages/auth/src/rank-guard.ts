@@ -1,6 +1,6 @@
 import { APIError } from '@better-auth/core/error'
 import type { GenericEndpointContext } from '@better-auth/core'
-import { rankOf, outranks, canonicalRoleOf, parseRoleSet } from '@setu/core'
+import { rankOf, outranks, canonicalRoleOf, parseRoleSet } from '@qudito/core'
 import type { UserWithAdminFields } from './last-owner-guard'
 
 /** #364: server-side rank enforcement in the better-auth mutation pipeline. `last-owner-guard.ts`
@@ -21,7 +21,7 @@ import type { UserWithAdminFields } from './last-owner-guard'
  *  At request time `adminRoles` is read in exactly ONE place in the whole plugin (1.7.7
  *  `routes.mjs:587-588`, the impersonate-user route; `admin.mjs:15-19` only defaults and validates
  *  it at init): to decide whether the IMPERSONATION TARGET counts as "an admin" for the
- *  separate `allowImpersonatingAdmins` check — an unrelated feature. So once `setuAdminRoles.
+ *  separate `allowImpersonatingAdmins` check — an unrelated feature. So once `quditoAdminRoles.
  *  maintainer` is widened to carry `user: ['create', 'set-role', 'ban']` statements (needed so a
  *  maintainer can manage authors/editors at all), better-auth's own gate authorizes a maintainer on
  *  ALL of those routes for ANY target/role — including creating another maintainer, promoting an

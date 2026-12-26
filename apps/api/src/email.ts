@@ -1,6 +1,6 @@
 import { Hono } from 'hono'
-import { createAuthz, DEFAULT_ROLES } from '@setu/core'
-import type { EmailPort } from '@setu/core'
+import { createAuthz, DEFAULT_ROLES } from '@qudito/core'
+import type { EmailPort } from '@qudito/core'
 import { authMiddleware } from './auth/middleware'
 import type { ResolveActor, ResolvedActor } from './auth/resolve-actor'
 import {
@@ -23,7 +23,7 @@ const authz = createAuthz(DEFAULT_ROLES)
  *  which apps/api/test/capabilities.test.ts proves never echoes credential values). */
 export interface EmailStatus {
   /** The RESOLVED transport selection, verbatim — settings.json's `email.provider` wins,
-   *  `SETU_EMAIL_ADAPTER` is the fallback (#890, resolveEmailProvider). Same convention as
+   *  `QUDITO_EMAIL_ADAPTER` is the fallback (#890, resolveEmailProvider). Same convention as
    *  /api/capabilities' email block. */
   transport: string
   /** Which source chose it, so the screen can say whether the dropdown or the environment is
@@ -41,7 +41,7 @@ export interface EmailStatus {
   deliverable: boolean
   mode: string
   /** The from-address that would be used for the next send, which source won, and — since #953 —
-   *  why a SET `SETU_FORMS_NOTIFY_FROM` was rejected, so the screen can say "the server's value
+   *  why a SET `QUDITO_FORMS_NOTIFY_FROM` was rejected, so the screen can say "the server's value
    *  isn't usable" instead of "not set". Built by capabilities.ts's `publicFrom`, whose key set
    *  is pinned by apps/api/test/capabilities.test.ts; do not widen it with a spread here. */
   from: PublicFromAddress
@@ -257,7 +257,7 @@ export function createEmailApi(opts: EmailApiOptions) {
           {
             error: 'no_from_address',
             message:
-              'No from-address is configured — set one in Settings → Email or via SETU_FORMS_NOTIFY_FROM.'
+              'No from-address is configured — set one in Settings → Email or via QUDITO_FORMS_NOTIFY_FROM.'
           },
           409
         )
@@ -288,13 +288,13 @@ export function createEmailApi(opts: EmailApiOptions) {
         await opts.sendVia(live, {
           to,
           from,
-          subject: 'Setu test email',
+          subject: 'Qudito test email',
           html:
-            '<p>This is a test email from your Setu site.</p>' +
+            '<p>This is a test email from your Qudito site.</p>' +
             '<p>If you are reading this in your inbox, outbound email is working.</p>' +
             `<p>Transport: ${live.effective} · Sent: ${sentAt}</p>`,
           text:
-            'This is a test email from your Setu site.\n' +
+            'This is a test email from your Qudito site.\n' +
             'If you are reading this in your inbox, outbound email is working.\n' +
             `Transport: ${live.effective} · Sent: ${sentAt}`
         })

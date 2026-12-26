@@ -87,19 +87,19 @@ test('parseListeners returns [] for empty output', () => {
 
 test('parseCwd pulls the path out of `lsof -d cwd -Fn` output', () => {
   assert.equal(
-    parseCwd('p40854\nfcwd\nn/Users/dev/setu/apps/api\n'),
-    '/Users/dev/setu/apps/api'
+    parseCwd('p40854\nfcwd\nn/Users/dev/qudito/apps/api\n'),
+    '/Users/dev/qudito/apps/api'
   )
   assert.equal(parseCwd(''), null)
 })
 
 test('roleFor names the app from its cwd, falling back to the default port map', () => {
-  assert.equal(roleFor('/Users/dev/setu/apps/api', 4444), 'api')
+  assert.equal(roleFor('/Users/dev/qudito/apps/api', 4444), 'api')
   assert.equal(roleFor('/Users/dev/wt/x/apps/admin', 5183), 'admin')
   assert.equal(roleFor('/Users/dev/wt/x/apps/site', 4331), 'site')
   // cwd says nothing → the well-known dev ports still identify the process.
-  assert.equal(roleFor('/Users/dev/setu', 4321), 'site')
-  assert.equal(roleFor('/Users/dev/setu', 9999), '?')
+  assert.equal(roleFor('/Users/dev/qudito', 4321), 'site')
+  assert.equal(roleFor('/Users/dev/qudito', 9999), '?')
 })
 
 test('formatUptime is compact and human (s/m/h/d)', () => {
@@ -129,10 +129,12 @@ test('a running stack lists role, port, worktree, branch, uptime and its login l
         { pid: 2, port: 5173 }
       ],
       cwdOf: (pid) =>
-        pid === 1 ? '/Users/dev/setu/apps/api' : '/Users/dev/setu/apps/admin',
-      worktreeOf: () => ({ root: '/Users/dev/setu', branch: 'main' }),
+        pid === 1
+          ? '/Users/dev/qudito/apps/api'
+          : '/Users/dev/qudito/apps/admin',
+      worktreeOf: () => ({ root: '/Users/dev/qudito', branch: 'main' }),
       startedAt: () => minutesAgo(4),
-      loginLink: () => ({ url: 'http://localhost:5173/#setu-token=abc' })
+      loginLink: () => ({ url: 'http://localhost:5173/#qudito-token=abc' })
     })
   )
   assert.deepEqual(
@@ -145,10 +147,10 @@ test('a running stack lists role, port, worktree, branch, uptime and its login l
   const out = render(status)
   assert.match(out, /api\s+:4444/)
   assert.match(out, /admin\s+:5173/)
-  assert.match(out, /~\/setu/) // home-relative path
+  assert.match(out, /~\/qudito/) // home-relative path
   assert.match(out, /main/)
   assert.match(out, /up 4m/)
-  assert.match(out, /http:\/\/localhost:5173\/#setu-token=abc/)
+  assert.match(out, /http:\/\/localhost:5173\/#qudito-token=abc/)
 })
 
 // AXIS 1 — the process is older than the working tree. Restart fixes it. The signal is when the
@@ -159,14 +161,14 @@ test('a server older than the last HEAD move is flagged, with a restart prescrip
   const status = buildStatus(
     deps({
       listeners: [{ pid: 2, port: 5173 }],
-      cwdOf: () => '/Users/dev/setu/apps/admin',
-      worktreeOf: () => ({ root: '/Users/dev/setu', branch: 'main' }),
+      cwdOf: () => '/Users/dev/qudito/apps/admin',
+      worktreeOf: () => ({ root: '/Users/dev/qudito', branch: 'main' }),
       startedAt: () => minutesAgo(60 * 48),
       headMovedAt: (root) => {
-        assert.equal(root, '/Users/dev/setu')
+        assert.equal(root, '/Users/dev/qudito')
         return minutesAgo(180)
       },
-      loginLink: () => ({ url: 'http://localhost:5173/#setu-token=abc' })
+      loginLink: () => ({ url: 'http://localhost:5173/#qudito-token=abc' })
     })
   )
   assert.deepEqual(
@@ -187,8 +189,8 @@ test('a server older than the last dependency install is flagged too', () => {
   const status = buildStatus(
     deps({
       listeners: [{ pid: 2, port: 5173 }],
-      cwdOf: () => '/Users/dev/setu/apps/admin',
-      worktreeOf: () => ({ root: '/Users/dev/setu', branch: 'main' }),
+      cwdOf: () => '/Users/dev/qudito/apps/admin',
+      worktreeOf: () => ({ root: '/Users/dev/qudito', branch: 'main' }),
       startedAt: () => minutesAgo(60 * 48),
       depsChangedAt: () => minutesAgo(300)
     })
@@ -212,8 +214,8 @@ test('a checkout behind its upstream prescribes git pull, NOT a restart', () => 
         { pid: 3, port: 4321 }
       ],
       cwdOf: (pid) =>
-        `/Users/dev/setu/apps/${{ 1: 'api', 2: 'admin', 3: 'site' }[pid]}`,
-      worktreeOf: () => ({ root: '/Users/dev/setu', branch: 'main' }),
+        `/Users/dev/qudito/apps/${{ 1: 'api', 2: 'admin', 3: 'site' }[pid]}`,
+      worktreeOf: () => ({ root: '/Users/dev/qudito', branch: 'main' }),
       startedAt: () => minutesAgo(2), // current with the disk
       upstreamOf: () => ({ upstream: 'origin/main', behind: 6 })
     })
@@ -239,8 +241,8 @@ test('both axes at once → pull first, then restart', () => {
   const status = buildStatus(
     deps({
       listeners: [{ pid: 2, port: 5173 }],
-      cwdOf: () => '/Users/dev/setu/apps/admin',
-      worktreeOf: () => ({ root: '/Users/dev/setu', branch: 'main' }),
+      cwdOf: () => '/Users/dev/qudito/apps/admin',
+      worktreeOf: () => ({ root: '/Users/dev/qudito', branch: 'main' }),
       startedAt: () => minutesAgo(60 * 48),
       headMovedAt: () => minutesAgo(120),
       upstreamOf: () => ({ upstream: 'origin/main', behind: 6 })
@@ -255,8 +257,8 @@ test('no upstream configured → says it cannot tell, never a silent all-clear',
   const status = buildStatus(
     deps({
       listeners: [{ pid: 2, port: 5173 }],
-      cwdOf: () => '/Users/dev/setu/apps/admin',
-      worktreeOf: () => ({ root: '/Users/dev/setu', branch: 'wip-branch' }),
+      cwdOf: () => '/Users/dev/qudito/apps/admin',
+      worktreeOf: () => ({ root: '/Users/dev/qudito', branch: 'wip-branch' }),
       startedAt: () => minutesAgo(5),
       upstreamOf: () => ({ upstream: null, behind: null })
     })
@@ -272,9 +274,9 @@ test('detached HEAD → named as such, no bogus behind-count', () => {
   const status = buildStatus(
     deps({
       listeners: [{ pid: 2, port: 5173 }],
-      cwdOf: () => '/Users/dev/setu/apps/admin',
+      cwdOf: () => '/Users/dev/qudito/apps/admin',
       worktreeOf: () => ({
-        root: '/Users/dev/setu',
+        root: '/Users/dev/qudito',
         branch: 'detached@abc1234'
       }),
       startedAt: () => minutesAgo(5),
@@ -336,8 +338,8 @@ test('the main checkout does not report the same fact twice', () => {
   const status = buildStatus(
     deps({
       listeners: [{ pid: 2, port: 5173 }],
-      cwdOf: () => '/Users/dev/setu/apps/admin',
-      worktreeOf: () => ({ root: '/Users/dev/setu', branch: 'main' }),
+      cwdOf: () => '/Users/dev/qudito/apps/admin',
+      worktreeOf: () => ({ root: '/Users/dev/qudito', branch: 'main' }),
       startedAt: () => minutesAgo(5),
       upstreamOf: () => ({
         upstream: 'origin/main',
@@ -356,8 +358,8 @@ test('an up-to-date checkout with fresh servers reports no warnings at all', () 
   const status = buildStatus(
     deps({
       listeners: [{ pid: 2, port: 5173 }],
-      cwdOf: () => '/Users/dev/setu/apps/admin',
-      worktreeOf: () => ({ root: '/Users/dev/setu', branch: 'main' }),
+      cwdOf: () => '/Users/dev/qudito/apps/admin',
+      worktreeOf: () => ({ root: '/Users/dev/qudito', branch: 'main' }),
       startedAt: () => minutesAgo(5),
       headMovedAt: () => minutesAgo(600), // moved BEFORE the server started — fine
       depsChangedAt: () => minutesAgo(900)
@@ -376,14 +378,14 @@ test('non-default ports are reported as-is (a worktree stack on 4455/5183)', () 
       ],
       cwdOf: (pid) =>
         pid === 7
-          ? '/Users/dev/setu/.claude/worktrees/ed/apps/api'
-          : '/Users/dev/setu/.claude/worktrees/ed/apps/admin',
+          ? '/Users/dev/qudito/.claude/worktrees/ed/apps/api'
+          : '/Users/dev/qudito/.claude/worktrees/ed/apps/admin',
       worktreeOf: () => ({
-        root: '/Users/dev/setu/.claude/worktrees/ed',
+        root: '/Users/dev/qudito/.claude/worktrees/ed',
         branch: 'editor-focus-757'
       }),
       startedAt: () => minutesAgo(6),
-      loginLink: () => ({ url: 'http://localhost:5183/#setu-token=zzz' })
+      loginLink: () => ({ url: 'http://localhost:5183/#qudito-token=zzz' })
     })
   )
   assert.deepEqual(
@@ -400,8 +402,8 @@ test('non-default ports are reported as-is (a worktree stack on 4455/5183)', () 
 
 test('one link block per worktree, in first-seen order, even with several stacks up', () => {
   const roots = {
-    1: { root: '/Users/dev/setu', branch: 'main' },
-    2: { root: '/Users/dev/setu', branch: 'main' },
+    1: { root: '/Users/dev/qudito', branch: 'main' },
+    2: { root: '/Users/dev/qudito', branch: 'main' },
     3: { root: '/Users/dev/wt/ed', branch: 'ed-757' }
   }
   const status = buildStatus(
@@ -420,7 +422,7 @@ test('one link block per worktree, in first-seen order, even with several stacks
   assert.deepEqual(
     status.links.map((l) => [l.branch, l.url]),
     [
-      ['main', 'http://x/#t=setu'],
+      ['main', 'http://x/#t=qudito'],
       ['ed-757', 'http://x/#t=ed']
     ]
   )
@@ -436,15 +438,15 @@ test('a login link that opens another worktree’s admin is called out, not prin
       cwdOf: () => '/x/apps/admin',
       worktreeOf: (_dir, pid) =>
         pid === 1
-          ? { root: '/Users/dev/setu', branch: 'main' }
+          ? { root: '/Users/dev/qudito', branch: 'main' }
           : { root: '/Users/dev/wt/ed', branch: 'ed-757' },
       startedAt: () => minutesAgo(2),
       // The worktree api still advertises main's admin origin (:5173).
       loginLink: (root) => ({
         url:
-          root === '/Users/dev/setu'
-            ? 'http://localhost:5173/#setu-token=a'
-            : 'http://localhost:5173/#setu-token=b'
+          root === '/Users/dev/qudito'
+            ? 'http://localhost:5173/#qudito-token=a'
+            : 'http://localhost:5173/#qudito-token=b'
       })
     })
   )
@@ -458,8 +460,8 @@ test('a worktree with no handshake file explains why instead of printing a dead 
   const status = buildStatus(
     deps({
       listeners: [{ pid: 2, port: 5173 }],
-      cwdOf: () => '/Users/dev/setu/apps/admin',
-      worktreeOf: () => ({ root: '/Users/dev/setu', branch: 'main' }),
+      cwdOf: () => '/Users/dev/qudito/apps/admin',
+      worktreeOf: () => ({ root: '/Users/dev/qudito', branch: 'main' }),
       startedAt: () => minutesAgo(3),
       loginLink: () => ({ error: 'no handshake link found — checked: …' })
     })
@@ -467,20 +469,20 @@ test('a worktree with no handshake file explains why instead of printing a dead 
   assert.equal(status.links[0].url, null)
   const out = render(status)
   assert.match(out, /no handshake link/)
-  assert.doesNotMatch(out, /setu-token/)
+  assert.doesNotMatch(out, /qudito-token/)
 })
 
-test('processes outside a Setu worktree are ignored (only Setu stacks are listed)', () => {
+test('processes outside a Qudito worktree are ignored (only Qudito stacks are listed)', () => {
   const status = buildStatus(
     deps({
       listeners: [
         { pid: 1, port: 8384 },
         { pid: 2, port: 5173 }
       ],
-      cwdOf: (pid) => (pid === 1 ? '/Users/dev/other' : '/Users/dev/setu'),
+      cwdOf: (pid) => (pid === 1 ? '/Users/dev/other' : '/Users/dev/qudito'),
       worktreeOf: (dir) =>
-        dir === '/Users/dev/setu'
-          ? { root: '/Users/dev/setu', branch: 'main' }
+        dir === '/Users/dev/qudito'
+          ? { root: '/Users/dev/qudito', branch: 'main' }
           : null,
       startedAt: () => minutesAgo(2),
       loginLink: () => ({ error: 'none' })
@@ -509,11 +511,11 @@ test('the port scan is LISTEN-filtered (clients on a port are never mistaken for
 
 test('parsePsEnv picks the wiring vars out of `ps eww` output', () => {
   const out =
-    'node /x/vite.js VITE_SETU_API=http://localhost:4444 ' +
-    'VITE_SETU_SITE=http://localhost:4321 PATH=/usr/bin\n'
+    'node /x/vite.js VITE_QUDITO_API=http://localhost:4444 ' +
+    'VITE_QUDITO_SITE=http://localhost:4321 PATH=/usr/bin\n'
   assert.deepEqual(parsePsEnv(out), {
-    VITE_SETU_API: 'http://localhost:4444',
-    VITE_SETU_SITE: 'http://localhost:4321'
+    VITE_QUDITO_API: 'http://localhost:4444',
+    VITE_QUDITO_SITE: 'http://localhost:4321'
   })
   assert.deepEqual(parsePsEnv(''), {})
 })
@@ -525,10 +527,10 @@ test('a consistent stack reports no wiring warning', () => {
         { pid: 1, port: 4444 },
         { pid: 2, port: 5173 }
       ],
-      cwdOf: (pid) => `/Users/dev/setu/apps/${pid === 1 ? 'api' : 'admin'}`,
-      worktreeOf: () => ({ root: '/Users/dev/setu', branch: 'main' }),
+      cwdOf: (pid) => `/Users/dev/qudito/apps/${pid === 1 ? 'api' : 'admin'}`,
+      worktreeOf: () => ({ root: '/Users/dev/qudito', branch: 'main' }),
       startedAt: () => minutesAgo(3),
-      envOf: () => ({ VITE_SETU_API: 'http://localhost:4444' })
+      envOf: () => ({ VITE_QUDITO_API: 'http://localhost:4444' })
     })
   )
   const admin = status.rows.find((r) => r.role === 'admin')
@@ -546,15 +548,15 @@ test('a cross-wired admin (worktree UI against main’s api) is flagged loudly',
       ],
       cwdOf: (pid) =>
         pid === 1
-          ? '/Users/dev/setu/apps/api'
+          ? '/Users/dev/qudito/apps/api'
           : '/Users/dev/wt/editor-focus/apps/admin',
       worktreeOf: (dir) =>
         dir.startsWith('/Users/dev/wt/')
           ? { root: '/Users/dev/wt/editor-focus', branch: 'editor-focus-757' }
-          : { root: '/Users/dev/setu', branch: 'main' },
+          : { root: '/Users/dev/qudito', branch: 'main' },
       startedAt: () => minutesAgo(6),
       envOf: (pid) =>
-        pid === 2 ? { VITE_SETU_API: 'http://localhost:4444' } : {}
+        pid === 2 ? { VITE_QUDITO_API: 'http://localhost:4444' } : {}
     })
   )
   const admin = status.rows.find((r) => r.role === 'admin')
@@ -582,13 +584,14 @@ test('a worktree site reading the shared lane sandbox is wired correctly, not cr
         root: '/Users/dev/wt/editor-focus',
         branch: 'editor-focus-757'
       }),
-      laneSandboxOf: () => '/Users/dev/setu/.content-sandbox/dev',
+      laneSandboxOf: () => '/Users/dev/qudito/.content-sandbox/dev',
       startedAt: () => minutesAgo(6),
       envOf: (pid) =>
         pid === 4
           ? {
-              SETU_API_URL: 'http://localhost:4455',
-              SETU_CONTENT_DIR: '/Users/dev/setu/.content-sandbox/dev/content'
+              QUDITO_API_URL: 'http://localhost:4455',
+              QUDITO_CONTENT_DIR:
+                '/Users/dev/qudito/.content-sandbox/dev/content'
             }
           : {}
     })
@@ -612,13 +615,14 @@ test('a site reading some OTHER directory than its lane sandbox is still flagged
         root: '/Users/dev/wt/editor-focus',
         branch: 'editor-focus-757'
       }),
-      laneSandboxOf: () => '/Users/dev/setu/.content-sandbox/dev',
+      laneSandboxOf: () => '/Users/dev/qudito/.content-sandbox/dev',
       startedAt: () => minutesAgo(6),
       envOf: (pid) =>
         pid === 4
           ? {
-              SETU_API_URL: 'http://localhost:4455',
-              SETU_CONTENT_DIR: '/Users/dev/setu/.content-sandbox/e2e/content'
+              QUDITO_API_URL: 'http://localhost:4455',
+              QUDITO_CONTENT_DIR:
+                '/Users/dev/qudito/.content-sandbox/e2e/content'
             }
           : {}
     })
@@ -631,7 +635,7 @@ test('a site reading some OTHER directory than its lane sandbox is still flagged
 // Worktrees live under the main checkout, so main's root is a string prefix of every worktree
 // path: a main-rooted site pointed at a WORKTREE's sandbox must still be flagged.
 test('nested worktree paths do not hide a cross-wired content dir', () => {
-  const wt = '/Users/dev/setu/.claude/worktrees/ed'
+  const wt = '/Users/dev/qudito/.claude/worktrees/ed'
   const status = buildStatus(
     deps({
       listeners: [
@@ -639,15 +643,15 @@ test('nested worktree paths do not hide a cross-wired content dir', () => {
         { pid: 2, port: 5183 }
       ],
       cwdOf: (pid) =>
-        pid === 1 ? '/Users/dev/setu/apps/site' : `${wt}/apps/admin`,
+        pid === 1 ? '/Users/dev/qudito/apps/site' : `${wt}/apps/admin`,
       worktreeOf: (dir) =>
         dir.startsWith(wt)
           ? { root: wt, branch: 'ed-757' }
-          : { root: '/Users/dev/setu', branch: 'main' },
+          : { root: '/Users/dev/qudito', branch: 'main' },
       startedAt: () => minutesAgo(5),
       envOf: (pid) =>
         pid === 1
-          ? { SETU_CONTENT_DIR: `${wt}/.content-sandbox/dev/content` }
+          ? { QUDITO_CONTENT_DIR: `${wt}/.content-sandbox/dev/content` }
           : {}
     })
   )
@@ -660,8 +664,8 @@ test('unreadable env → wiring reported as unknown, never as a clean bill of he
   const status = buildStatus(
     deps({
       listeners: [{ pid: 2, port: 5173 }],
-      cwdOf: () => '/Users/dev/setu/apps/admin',
-      worktreeOf: () => ({ root: '/Users/dev/setu', branch: 'main' }),
+      cwdOf: () => '/Users/dev/qudito/apps/admin',
+      worktreeOf: () => ({ root: '/Users/dev/qudito', branch: 'main' }),
       startedAt: () => minutesAgo(3),
       envOf: () => null // ps restricted / unsupported platform
     })
@@ -676,27 +680,27 @@ test('an admin pointed at a port nothing is listening on says so', () => {
   const status = buildStatus(
     deps({
       listeners: [{ pid: 2, port: 5173 }],
-      cwdOf: () => '/Users/dev/setu/apps/admin',
-      worktreeOf: () => ({ root: '/Users/dev/setu', branch: 'main' }),
+      cwdOf: () => '/Users/dev/qudito/apps/admin',
+      worktreeOf: () => ({ root: '/Users/dev/qudito', branch: 'main' }),
       startedAt: () => minutesAgo(3),
-      envOf: () => ({ VITE_SETU_API: 'http://localhost:4444' })
+      envOf: () => ({ VITE_QUDITO_API: 'http://localhost:4444' })
     })
   )
   assert.match(status.rows[0].wiring.issues[0], /nothing listening/)
 })
 
 test('loginLinkFor wraps readLoginLink: url on success, error string on failure', () => {
-  const root = mkdtempSync(path.join(tmpdir(), 'setu-dev-status-'))
+  const root = mkdtempSync(path.join(tmpdir(), 'qudito-dev-status-'))
   try {
     assert.match(loginLinkFor(root, {}).error, /handshake/i)
-    mkdirSync(path.join(root, '.setu'), { recursive: true })
+    mkdirSync(path.join(root, '.qudito'), { recursive: true })
     writeFileSync(
-      path.join(root, '.setu', 'handshake-url'),
-      'http://localhost:5173/#setu-token=real\n'
+      path.join(root, '.qudito', 'handshake-url'),
+      'http://localhost:5173/#qudito-token=real\n'
     )
     assert.equal(
       loginLinkFor(root, {}).url,
-      'http://localhost:5173/#setu-token=real'
+      'http://localhost:5173/#qudito-token=real'
     )
   } finally {
     rmSync(root, { recursive: true, force: true })
@@ -707,7 +711,7 @@ test('loginLinkFor wraps readLoginLink: url on success, error string on failure'
 // where a wrong revision range would hide. It builds the exact situation CLAUDE.md §8 produces: a
 // feature branch cut from main, pushed (so its own upstream is level), while origin/main moves on.
 test('upstreamOf against real git: level with own upstream, behind origin/main', () => {
-  const tmp = mkdtempSync(path.join(tmpdir(), 'setu-upstream-'))
+  const tmp = mkdtempSync(path.join(tmpdir(), 'qudito-upstream-'))
   const originDir = path.join(tmp, 'origin')
   const cloneDir = path.join(tmp, 'clone')
   try {
@@ -743,7 +747,7 @@ test('upstreamOf against real git: level with own upstream, behind origin/main',
 })
 
 test('upstreamOf against real git: no remote at all → present:false, not 0', () => {
-  const dir = mkdtempSync(path.join(tmpdir(), 'setu-upstream-solo-'))
+  const dir = mkdtempSync(path.join(tmpdir(), 'qudito-upstream-solo-'))
   try {
     fixtureGit(dir, 'init', '-q', '-b', 'main')
     writeFileSync(path.join(dir, 'a.txt'), 'one\n')
@@ -773,8 +777,8 @@ function statusWithLink(url) {
   return buildStatus(
     deps({
       listeners: [{ pid: 2, port: 5173 }],
-      cwdOf: () => '/Users/dev/setu/apps/admin',
-      worktreeOf: () => ({ root: '/Users/dev/setu', branch: 'main' }),
+      cwdOf: () => '/Users/dev/qudito/apps/admin',
+      worktreeOf: () => ({ root: '/Users/dev/qudito', branch: 'main' }),
       startedAt: () => minutesAgo(3),
       loginLink: () => ({ url })
     })
@@ -782,20 +786,20 @@ function statusWithLink(url) {
 }
 
 test('the SIGN IN block truncates the token by default and says where to get the full link', () => {
-  const url = `http://localhost:5173/#setu-token=${LONG_TOKEN}`
+  const url = `http://localhost:5173/#qudito-token=${LONG_TOKEN}`
   const out = render(statusWithLink(url))
   assert.doesNotMatch(
     out,
     new RegExp(LONG_TOKEN),
     'the full token must not appear in default output'
   )
-  assert.match(out, /http:\/\/localhost:5173\/#setu-token=/) // the origin is still useful
+  assert.match(out, /http:\/\/localhost:5173\/#qudito-token=/) // the origin is still useful
   assert.match(out, /pnpm auth:login-link/)
   assert.match(out, /--show-links/)
 })
 
 test('--show-links prints the full sign-in link verbatim', () => {
-  const url = `http://localhost:5173/#setu-token=${LONG_TOKEN}`
+  const url = `http://localhost:5173/#qudito-token=${LONG_TOKEN}`
   const out = render(statusWithLink(url), { showLinks: true })
   assert.match(out, new RegExp(LONG_TOKEN))
   assert.doesNotMatch(out, /pnpm auth:login-link/)
@@ -803,13 +807,13 @@ test('--show-links prints the full sign-in link verbatim', () => {
 
 test('truncateLink keeps the origin and a token stub, never the whole token', () => {
   assert.equal(
-    truncateLink(`http://localhost:5173/#setu-token=${LONG_TOKEN}`),
-    'http://localhost:5173/#setu-token=not-a-…'
+    truncateLink(`http://localhost:5173/#qudito-token=${LONG_TOKEN}`),
+    'http://localhost:5173/#qudito-token=not-a-…'
   )
   // A short token is not padded into looking longer than it is, and is still cut.
   assert.equal(
-    truncateLink('http://localhost:5173/#setu-token=abc'),
-    'http://localhost:5173/#setu-token=abc'
+    truncateLink('http://localhost:5173/#qudito-token=abc'),
+    'http://localhost:5173/#qudito-token=abc'
   )
   // A URL with no recognisable token is still bounded.
   assert.ok(
@@ -826,18 +830,18 @@ test('the cross-worktree link warning survives truncation (#820 keeps the note)'
       ],
       cwdOf: (pid) =>
         pid === 2
-          ? '/Users/dev/setu/apps/admin'
-          : '/Users/dev/setu/.claude/worktrees/ed/apps/admin',
+          ? '/Users/dev/qudito/apps/admin'
+          : '/Users/dev/qudito/.claude/worktrees/ed/apps/admin',
       worktreeOf: (cwd) =>
         cwd.includes('worktrees/ed')
-          ? { root: '/Users/dev/setu/.claude/worktrees/ed', branch: 'ed-1' }
-          : { root: '/Users/dev/setu', branch: 'main' },
+          ? { root: '/Users/dev/qudito/.claude/worktrees/ed', branch: 'ed-1' }
+          : { root: '/Users/dev/qudito', branch: 'main' },
       startedAt: () => minutesAgo(3),
       loginLink: (root) => ({
         url:
-          root === '/Users/dev/setu'
-            ? `http://localhost:5183/#setu-token=${LONG_TOKEN}`
-            : `http://localhost:5173/#setu-token=${LONG_TOKEN}`
+          root === '/Users/dev/qudito'
+            ? `http://localhost:5183/#qudito-token=${LONG_TOKEN}`
+            : `http://localhost:5173/#qudito-token=${LONG_TOKEN}`
       })
     })
   )

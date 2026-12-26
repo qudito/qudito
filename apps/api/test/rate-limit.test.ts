@@ -158,7 +158,7 @@ describe('createNotifyCeiling (#918 — the hard outbound-mail bound)', () => {
       now: () => 0
     })
     ceiling()
-    expect(String(ceiling())).toContain('SETU_FORMS_NOTIFY_MAX_PER_WINDOW')
+    expect(String(ceiling())).toContain('QUDITO_FORMS_NOTIFY_MAX_PER_WINDOW')
   })
 
   // #918 review F6 — the ceiling is also a cheap notification-SUPPRESSION primitive: sustained
@@ -199,8 +199,8 @@ describe('createNotifyCeiling (#918 — the hard outbound-mail bound)', () => {
       const alert = String(onSaturated.mock.calls[0]![0])
       expect(alert).toContain('SATURATED')
       expect(alert).toContain('still being saved')
-      expect(alert).toContain('SETU_FORMS_NOTIFY_MAX_PER_WINDOW')
-      expect(alert).toContain('SETU_CAPTCHA_PROVIDER')
+      expect(alert).toContain('QUDITO_FORMS_NOTIFY_MAX_PER_WINDOW')
+      expect(alert).toContain('QUDITO_CAPTCHA_PROVIDER')
     })
 
     it('never fires while the ceiling is allowing sends', () => {
@@ -218,7 +218,7 @@ describe('createNotifyCeiling (#918 — the hard outbound-mail bound)', () => {
 })
 
 describe('boundFromEnv (#918 — operator overrides, fail-closed)', () => {
-  const names = { max: 'SETU_X_MAX', windowMs: 'SETU_X_WINDOW_MS' }
+  const names = { max: 'QUDITO_X_MAX', windowMs: 'QUDITO_X_WINDOW_MS' }
   const defaults = { max: 5, windowMs: 60_000 }
 
   it('uses the defaults when nothing is set', () => {
@@ -244,8 +244,8 @@ describe('boundFromEnv (#918 — operator overrides, fail-closed)', () => {
     expect(r.max).toBe(5)
     expect(r.windowMs).toBe(60_000)
     expect(r.problems).toHaveLength(2)
-    expect(r.problems[0]).toContain('SETU_X_MAX')
-    expect(r.problems[1]).toContain('SETU_X_WINDOW_MS')
+    expect(r.problems[0]).toContain('QUDITO_X_MAX')
+    expect(r.problems[1]).toContain('QUDITO_X_WINDOW_MS')
   })
 
   it('rejects a negative or fractional override rather than coercing it', () => {

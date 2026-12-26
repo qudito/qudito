@@ -17,7 +17,7 @@ beforeAll(() => {
   execSync('pnpm build', {
     cwd: appDir,
     stdio: 'inherit',
-    env: { ...process.env, SETU_SITE_URL: 'https://example.com' }
+    env: { ...process.env, QUDITO_SITE_URL: 'https://example.com' }
   })
   post = head(page('post/astro-on-the-edge'))
   home = head(page(''))
@@ -39,7 +39,7 @@ describe('SEO head emitters (#71)', () => {
   })
   it('emits the generator + robots directives', () => {
     expect(post).toMatch(
-      /<meta name="generator" content="https:\/\/setu\.build\/\?v=[^"]+">/
+      /<meta name="generator" content="https:\/\/qudito\.com\/\?v=[^"]+">/
     )
     expect(post).toMatch(/<meta name="robots" content="index, follow">/)
   })

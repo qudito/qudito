@@ -14,7 +14,7 @@ let root: string
 let result: { status: number | null; output: string }
 
 beforeAll(() => {
-  root = mkdtempSync(join(tmpdir(), 'setu-reserved-route-'))
+  root = mkdtempSync(join(tmpdir(), 'qudito-reserved-route-'))
   const content = join(root, 'content')
   const write = (rel: string, body: string): void => {
     const full = join(content, rel)
@@ -39,7 +39,7 @@ beforeAll(() => {
   )
   const run = spawnSync('pnpm', ['build'], {
     cwd: appDir,
-    env: { ...process.env, SETU_CONTENT_DIR: content },
+    env: { ...process.env, QUDITO_CONTENT_DIR: content },
     encoding: 'utf8'
   })
   result = { status: run.status, output: `${run.stdout}\n${run.stderr}` }

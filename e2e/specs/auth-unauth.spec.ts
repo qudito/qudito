@@ -19,8 +19,8 @@ test('an unauthenticated visitor is held at the login wall', async ({
 })
 
 // #500: the forgot-password entry is capability-aware. The e2e api runs the console email
-// adapter with no from-address (playwright.config.ts sets neither SETU_EMAIL_ADAPTER nor
-// SETU_FORMS_NOTIFY_FROM), so /api/capabilities reports email.deliverable=false — the honest
+// adapter with no from-address (playwright.config.ts sets neither QUDITO_EMAIL_ADAPTER nor
+// QUDITO_FORMS_NOTIFY_FROM), so /api/capabilities reports email.deliverable=false — the honest
 // path: the link must lead to the not-configured copy, never to an email form whose submit
 // could only dead-end.
 test('forgot password on an undeliverable-email deployment shows honest copy, not a dead form', async ({

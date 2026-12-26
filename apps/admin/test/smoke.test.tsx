@@ -35,7 +35,7 @@ function renderApp(path: string) {
 describe('App', () => {
   it('renders the shell without crashing', () => {
     renderApp('/posts')
-    expect(screen.getByText('Setu')).toBeInTheDocument()
+    expect(screen.getByText('Qudito')).toBeInTheDocument()
   })
 
   it('redirects / to /dashboard', async () => {

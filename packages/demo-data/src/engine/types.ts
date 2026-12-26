@@ -5,7 +5,7 @@
  *  featured images downloaded/ingested in a resumable bounded batch — plus a
  *  seed manifest that makes everything removable (#513's primitive).
  *
- *  Node-only dev tooling by design (like the rest of @setu/demo-data): it
+ *  Node-only dev tooling by design (like the rest of @qudito/demo-data): it
  *  drives local adapters (git-local, storage-local, image-sharp, db-sqlite)
  *  and MUST only ever target a dev content sandbox, never canonical content. */
 import type {
@@ -13,10 +13,10 @@ import type {
   ImagePort,
   StoragePort,
   SafeFetchOptions
-} from '@setu/core'
+} from '@qudito/core'
 import type { ContentPack } from '../contract'
 
-/** The four Setu roles (admin > maintainer > editor > author). All of them are
+/** The four Qudito roles (admin > maintainer > editor > author). All of them are
  *  author-capable for seeding purposes — every seeded user owns some posts. */
 export const SEED_ROLES = ['admin', 'maintainer', 'editor', 'author'] as const
 export type SeedRole = (typeof SEED_ROLES)[number]
@@ -49,7 +49,7 @@ export interface SeedDeps {
    *  `fetchImpl`; the default adds a Node DNS `resolveHost`). */
   fetch?: Pick<SafeFetchOptions, 'fetchImpl' | 'resolveHost'>
   /** Probe for a live dev api against this sandbox (cross-process git safety
-   *  warning). Default: TCP connect to SETU_API_PORT ?? 4444. */
+   *  warning). Default: TCP connect to QUDITO_API_PORT ?? 4444. */
   probeApiLive?: () => Promise<boolean>
   now?: () => number
 }
@@ -58,7 +58,7 @@ export interface SeedOptions {
   /** The dev content sandbox (a git repo, e.g. `.content-sandbox/dev`) — the
    *  engine refuses to run against a directory that is not one. */
   sandboxDir: string
-  /** Media storage root (e.g. `.setu/uploads`). */
+  /** Media storage root (e.g. `.qudito/uploads`). */
   mediaDir: string
   pack: ContentPack
   /** Posts to seed (the pack may yield fewer; the summary reports reality). */

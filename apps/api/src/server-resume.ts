@@ -1,4 +1,4 @@
-import type { DeployJobStore, ReprocessJobStore } from '@setu/core'
+import type { DeployJobStore, ReprocessJobStore } from '@qudito/core'
 
 export function resumeActiveJob(
   store: ReprocessJobStore,

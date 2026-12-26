@@ -34,7 +34,7 @@ import { expect, type Page } from '@playwright/test'
  *  install the watch immediately before the action rather than at page load. */
 
 /** Key on `window` where the in-page recorder parks what it has seen. */
-const RECORD_KEY = '__setuRecordedNotifications'
+const RECORD_KEY = '__quditoRecordedNotifications'
 
 /** Runs IN THE PAGE. Idempotent — a second call on the same document reuses the existing
  *  recording and observer, and returns the length so a later watcher can ignore what was

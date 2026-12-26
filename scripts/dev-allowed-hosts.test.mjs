@@ -34,7 +34,7 @@ test('an unbounded value is refused rather than silently disabling the host chec
   for (const raw of ['true', 'TRUE', '*', 'admin.example.com,true']) {
     assert.throws(
       () => parseAllowedHosts(raw),
-      /SETU_DEV_ALLOWED_HOSTS/,
+      /QUDITO_DEV_ALLOWED_HOSTS/,
       `expected ${JSON.stringify(raw)} to be refused`
     )
   }

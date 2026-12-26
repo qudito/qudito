@@ -7,15 +7,15 @@ import {
   cleanup
 } from '@testing-library/react'
 import type { ReactNode } from 'react'
-import { createMemoryDataPort } from '@setu/db-memory'
-import { createMemoryGitPort } from '@setu/git-memory'
+import { createMemoryDataPort } from '@qudito/db-memory'
+import { createMemoryGitPort } from '@qudito/git-memory'
 import { ServicesProvider, servicesFor } from '../src/data/store'
 import { DeployProvider } from '../src/deploy/deploy'
 import { IndexProvider } from '../src/data/index-store'
 import { TaxonomyProvider } from '../src/data/taxonomy-store'
 import { NotificationProvider } from '../src/ui/notify'
 import { DeleteCategoryDialog } from '../src/screens/taxonomies/DeleteCategoryDialog'
-import type { CategoryNode } from '@setu/core'
+import type { CategoryNode } from '@qudito/core'
 
 vi.mock('../src/deploy/deploy', async (orig) => ({
   ...(await orig()),

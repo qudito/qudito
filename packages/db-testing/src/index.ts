@@ -7,7 +7,7 @@ import type {
   MediaIndexPort,
   MediaIndexRow,
   SubmissionPort
-} from '@setu/core'
+} from '@qudito/core'
 
 const doc = (text: string): TiptapDoc => ({
   type: 'doc',

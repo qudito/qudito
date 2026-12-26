@@ -1,5 +1,5 @@
 {
-  "name": "@setu/image-testing",
+  "name": "@qudito/image-testing",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -15,7 +15,7 @@
     "lint": "eslint ."
   },
   "dependencies": {
-    "@setu/core": "workspace:*"
+    "@qudito/core": "workspace:*"
   },
   "peerDependencies": {
     "vitest": "^5.0.0"

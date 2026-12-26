@@ -1,13 +1,13 @@
 import { randomBytes } from 'node:crypto'
 
-/** Setu deployment topology mode. 'local' relaxes a few dev-only fallbacks (e.g. an ephemeral
- *  auth secret); every other topology is treated as 'self-hosted' — including when SETU_MODE is
- *  unset. Fail closed: an operator who forgets to set SETU_MODE on a real server must NOT
- *  silently get local-only behavior. `pnpm dev` sets SETU_MODE=local explicitly for local dev. */
-export type SetuMode = 'local' | 'self-hosted'
+/** Qudito deployment topology mode. 'local' relaxes a few dev-only fallbacks (e.g. an ephemeral
+ *  auth secret); every other topology is treated as 'self-hosted' — including when QUDITO_MODE is
+ *  unset. Fail closed: an operator who forgets to set QUDITO_MODE on a real server must NOT
+ *  silently get local-only behavior. `pnpm dev` sets QUDITO_MODE=local explicitly for local dev. */
+export type QuditoMode = 'local' | 'self-hosted'
 
-export function resolveSetuMode(env: { SETU_MODE?: string }): SetuMode {
-  return env.SETU_MODE === 'local' ? 'local' : 'self-hosted'
+export function resolveQuditoMode(env: { QUDITO_MODE?: string }): QuditoMode {
+  return env.QUDITO_MODE === 'local' ? 'local' : 'self-hosted'
 }
 
 /** Is the in-editor preview slot mountable in this process? (#419 gate, hardened by #627.)
@@ -19,19 +19,19 @@ export function resolveSetuMode(env: { SETU_MODE?: string }): SetuMode {
  *  It used to be gated on `NODE_ENV !== 'production'` ALONE — but `apps/api`'s `start` script sets
  *  no NODE_ENV and nothing else in the repo sets it for the API process, so the default self-hosted
  *  boot mounted the slot (#627). Env-var-absent must mean locked, so the gate now leads with
- *  `resolveSetuMode`, which already fails closed to 'self-hosted' when SETU_MODE is unset. The
+ *  `resolveQuditoMode`, which already fails closed to 'self-hosted' when QUDITO_MODE is unset. The
  *  NODE_ENV clause is kept as a second, independent lock (a local box running a production build
  *  still gets nothing) — either one closing is enough. Same posture as the demo API's mount. */
 export function resolvePreviewEnabled(env: {
-  SETU_MODE?: string
+  QUDITO_MODE?: string
   NODE_ENV?: string
 }): boolean {
-  return resolveSetuMode(env) === 'local' && env.NODE_ENV !== 'production'
+  return resolveQuditoMode(env) === 'local' && env.NODE_ENV !== 'production'
 }
 
-/** The auth secret. In local topology (SETU_MODE='local', via resolveSetuMode — which itself
- *  fails closed to 'self-hosted' when SETU_MODE is unset), fall back to an ephemeral per-boot
- *  secret when SETU_AUTH_SECRET is unset — sessions reset on restart, which is fine for a single
+/** The auth secret. In local topology (QUDITO_MODE='local', via resolveQuditoMode — which itself
+ *  fails closed to 'self-hosted' when QUDITO_MODE is unset), fall back to an ephemeral per-boot
+ *  secret when QUDITO_AUTH_SECRET is unset — sessions reset on restart, which is fine for a single
  *  local user. In any other topology, a missing secret means auth cannot be safely constructed:
  *  there is no ephemeral fallback once auth is meant to be durable across restarts / shared across
  *  instances (that fallback stays local-only, deliberately).
@@ -45,17 +45,17 @@ export function resolvePreviewEnabled(env: {
 export function resolveAuthSecret(
   env: NodeJS.ProcessEnv = process.env
 ): string | null {
-  const configured = env.SETU_AUTH_SECRET
+  const configured = env.QUDITO_AUTH_SECRET
   if (configured) return configured
-  const mode = resolveSetuMode(env)
+  const mode = resolveQuditoMode(env)
   if (mode === 'local') {
     console.warn(
-      '[auth] SETU_AUTH_SECRET is unset — using an ephemeral secret; sessions will reset on restart'
+      '[auth] QUDITO_AUTH_SECRET is unset — using an ephemeral secret; sessions will reset on restart'
     )
     return randomBytes(32).toString('hex')
   }
   console.error(
-    `[auth] SETU_AUTH_SECRET is required when SETU_MODE=${mode} (no ephemeral fallback outside local mode) — ` +
+    `[auth] QUDITO_AUTH_SECRET is required when QUDITO_MODE=${mode} (no ephemeral fallback outside local mode) — ` +
       'auth is DISABLED; the server will boot but mutating routes and /api/auth/* will 503 until it is set'
   )
   return null
@@ -89,17 +89,17 @@ export function resolveRateLimitOverrides(
   env: NodeJS.ProcessEnv = process.env
 ): { enabled?: boolean; window?: number; max?: number } {
   const window = parsePositiveIntEnv(
-    'SETU_AUTH_RATELIMIT_WINDOW',
-    env.SETU_AUTH_RATELIMIT_WINDOW
+    'QUDITO_AUTH_RATELIMIT_WINDOW',
+    env.QUDITO_AUTH_RATELIMIT_WINDOW
   )
   const max = parsePositiveIntEnv(
-    'SETU_AUTH_RATELIMIT_MAX',
-    env.SETU_AUTH_RATELIMIT_MAX
+    'QUDITO_AUTH_RATELIMIT_MAX',
+    env.QUDITO_AUTH_RATELIMIT_MAX
   )
   const out: { enabled?: boolean; window?: number; max?: number } = {}
-  // Default ON; only an explicit SETU_AUTH_RATELIMIT_ENABLED=false disables it (the e2e topology,
+  // Default ON; only an explicit QUDITO_AUTH_RATELIMIT_ENABLED=false disables it (the e2e topology,
   // for a deterministic auth lane). Any other value — including unset — leaves the limiter on.
-  if (env.SETU_AUTH_RATELIMIT_ENABLED === 'false') out.enabled = false
+  if (env.QUDITO_AUTH_RATELIMIT_ENABLED === 'false') out.enabled = false
   if (window !== undefined) out.window = window
   if (max !== undefined) out.max = max
   return out

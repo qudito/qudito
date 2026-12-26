@@ -1,24 +1,24 @@
-import { DEFAULT_ROLES } from '@setu/core'
-import type { Action, Role } from '@setu/core'
+import { DEFAULT_ROLES } from '@qudito/core'
+import type { Action, Role } from '@qudito/core'
 
-/** #631 — the single declared link between Setu's `Action` vocabulary and better-auth's
+/** #631 — the single declared link between Qudito's `Action` vocabulary and better-auth's
  *  admin-plugin statement vocabulary.
  *
  *  ## The drift this closes
  *
- *  Setu had TWO hand-maintained role tables and nothing connecting them:
- *   1. `packages/core/src/authz/default-roles.ts` — the Setu matrix (`DEFAULT_ROLES`), where
+ *  Qudito had TWO hand-maintained role tables and nothing connecting them:
+ *   1. `packages/core/src/authz/default-roles.ts` — the Qudito matrix (`DEFAULT_ROLES`), where
  *      MAINTAINER holds `users.invite`/`users.setRole`/`users.disable` and ADMIN adds
  *      `users.delete`/`roles.manage`.
- *   2. `setuAdminRoles` in `index.ts` — a second table in better-auth's statement vocabulary
+ *   2. `quditoAdminRoles` in `index.ts` — a second table in better-auth's statement vocabulary
  *      (`maintainer: { user: ['create','set-role','ban'] }`, admin adding `'delete'` and
  *      `'set-password'`).
  *
- *  The `satisfies Record<(typeof SETU_ROLES)[number], ...>` on table 2 only ever checked that the
+ *  The `satisfies Record<(typeof QUDITO_ROLES)[number], ...>` on table 2 only ever checked that the
  *  four role KEYS exist — nothing checked the ACTIONS agreed. That mattered more than it looks:
  *  `users.invite`, `users.setRole`, `users.disable` and `roles.manage` are never passed to
  *  `authz.can` anywhere in `apps/api/src`, so real enforcement of user management lives ENTIRELY
- *  in table 2. Adding one word — `'delete'` to `setuAdminRoles.maintainer` — silently granted
+ *  in table 2. Adding one word — `'delete'` to `quditoAdminRoles.maintainer` — silently granted
  *  every maintainer the power to delete users, past a route (`/admin/remove-user`) that
  *  `rank-guard.ts` explicitly documents as protected ONLY by the withheld statement, and no test
  *  in the repo would have gone red. Same shape as #561's two hand-maintained block tables.
@@ -28,14 +28,14 @@ import type { Action, Role } from '@setu/core'
  *  This file declares, for EVERY `Action`, how that action is actually enforced. Where the answer
  *  is "a better-auth statement", `betterAuthStatementsForRole` derives the statement set for a
  *  role straight from `DEFAULT_ROLES` — and `action-statements.test.ts` asserts the literal
- *  `setuAdminRoles` equals that derivation, per role. The literal is kept (rather than replaced by
+ *  `quditoAdminRoles` equals that derivation, per role. The literal is kept (rather than replaced by
  *  the derivation) deliberately: it stays greppable and directly comparable against better-auth's
  *  own docs, which is what a reader auditing this file needs — while the test makes it impossible
  *  for the two to disagree.
  *
  *  ## The subsumed-vs-forgotten distinction
  *
- *  11 of Setu's actions are enforced by no `authz.can` call at all. Some of those are correct
+ *  11 of Qudito's actions are enforced by no `authz.can` call at all. Some of those are correct
  *  (taxonomy writes ride `content.edit` because they go through the same commit route); some are
  *  genuine gaps. Absence alone could not tell them apart, so every action here must say which it
  *  is — `subsumed` names the action whose gate really runs, `unenforced` names the gap. This is
@@ -43,15 +43,15 @@ import type { Action, Role } from '@setu/core'
  *  and tracked separately. */
 
 /** A better-auth admin-plugin statement, as `<resource>:<permission>`. Resources and permissions
- *  are better-auth's own (`defaultAc`'s statement map), not Setu's. */
+ *  are better-auth's own (`defaultAc`'s statement map), not Qudito's. */
 export type BetterAuthStatement = `user:${string}` | `session:${string}`
 
 export type ActionEnforcement =
   /** Enforced by better-auth's own `hasPermission` on an admin-plugin route, via these statements.
    *  Withholding the statement IS the gate — see rank-guard.ts's file doc. */
   | { via: 'better-auth'; statements: readonly BetterAuthStatement[] }
-  /** Enforced server-side by a Setu `authz.can(actor, action)` call in `apps/api/src`. */
-  | { via: 'setu-authz'; note: string }
+  /** Enforced server-side by a Qudito `authz.can(actor, action)` call in `apps/api/src`. */
+  | { via: 'qudito-authz'; note: string }
   /** Not gated in its own right: the route it would guard is already gated by `by`. */
   | { via: 'subsumed'; by: Action; note: string }
   /** Known gap — the action exists in the vocabulary but nothing enforces it today. */
@@ -60,19 +60,19 @@ export type ActionEnforcement =
 export const ACTION_ENFORCEMENT: Record<Action, ActionEnforcement> = {
   // --- Content -------------------------------------------------------------------------------
   'content.view': {
-    via: 'setu-authz',
+    via: 'qudito-authz',
     note: 'history-api.ts and index-api.ts gate reads on it'
   },
   'content.create': {
-    via: 'setu-authz',
+    via: 'qudito-authz',
     note: 'oembed.ts gates the URL-unfurl route on it'
   },
   'content.edit': {
-    via: 'setu-authz',
+    via: 'qudito-authz',
     note: "app.ts's writeActionForChanges — the baseline action for any commit"
   },
   'content.publish': {
-    via: 'setu-authz',
+    via: 'qudito-authz',
     note: 'writeActionForChanges escalates to it when a commit makes content live'
   },
   'content.delete': {
@@ -109,22 +109,22 @@ export const ACTION_ENFORCEMENT: Record<Action, ActionEnforcement> = {
   },
 
   // --- Media ---------------------------------------------------------------------------------
-  'media.view': { via: 'setu-authz', note: 'media.ts + index-api.ts' },
-  'media.upload': { via: 'setu-authz', note: 'media.ts upload route' },
-  'media.edit': { via: 'setu-authz', note: 'media.ts reprocess route' },
-  'media.delete': { via: 'setu-authz', note: 'media.ts delete route' },
+  'media.view': { via: 'qudito-authz', note: 'media.ts + index-api.ts' },
+  'media.upload': { via: 'qudito-authz', note: 'media.ts upload route' },
+  'media.edit': { via: 'qudito-authz', note: 'media.ts reprocess route' },
+  'media.delete': { via: 'qudito-authz', note: 'media.ts delete route' },
 
   // --- Forms / ops / config ------------------------------------------------------------------
-  'forms.view': { via: 'setu-authz', note: 'forms.ts' },
-  'forms.manage': { via: 'setu-authz', note: 'forms.ts' },
-  'sitehealth.view': { via: 'setu-authz', note: 'sitehealth.ts' },
-  'site.deploy': { via: 'setu-authz', note: 'deploy.ts' },
+  'forms.view': { via: 'qudito-authz', note: 'forms.ts' },
+  'forms.manage': { via: 'qudito-authz', note: 'forms.ts' },
+  'sitehealth.view': { via: 'qudito-authz', note: 'sitehealth.ts' },
+  'site.deploy': { via: 'qudito-authz', note: 'deploy.ts' },
   'theme.manage': {
-    via: 'setu-authz',
+    via: 'qudito-authz',
     note: "writeActionForChanges' PATH_WRITE_ACTION for theme-options.json"
   },
   'settings.manage': {
-    via: 'setu-authz',
+    via: 'qudito-authz',
     note: "writeActionForChanges' PATH_WRITE_ACTION for settings.json"
   },
   'settings.view': {
@@ -136,8 +136,8 @@ export const ACTION_ENFORCEMENT: Record<Action, ActionEnforcement> = {
   // These four are the reason this file exists: NONE of them is ever passed to `authz.can`. The
   // statement map below is the whole of their server-side enforcement.
   'users.view': {
-    via: 'setu-authz',
-    note: "users.ts serves Setu's own roster rather than better-auth's user:list, so maintainers can see it without holding the admin-plugin directory statements"
+    via: 'qudito-authz',
+    note: "users.ts serves Qudito's own roster rather than better-auth's user:list, so maintainers can see it without holding the admin-plugin directory statements"
   },
   'users.invite': {
     via: 'better-auth',
@@ -165,18 +165,18 @@ export const ACTION_ENFORCEMENT: Record<Action, ActionEnforcement> = {
   }
 }
 
-/** Statements Setu grants `admin` that have NO `Action` counterpart, each with the reason it is
- *  admin-only. Kept explicit so the derivation stays total: every statement in `setuAdminRoles` is
+/** Statements Qudito grants `admin` that have NO `Action` counterpart, each with the reason it is
+ *  admin-only. Kept explicit so the derivation stays total: every statement in `quditoAdminRoles` is
  *  either mapped from an Action the matrix grants, or listed here — nothing arrives by accident.
  *
- *  `user:list`/`user:get`: better-auth's own user directory. Setu serves its roster from
+ *  `user:list`/`user:get`: better-auth's own user directory. Qudito serves its roster from
  *  `apps/api/src/users.ts` under `users.view` instead, so maintainers never need these.
  *  `user:set-password`: deliberately admin-only — no rank-aware databaseHook can gate
  *  `/admin/set-user-password` (it never touches the `user` table), so maintainers get the
  *  password-RESET email lever instead (see options.ts's `email`).
  *  `user:impersonate`/`user:set-email`/`user:update`: out of scope for #364's rank-scoped user
- *  management; no Setu Action models them.
- *  `session:*`: session administration has no Setu Action at all. */
+ *  management; no Qudito Action models them.
+ *  `session:*`: session administration has no Qudito Action at all. */
 export const ADMIN_ONLY_EXTRA_STATEMENTS: readonly BetterAuthStatement[] = [
   'user:list',
   'user:get',
@@ -189,9 +189,9 @@ export const ADMIN_ONLY_EXTRA_STATEMENTS: readonly BetterAuthStatement[] = [
   'session:delete'
 ]
 
-/** The better-auth statement map a role should hold, DERIVED from the Setu matrix: the union of
+/** The better-auth statement map a role should hold, DERIVED from the Qudito matrix: the union of
  *  statements for every `Action` the role holds that is enforced via better-auth, plus the
- *  admin-only extras for `admin`. This is the function `setuAdminRoles` is tested against. */
+ *  admin-only extras for `admin`. This is the function `quditoAdminRoles` is tested against. */
 export function betterAuthStatementsForRole(
   role: Role
 ): Record<string, string[]> {

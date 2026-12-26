@@ -6,8 +6,8 @@ import {
   PERMALINK_TOKENS,
   validatePermalinkPattern,
   resolvePermalink
-} from '@setu/core'
-import type { PermalinksSettings as PermalinksValues } from '@setu/core'
+} from '@qudito/core'
+import type { PermalinksSettings as PermalinksValues } from '@qudito/core'
 import { useServices, OWNER_AUTHOR } from '../../data/store'
 import { useNotify } from '../../ui/notify'
 import { connectionError } from '../../ui/error-message'
@@ -33,7 +33,7 @@ import {
 const SETTINGS_PATH = 'settings.json'
 const CUSTOM = '__custom__'
 
-// #253: the collection set is whatever setu.config declares, not a literal pair. The
+// #253: the collection set is whatever qudito.config declares, not a literal pair. The
 // built-in post/page are declared collections too, so a site that adds nothing sees
 // exactly the previous two rows.
 

@@ -6,7 +6,11 @@ import {
   useState,
   type ReactNode
 } from 'react'
-import { parseSettings, DEFAULT_SETTINGS, type SiteSettings } from '@setu/core'
+import {
+  parseSettings,
+  DEFAULT_SETTINGS,
+  type SiteSettings
+} from '@qudito/core'
 import { useServices } from './store'
 
 interface SettingsApi {

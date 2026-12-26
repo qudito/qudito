@@ -4,8 +4,8 @@ import type {
   MediaIndexRow,
   MediaIndexService,
   MediaRecord
-} from '@setu/core'
-import { mediaRowFromRecord } from '@setu/core'
+} from '@qudito/core'
+import { mediaRowFromRecord } from '@qudito/core'
 
 /** Server-backed MediaIndexService for the admin (#464 Increment B).
  *

@@ -65,7 +65,7 @@ describe('resolveClientIp — level 1, the header-blind default (#918)', () => {
   })
 })
 
-describe('resolveClientIp — level 2, SETU_TRUSTED_PROXIES (#918)', () => {
+describe('resolveClientIp — level 2, QUDITO_TRUSTED_PROXIES (#918)', () => {
   const trust = { proxies: ['198.51.100.1'] }
 
   it('reads x-forwarded-for once the socket peer is a declared proxy', () => {
@@ -180,7 +180,7 @@ describe('resolveClientIp — level 2, SETU_TRUSTED_PROXIES (#918)', () => {
 // verbatim, so declaring the proxy's ADDRESS must not by itself make a single-valued header
 // believable — otherwise the very env var an operator adds to get working per-IP limiting hands
 // every caller a fresh bucket per request via one extra `curl -H` flag.
-describe('resolveClientIp — SETU_TRUSTED_PROXIES alone does NOT make a single-valued header believable (#918)', () => {
+describe('resolveClientIp — QUDITO_TRUSTED_PROXIES alone does NOT make a single-valued header believable (#918)', () => {
   const nginxFront = { proxies: ['127.0.0.1'] } // a declared, NON-Cloudflare front proxy
 
   it('a forged cf-connecting-ip through a DECLARED non-Cloudflare proxy cannot mint fresh quota', () => {
@@ -241,7 +241,7 @@ describe('resolveClientIp — SETU_TRUSTED_PROXIES alone does NOT make a single-
   })
 })
 
-describe('resolveClientIp — level 3, SETU_TRUSTED_PROXY_HEADER (#918)', () => {
+describe('resolveClientIp — level 3, QUDITO_TRUSTED_PROXY_HEADER (#918)', () => {
   const cf = {
     proxies: ['198.51.100.1'],
     header: 'cf-connecting-ip'

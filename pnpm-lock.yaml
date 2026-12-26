@@ -35,10 +35,10 @@ importers:
       '@playwright/test':
         specifier: ^1.64.0
         version: 1.64.0
-      '@setu/auth':
+      '@qudito/auth':
         specifier: workspace:*
         version: link:packages/auth
-      '@setu/db-sqlite':
+      '@qudito/db-sqlite':
         specifier: workspace:*
         version: link:packages/db-sqlite
       '@types/node':
@@ -98,28 +98,28 @@ importers:
       '@fontsource-variable/newsreader':
         specifier: 5.3.0
         version: 5.3.0
-      '@setu/blocks':
+      '@qudito/blocks':
         specifier: workspace:*
         version: link:../../packages/blocks
-      '@setu/core':
+      '@qudito/core':
         specifier: workspace:*
         version: link:../../packages/core
-      '@setu/db-idb':
+      '@qudito/db-idb':
         specifier: workspace:*
         version: link:../../packages/db-idb
-      '@setu/db-memory':
+      '@qudito/db-memory':
         specifier: workspace:*
         version: link:../../packages/db-memory
-      '@setu/git-http':
+      '@qudito/git-http':
         specifier: workspace:*
         version: link:../../packages/git-http
-      '@setu/git-idb':
+      '@qudito/git-idb':
         specifier: workspace:*
         version: link:../../packages/git-idb
-      '@setu/git-memory':
+      '@qudito/git-memory':
         specifier: workspace:*
         version: link:../../packages/git-memory
-      '@setu/submission-http':
+      '@qudito/submission-http':
         specifier: workspace:*
         version: link:../../packages/submission-http
       '@tiptap/core':
@@ -276,40 +276,40 @@ importers:
       '@hono/node-server':
         specifier: 2.1.4
         version: 2.1.4(hono@4.13.13)
-      '@setu/auth':
+      '@qudito/auth':
         specifier: workspace:*
         version: link:../../packages/auth
-      '@setu/captcha-recaptcha':
+      '@qudito/captcha-recaptcha':
         specifier: workspace:*
         version: link:../../packages/captcha-recaptcha
-      '@setu/captcha-turnstile':
+      '@qudito/captcha-turnstile':
         specifier: workspace:*
         version: link:../../packages/captcha-turnstile
-      '@setu/core':
+      '@qudito/core':
         specifier: workspace:*
         version: link:../../packages/core
-      '@setu/db-sqlite':
+      '@qudito/db-sqlite':
         specifier: workspace:*
         version: link:../../packages/db-sqlite
-      '@setu/demo-data':
+      '@qudito/demo-data':
         specifier: workspace:*
         version: link:../../packages/demo-data
-      '@setu/email-console':
+      '@qudito/email-console':
         specifier: workspace:*
         version: link:../../packages/email-console
-      '@setu/email-resend':
+      '@qudito/email-resend':
         specifier: workspace:*
         version: link:../../packages/email-resend
-      '@setu/email-smtp':
+      '@qudito/email-smtp':
         specifier: workspace:*
         version: link:../../packages/email-smtp
-      '@setu/git-local':
+      '@qudito/git-local':
         specifier: workspace:*
         version: link:../../packages/git-local
-      '@setu/image-sharp':
+      '@qudito/image-sharp':
         specifier: workspace:*
         version: link:../../packages/image-sharp
-      '@setu/storage-local':
+      '@qudito/storage-local':
         specifier: workspace:*
         version: link:../../packages/storage-local
       hono:
@@ -319,16 +319,16 @@ importers:
         specifier: '>=4.6.6 <5'
         version: 4.6.7
     devDependencies:
-      '@setu/db-memory':
+      '@qudito/db-memory':
         specifier: workspace:*
         version: link:../../packages/db-memory
-      '@setu/git-http':
+      '@qudito/git-http':
         specifier: workspace:*
         version: link:../../packages/git-http
-      '@setu/git-memory':
+      '@qudito/git-memory':
         specifier: workspace:*
         version: link:../../packages/git-memory
-      '@setu/image-testing':
+      '@qudito/image-testing':
         specifier: workspace:*
         version: link:../../packages/image-testing
       '@types/better-sqlite3':
@@ -367,16 +367,16 @@ importers:
       '@astrojs/rss':
         specifier: ^4.0.19
         version: 4.0.19
-      '@setu/blocks':
+      '@qudito/blocks':
         specifier: workspace:*
         version: link:../../packages/blocks
-      '@setu/core':
+      '@qudito/core':
         specifier: workspace:*
         version: link:../../packages/core
-      '@setu/image-astro':
+      '@qudito/image-astro':
         specifier: workspace:*
         version: link:../../packages/image-astro
-      '@setu/theme-default':
+      '@qudito/theme-default':
         specifier: workspace:*
         version: link:../../packages/theme-default
       astro:
@@ -419,10 +419,10 @@ importers:
       '@better-auth/core':
         specifier: 1.7.7
         version: 1.7.7(@better-auth/utils@0.4.2)(@better-fetch/fetch@1.3.2)(better-call@1.4.0(zod@4.6.7))(jose@6.2.4)(kysely@0.29.4)(nanostores@1.5.5)
-      '@setu/core':
+      '@qudito/core':
         specifier: workspace:*
         version: link:../core
-      '@setu/db-sqlite':
+      '@qudito/db-sqlite':
         specifier: workspace:*
         version: link:../db-sqlite
       better-auth:
@@ -453,10 +453,10 @@ importers:
 
   packages/blocks:
     dependencies:
-      '@setu/core':
+      '@qudito/core':
         specifier: workspace:*
         version: link:../core
-      '@setu/image-astro':
+      '@qudito/image-astro':
         specifier: workspace:*
         version: link:../image-astro
     devDependencies:
@@ -493,11 +493,11 @@ importers:
 
   packages/captcha-recaptcha:
     dependencies:
-      '@setu/core':
+      '@qudito/core':
         specifier: workspace:*
         version: link:../core
     devDependencies:
-      '@setu/captcha-testing':
+      '@qudito/captcha-testing':
         specifier: workspace:*
         version: link:../captcha-testing
       typescript:
@@ -509,7 +509,7 @@ importers:
 
   packages/captcha-testing:
     dependencies:
-      '@setu/core':
+      '@qudito/core':
         specifier: workspace:*
         version: link:../core
     devDependencies:
@@ -522,11 +522,11 @@ importers:
 
   packages/captcha-turnstile:
     dependencies:
-      '@setu/core':
+      '@qudito/core':
         specifier: workspace:*
         version: link:../core
     devDependencies:
-      '@setu/captcha-testing':
+      '@qudito/captcha-testing':
         specifier: workspace:*
         version: link:../captcha-testing
       typescript:
@@ -551,10 +551,10 @@ importers:
         specifier: '>=4.6.6 <5'
         version: 4.6.7
     devDependencies:
-      '@setu/db-memory':
+      '@qudito/db-memory':
         specifier: workspace:*
         version: link:../db-memory
-      '@setu/git-memory':
+      '@qudito/git-memory':
         specifier: workspace:*
         version: link:../git-memory
       '@types/js-yaml':
@@ -575,14 +575,14 @@ importers:
 
   packages/db-idb:
     dependencies:
-      '@setu/core':
+      '@qudito/core':
         specifier: workspace:*
         version: link:../core
       idb:
         specifier: ^8.0.4
         version: 8.0.4
     devDependencies:
-      '@setu/db-testing':
+      '@qudito/db-testing':
         specifier: workspace:*
         version: link:../db-testing
       fake-indexeddb:
@@ -597,11 +597,11 @@ importers:
 
   packages/db-memory:
     dependencies:
-      '@setu/core':
+      '@qudito/core':
         specifier: workspace:*
         version: link:../core
     devDependencies:
-      '@setu/db-testing':
+      '@qudito/db-testing':
         specifier: workspace:*
         version: link:../db-testing
       typescript:
@@ -613,7 +613,7 @@ importers:
 
   packages/db-sqlite:
     dependencies:
-      '@setu/core':
+      '@qudito/core':
         specifier: workspace:*
         version: link:../core
       better-sqlite3:
@@ -623,7 +623,7 @@ importers:
         specifier: ^0.45.4
         version: 0.45.4(@types/better-sqlite3@7.6.13)(better-sqlite3@13.0.3)(kysely@0.29.4)
     devDependencies:
-      '@setu/db-testing':
+      '@qudito/db-testing':
         specifier: workspace:*
         version: link:../db-testing
       '@types/better-sqlite3':
@@ -644,7 +644,7 @@ importers:
 
   packages/db-testing:
     dependencies:
-      '@setu/core':
+      '@qudito/core':
         specifier: workspace:*
         version: link:../core
     devDependencies:
@@ -657,22 +657,22 @@ importers:
 
   packages/demo-data:
     dependencies:
-      '@setu/auth':
+      '@qudito/auth':
         specifier: workspace:*
         version: link:../auth
-      '@setu/core':
+      '@qudito/core':
         specifier: workspace:*
         version: link:../core
-      '@setu/db-sqlite':
+      '@qudito/db-sqlite':
         specifier: workspace:*
         version: link:../db-sqlite
-      '@setu/git-local':
+      '@qudito/git-local':
         specifier: workspace:*
         version: link:../git-local
-      '@setu/image-sharp':
+      '@qudito/image-sharp':
         specifier: workspace:*
         version: link:../image-sharp
-      '@setu/storage-local':
+      '@qudito/storage-local':
         specifier: workspace:*
         version: link:../storage-local
       zod:
@@ -694,11 +694,11 @@ importers:
 
   packages/email-console:
     dependencies:
-      '@setu/core':
+      '@qudito/core':
         specifier: workspace:*
         version: link:../core
     devDependencies:
-      '@setu/email-testing':
+      '@qudito/email-testing':
         specifier: workspace:*
         version: link:../email-testing
       typescript:
@@ -710,14 +710,14 @@ importers:
 
   packages/email-resend:
     dependencies:
-      '@setu/core':
+      '@qudito/core':
         specifier: workspace:*
         version: link:../core
       resend:
         specifier: ^6.32.1
         version: 6.32.1(@react-email/render@2.1.0(react-dom@19.3.0(react@19.3.0))(react@19.3.0))
     devDependencies:
-      '@setu/email-testing':
+      '@qudito/email-testing':
         specifier: workspace:*
         version: link:../email-testing
       '@types/node':
@@ -732,14 +732,14 @@ importers:
 
   packages/email-smtp:
     dependencies:
-      '@setu/core':
+      '@qudito/core':
         specifier: workspace:*
         version: link:../core
       nodemailer:
         specifier: ^10.0.16
         version: 10.0.16
     devDependencies:
-      '@setu/email-testing':
+      '@qudito/email-testing':
         specifier: workspace:*
         version: link:../email-testing
       typescript:
@@ -751,7 +751,7 @@ importers:
 
   packages/email-testing:
     dependencies:
-      '@setu/core':
+      '@qudito/core':
         specifier: workspace:*
         version: link:../core
     devDependencies:
@@ -764,17 +764,17 @@ importers:
 
   packages/git-http:
     dependencies:
-      '@setu/core':
+      '@qudito/core':
         specifier: workspace:*
         version: link:../core
     devDependencies:
-      '@setu/api':
+      '@qudito/api':
         specifier: workspace:*
         version: link:../../apps/api
-      '@setu/git-memory':
+      '@qudito/git-memory':
         specifier: workspace:*
         version: link:../git-memory
-      '@setu/git-testing':
+      '@qudito/git-testing':
         specifier: workspace:*
         version: link:../git-testing
       '@types/node':
@@ -789,14 +789,14 @@ importers:
 
   packages/git-idb:
     dependencies:
-      '@setu/core':
+      '@qudito/core':
         specifier: workspace:*
         version: link:../core
       idb:
         specifier: ^8.0.4
         version: 8.0.4
     devDependencies:
-      '@setu/git-testing':
+      '@qudito/git-testing':
         specifier: workspace:*
         version: link:../git-testing
       fake-indexeddb:
@@ -811,17 +811,17 @@ importers:
 
   packages/git-local:
     dependencies:
-      '@setu/core':
+      '@qudito/core':
         specifier: workspace:*
         version: link:../core
       isomorphic-git:
         specifier: ^1.43.2
         version: 1.43.2
     devDependencies:
-      '@setu/db-memory':
+      '@qudito/db-memory':
         specifier: workspace:*
         version: link:../db-memory
-      '@setu/git-testing':
+      '@qudito/git-testing':
         specifier: workspace:*
         version: link:../git-testing
       '@types/node':
@@ -836,11 +836,11 @@ importers:
 
   packages/git-memory:
     dependencies:
-      '@setu/core':
+      '@qudito/core':
         specifier: workspace:*
         version: link:../core
     devDependencies:
-      '@setu/git-testing':
+      '@qudito/git-testing':
         specifier: workspace:*
         version: link:../git-testing
       typescript:
@@ -852,7 +852,7 @@ importers:
 
   packages/git-testing:
     dependencies:
-      '@setu/core':
+      '@qudito/core':
         specifier: workspace:*
         version: link:../core
     devDependencies:
@@ -865,7 +865,7 @@ importers:
 
   packages/image-astro:
     dependencies:
-      '@setu/core':
+      '@qudito/core':
         specifier: workspace:*
         version: link:../core
     devDependencies:
@@ -881,14 +881,14 @@ importers:
 
   packages/image-sharp:
     dependencies:
-      '@setu/core':
+      '@qudito/core':
         specifier: workspace:*
         version: link:../core
       sharp:
         specifier: '>=0.35.5 <0.36'
         version: 0.35.5(@types/node@22.19.21)
     devDependencies:
-      '@setu/image-testing':
+      '@qudito/image-testing':
         specifier: workspace:*
         version: link:../image-testing
       '@types/node':
@@ -903,7 +903,7 @@ importers:
 
   packages/image-testing:
     dependencies:
-      '@setu/core':
+      '@qudito/core':
         specifier: workspace:*
         version: link:../core
     devDependencies:
@@ -919,11 +919,11 @@ importers:
 
   packages/storage-local:
     dependencies:
-      '@setu/core':
+      '@qudito/core':
         specifier: workspace:*
         version: link:../core
     devDependencies:
-      '@setu/storage-testing':
+      '@qudito/storage-testing':
         specifier: workspace:*
         version: link:../storage-testing
       '@types/node':
@@ -938,7 +938,7 @@ importers:
 
   packages/storage-testing:
     dependencies:
-      '@setu/core':
+      '@qudito/core':
         specifier: workspace:*
         version: link:../core
     devDependencies:
@@ -951,17 +951,17 @@ importers:
 
   packages/submission-http:
     dependencies:
-      '@setu/core':
+      '@qudito/core':
         specifier: workspace:*
         version: link:../core
     devDependencies:
-      '@setu/api':
+      '@qudito/api':
         specifier: workspace:*
         version: link:../../apps/api
-      '@setu/db-memory':
+      '@qudito/db-memory':
         specifier: workspace:*
         version: link:../db-memory
-      '@setu/db-testing':
+      '@qudito/db-testing':
         specifier: workspace:*
         version: link:../db-testing
       '@types/node':
@@ -997,10 +997,10 @@ importers:
       '@fontsource-variable/space-grotesk':
         specifier: 5.3.0
         version: 5.3.0
-      '@setu/blocks':
+      '@qudito/blocks':
         specifier: workspace:*
         version: link:../blocks
-      '@setu/core':
+      '@qudito/core':
         specifier: workspace:*
         version: link:../core
     devDependencies:

@@ -3,14 +3,14 @@ import Database from 'better-sqlite3'
 import { drizzle, type BetterSQLite3Database } from 'drizzle-orm/better-sqlite3'
 import { migrate } from 'drizzle-orm/better-sqlite3/migrator'
 import { eq } from 'drizzle-orm'
-import { user as userTable } from '@setu/db-sqlite/schema'
+import { user as userTable } from '@qudito/db-sqlite/schema'
 import { createAuth, PROVISIONING } from '../src'
 
 /** #630 — "one role per user" enforced where better-auth's set-role actually lands.
  *
  *  better-auth's admin plugin accepts `role: string | string[]` on `/admin/set-role`,
  *  `/admin/create-user` and `/admin/update-user`, and `parseRoles` joins an array with `,` before
- *  persisting — so `'admin,maintainer'` is a shape the DB will happily hold. Setu treats `Role` as
+ *  persisting — so `'admin,maintainer'` is a shape the DB will happily hold. Qudito treats `Role` as
  *  a closed four-value union with a rank ladder everywhere else, and a SET has no rank: such a row
  *  used to 401 its owner out of every `/api/*` route (resolve-session-actor's exact match), hard-
  *  403 them in rank-guard (`rankOf('admin,maintainer') === 0`), and — until #625 — slip past the

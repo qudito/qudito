@@ -1,7 +1,7 @@
-import { runSubmissionPortContract } from '@setu/db-testing'
-import { createMemorySubmissionPort } from '@setu/db-memory'
-import { createSubmissionService } from '@setu/core'
-import { createFormsApi } from '@setu/api'
+import { runSubmissionPortContract } from '@qudito/db-testing'
+import { createMemorySubmissionPort } from '@qudito/db-memory'
+import { createSubmissionService } from '@qudito/core'
+import { createFormsApi } from '@qudito/api'
 import { createHttpSubmissionAdapter } from '../src/index'
 
 // Wire the http adapter's fetch straight at the in-memory app (no network).

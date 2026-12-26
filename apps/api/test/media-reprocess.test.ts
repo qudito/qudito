@@ -7,12 +7,12 @@ import type {
   MediaManifest,
   MediaSettings,
   StoragePort
-} from '@setu/core'
-import { manifestKey } from '@setu/core'
-import { createLocalStorage } from '@setu/storage-local'
-import { createSharpImageAdapter } from '@setu/image-sharp'
-import { makeTestPng } from '@setu/image-testing'
-import { createSqliteReprocessJobStore } from '@setu/db-sqlite'
+} from '@qudito/core'
+import { manifestKey } from '@qudito/core'
+import { createLocalStorage } from '@qudito/storage-local'
+import { createSharpImageAdapter } from '@qudito/image-sharp'
+import { makeTestPng } from '@qudito/image-testing'
+import { createSqliteReprocessJobStore } from '@qudito/db-sqlite'
 import { createUploadApi } from '../src/media'
 import { runReprocessJob } from '../src/reprocess-runner'
 

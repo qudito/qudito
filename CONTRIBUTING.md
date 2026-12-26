@@ -1,6 +1,6 @@
-# Contributing to Setu
+# Contributing to Qudito
 
-Thanks for your interest in contributing! Setu is free software under the
+Thanks for your interest in contributing! Qudito is free software under the
 [GNU Affero General Public License v3](LICENSE),
 and contributions are welcome.
 
@@ -13,7 +13,7 @@ and contributions are welcome.
 
 ## Developer Certificate of Origin (DCO)
 
-Setu accepts contributions under the **Developer Certificate of Origin** — a lightweight,
+Qudito accepts contributions under the **Developer Certificate of Origin** — a lightweight,
 sign-off-based alternative to a CLA. By signing off on a commit, you certify that you wrote the
 code (or otherwise have the right to submit it) under the project's AGPL-3.0-only license. The
 full text is

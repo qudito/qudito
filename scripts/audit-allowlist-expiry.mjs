@@ -355,7 +355,7 @@ export async function fetchAdvisory(id, opts = {}) {
   const doFetch = opts.fetch ?? fetch
   const headers = {
     Accept: 'application/vnd.github+json',
-    'User-Agent': 'setu-audit-allowlist-expiry'
+    'User-Agent': 'qudito-audit-allowlist-expiry'
   }
   if (opts.token) headers.Authorization = `Bearer ${opts.token}`
   let res

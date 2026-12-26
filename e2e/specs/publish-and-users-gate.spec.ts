@@ -67,7 +67,7 @@ const adminOrigin = 'http://localhost:5175'
 // No `editor-` prefix: chromium-only per playwright.config.ts's testMatch. These are HTTP-level
 // gates, not contenteditable surfaces, so the webkit-editor lane would add nothing.
 
-/** Frontmatter with NO `published: false` — which is exactly what makes it LIVE under Setu's
+/** Frontmatter with NO `published: false` — which is exactly what makes it LIVE under Qudito's
  *  publish semantics ("committed + `published !== false`", CLAUDE.md §1; there is no
  *  `status: draft` concept). `actionForChange` therefore derives `content.publish` for it. */
 function livePost(title: string): string {
@@ -103,7 +103,7 @@ test.describe('#810 the content.publish write gate is enforced server-side', () 
           path,
           content,
           message: `#810 e2e author publish attempt: ${title}`,
-          author: { name: 'E2E Author', email: 'author-e2e@setu.test' }
+          author: { name: 'E2E Author', email: 'author-e2e@qudito.test' }
         }
       })
 
@@ -153,7 +153,7 @@ test.describe('#810 the content.publish write gate is enforced server-side', () 
           path,
           content,
           message: `#810 e2e admin publish: ${title}`,
-          author: { name: 'E2E Admin', email: 'admin-e2e@setu.test' }
+          author: { name: 'E2E Admin', email: 'admin-e2e@qudito.test' }
         }
       })
 

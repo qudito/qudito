@@ -1,4 +1,4 @@
-import { TaxonomyError, type CategoryNode } from '@setu/core'
+import { TaxonomyError, type CategoryNode } from '@qudito/core'
 import {
   AlertDialog,
   AlertDialogContent,

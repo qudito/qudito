@@ -16,7 +16,7 @@ import { apiFetch } from '../lib/api-fetch'
 import { passwordField } from '../lib/password-policy'
 import { authClient } from './auth-client'
 
-const apiBase = import.meta.env.VITE_SETU_API ?? ''
+const apiBase = import.meta.env.VITE_QUDITO_API ?? ''
 
 const setupSchema = z
   .object({
@@ -160,7 +160,7 @@ export function SetupScreen() {
               />
             </svg>
           </span>
-          <CardTitle className="text-xl">Set up your Setu instance</CardTitle>
+          <CardTitle className="text-xl">Set up your Qudito instance</CardTitle>
           <CardDescription>
             Create the admin account to finish first-run setup.
           </CardDescription>

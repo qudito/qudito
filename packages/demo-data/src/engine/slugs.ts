@@ -3,7 +3,7 @@
  *  minted itself. Collisions (against the repo's existing entries and within
  *  the seed batch) are disambiguated with the pack post's stable id, keeping
  *  assignment deterministic across runs. */
-import { entrySlugify } from '@setu/core'
+import { entrySlugify } from '@qudito/core'
 
 /** Cap the slug base: real AIC titles run past OS filename limits (a 1000-post
  *  live seed hit ENAMETOOLONG on a 300+ char title, 2026-07-16). 80 chars keeps

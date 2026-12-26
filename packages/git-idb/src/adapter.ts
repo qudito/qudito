@@ -5,7 +5,7 @@ import type {
   CommitResult,
   DiffPathEntry,
   GitPort
-} from '@setu/core'
+} from '@qudito/core'
 
 // Deterministic 40-char hex digest (no Date.now/Math.random): 5 salted FNV-1a
 // passes. Distinct per commit because the persisted counter is mixed in.
@@ -28,7 +28,9 @@ function sha40(input: string): string {
  *  commit sha to its path→content-hash tree, which is what diffPaths compares).
  *  Behaviorally equivalent to git-memory (proven by runGitPortContract) but
  *  persistent across reloads. */
-export async function createIdbGitPort(dbName = 'setu-git'): Promise<GitPort> {
+export async function createIdbGitPort(
+  dbName = 'qudito-git'
+): Promise<GitPort> {
   // v2: adds the `snapshots` store for diffPaths. Pre-v2 databases have no
   // snapshots for their existing commits, so diffPaths against an old sha
   // throws "unknown commit sha" — callers fall back to a full rescan.

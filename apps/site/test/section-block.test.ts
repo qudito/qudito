@@ -15,7 +15,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 // exercises a soft/wide band with a nested callout, a full-bleed accent band, and a
 // background-image band through the real markdoc + theme pipeline. Own-build pattern
 // (mirrors hero-block.test.ts) because the background image needs a variant manifest in
-// SETU_MEDIA_DIR at build time.
+// QUDITO_MEDIA_DIR at build time.
 
 const appDir = fileURLToPath(new URL('..', import.meta.url))
 const page = (route: string): string =>
@@ -61,8 +61,8 @@ beforeAll(() => {
     stdio: 'inherit',
     env: {
       ...process.env,
-      SETU_MEDIA_DIR: mediaDir,
-      PUBLIC_SETU_MEDIA: 'https://cdn.example.test'
+      QUDITO_MEDIA_DIR: mediaDir,
+      PUBLIC_QUDITO_MEDIA: 'https://cdn.example.test'
     }
   })
   html = page('page/section-demo')

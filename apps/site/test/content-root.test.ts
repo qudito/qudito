@@ -5,13 +5,13 @@ import { afterEach, describe, expect, it } from 'vitest'
 import { contentRepoRoot } from '../src/lib/content-root'
 
 const withoutContentDir = <T>(fn: () => T): T => {
-  const prev = process.env.SETU_CONTENT_DIR
-  delete process.env.SETU_CONTENT_DIR
+  const prev = process.env.QUDITO_CONTENT_DIR
+  delete process.env.QUDITO_CONTENT_DIR
   try {
     return fn()
   } finally {
-    if (prev === undefined) delete process.env.SETU_CONTENT_DIR
-    else process.env.SETU_CONTENT_DIR = prev
+    if (prev === undefined) delete process.env.QUDITO_CONTENT_DIR
+    else process.env.QUDITO_CONTENT_DIR = prev
   }
 }
 
@@ -22,14 +22,14 @@ afterEach(() => {
 })
 
 describe('contentRepoRoot', () => {
-  it('returns the parent of SETU_CONTENT_DIR when set', () => {
-    const prev = process.env.SETU_CONTENT_DIR
-    process.env.SETU_CONTENT_DIR = join('/tmp', 'site-root', 'content')
+  it('returns the parent of QUDITO_CONTENT_DIR when set', () => {
+    const prev = process.env.QUDITO_CONTENT_DIR
+    process.env.QUDITO_CONTENT_DIR = join('/tmp', 'site-root', 'content')
     try {
       expect(contentRepoRoot()).toBe(join('/tmp', 'site-root'))
     } finally {
-      if (prev === undefined) delete process.env.SETU_CONTENT_DIR
-      else process.env.SETU_CONTENT_DIR = prev
+      if (prev === undefined) delete process.env.QUDITO_CONTENT_DIR
+      else process.env.QUDITO_CONTENT_DIR = prev
     }
   })
 

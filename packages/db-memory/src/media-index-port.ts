@@ -3,8 +3,8 @@ import type {
   MediaIndexMeta,
   MediaIndexPort,
   MediaIndexQuery
-} from '@setu/core'
-import { runMediaQuery } from '@setu/core'
+} from '@qudito/core'
+import { runMediaQuery } from '@qudito/core'
 
 export function createMemoryMediaIndexPort(): MediaIndexPort {
   const rows = new Map<string, MediaIndexRow>()

@@ -24,7 +24,7 @@ export function dismissCaretHint(): void {
  *  something that happened to the author's document, it lands in the corner away from
  *  where they are looking, and four of them stack up if a routine keystroke is pressed
  *  four times (`MAX_VISIBLE` in ui/notify.tsx). This reuses the editor's existing
- *  tippy + `theme: 'setu'` surface (the same one Tooltip.tsx and the shortcut hints
+ *  tippy + `theme: 'qudito'` surface (the same one Tooltip.tsx and the shortcut hints
  *  use), so it inherits the light/dark token pair and adds no new CSS.
  *
  *  Only one hint exists at a time; a second call replaces the first rather than
@@ -49,10 +49,10 @@ export function showCaretHint(editor: Editor, message: string): void {
     interactive: false,
     trigger: 'manual',
     placement: 'top',
-    // tippy's base CSS isn't loaded (codebase convention); the 'setu' theme styles the
+    // tippy's base CSS isn't loaded (codebase convention); the 'qudito' theme styles the
     // box but would leave the arrow element unstyled — so disable it (as Tooltip does).
     arrow: false,
-    theme: 'setu'
+    theme: 'qudito'
   })
   setTimeout(() => {
     el.textContent = message

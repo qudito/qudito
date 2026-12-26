@@ -3,8 +3,8 @@ import {
   DEFAULT_SETTINGS,
   EMAIL_TEMPLATE_MAX_BODY,
   parseSettings
-} from '@setu/core'
-import type { EmailSettings as EmailValues } from '@setu/core'
+} from '@qudito/core'
+import type { EmailSettings as EmailValues } from '@qudito/core'
 import { patchEmailGroup } from '../src/screens/settings/email-settings-patch'
 
 /**

@@ -1,10 +1,10 @@
 import { Extension, type Editor } from '@tiptap/core'
 import { Plugin, PluginKey } from '@tiptap/pm/state'
-import { matchProvider } from '@setu/core'
+import { matchProvider } from '@qudito/core'
 import { apiFetch } from '@/lib/api-fetch'
 
 export interface EmbedPasteOptions {
-  /** API base (VITE_SETU_API) for the resolve call. */
+  /** API base (VITE_QUDITO_API) for the resolve call. */
   apiBase: string
 }
 

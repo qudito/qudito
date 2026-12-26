@@ -77,11 +77,11 @@ export interface IdentitySettings {
 export interface EmailSettings {
   /** Outbound sender address for every email this instance sends (password reset,
    *  form notifications, test sends). Empty string = not set; the server then falls
-   *  back to the SETU_FORMS_NOTIFY_FROM env var (settings win over env — the
+   *  back to the QUDITO_FORMS_NOTIFY_FROM env var (settings win over env — the
    *  precedence is implemented where the two meet in apps/api/src/server.ts). */
   fromAddress: string
   /** #890: which transport the admin chose in Settings → Email. Empty string = not
-   *  chosen here, so the server falls back to the SETU_EMAIL_ADAPTER env var — which
+   *  chosen here, so the server falls back to the QUDITO_EMAIL_ADAPTER env var — which
    *  is why an existing deployment that never opens the screen is unchanged. Choosing
    *  a transport is configuration, not a credential: Resend/SMTP secrets stay env-only
    *  and never enter this Git-committed file. Whether the chosen transport is USABLE is

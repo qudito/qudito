@@ -61,7 +61,7 @@ export function validatePermalinkPattern(pattern: string): string[] {
   return issues
 }
 
-/** Zod schema for a permalink pattern (setu.config validation — fails loud). */
+/** Zod schema for a permalink pattern (qudito.config validation — fails loud). */
 export const permalinkPatternSchema = z.string().superRefine((value, ctx) => {
   for (const message of validatePermalinkPattern(value)) {
     ctx.addIssue({ code: z.ZodIssueCode.custom, message })

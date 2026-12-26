@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, afterEach } from 'vitest'
 import { renderHook, act, waitFor } from '@testing-library/react'
 import type { ReactNode } from 'react'
-import type { DeployStatus } from '@setu/core'
+import type { DeployStatus } from '@qudito/core'
 import { DeployProvider, useDeploy } from '../src/deploy/deploy'
 import { DeployOutcomeUnknownError } from '../src/deploy/deploy-errors'
 
@@ -200,7 +200,7 @@ describe('DeployProvider (server-backed, #208/#209)', () => {
   it("rebuild() rejects with the failed job's named reason, not a generic failure (#1183)", async () => {
     vi.useFakeTimers()
     const reason =
-      "SETU_SITE_URL is not set, and the site build needs it. Set it in the API server's environment … (build exited with code 1)"
+      "QUDITO_SITE_URL is not set, and the site build needs it. Set it in the API server's environment … (build exited with code 1)"
     vi.stubGlobal(
       'fetch',
       vi.fn(async (input: string | URL) =>

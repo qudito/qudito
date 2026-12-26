@@ -5,7 +5,7 @@ import { normalize, sep } from 'node:path'
  *
  *  A single linear scan rather than an anchored `[\/\\]+$` regex: the anchored quantifier
  *  form is polynomial because the engine re-tries it from every start position (#340), and
- *  `dir` is operator-supplied (`SETU_MEDIA_DIR`).
+ *  `dir` is operator-supplied (`QUDITO_MEDIA_DIR`).
  *
  *  Deliberately NOT shared with the `baseUrl` trim in `./index.ts`, which must stay `/`-only:
  *  a backslash is a legal, meaningful character in a URL path. */
@@ -24,7 +24,7 @@ function stripTrailingSeparators(s: string, separator: string): string {
  *
  *  `normalize()` keeps a trailing separator, which made `root + sep` end in `//` so every
  *  key failed containment and was reported as a path traversal — total media failure from
- *  `SETU_MEDIA_DIR=/var/media/` (#896). What this function adds over that first fix is the
+ *  `QUDITO_MEDIA_DIR=/var/media/` (#896). What this function adds over that first fix is the
  *  WIN32 separator: stripping `/` alone left a trailing `C:\media\` in place (#914).
  *
  *  The `stripped === ''` arm is INTENDED as a floor — an empty root would make every path

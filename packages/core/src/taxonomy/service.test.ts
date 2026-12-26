@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest'
-import { createMemoryGitPort } from '@setu/git-memory'
+import { createMemoryGitPort } from '@qudito/git-memory'
 import { createTaxonomyService, TAXONOMY_PATH } from './service'
 import { parseCategories } from './parse'
 
-const author = { name: 'Test', email: 'test@setu.dev' }
+const author = { name: 'Test', email: 'test@qudito.com' }
 
 describe('TaxonomyService', () => {
   it('reads [] when the file is absent', async () => {

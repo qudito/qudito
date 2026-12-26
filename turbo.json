@@ -8,7 +8,7 @@
   "agentGuidance": false,
 
   // ---------------------------------------------------------------------------------
-  // Setu / turbo.json — task graph for the pnpm workspace (apps/* + packages/*).
+  // Qudito / turbo.json — task graph for the pnpm workspace (apps/* + packages/*).
   // e2e/ (Playwright, root-level) is NOT a workspace package and is intentionally untouched
   // by this graph — it never appears in `tasks` and turbo never schedules it.
   //
@@ -31,27 +31,27 @@
   // #310): pnpm tolerates devDependency cycles; turbo's task DAG does not. `turbo run
   // --dry-run=json` reports it honestly as ONE connected 7-package cyclic component, not
   // two separate 2-node cycles:
-  //   @setu/git-testing -> @setu/git-memory -> @setu/db-testing -> @setu/db-memory
-  //     -> @setu/core -> @setu/git-http -> @setu/api -> (devDep->) @setu/git-http
-  // (also: @setu/api -> (devDep->) @setu/db-testing / @setu/git-testing via git-http's and
+  //   @qudito/git-testing -> @qudito/git-memory -> @qudito/db-testing -> @qudito/db-memory
+  //     -> @qudito/core -> @qudito/git-http -> @qudito/api -> (devDep->) @qudito/git-http
+  // (also: @qudito/api -> (devDep->) @qudito/db-testing / @qudito/git-testing via git-http's and
   // core's dev-time fixtures — same component, not a second independent cycle). The two
-  // real dep-> back-edges that close the loop are @setu/db-memory/@setu/git-memory -> core
-  // and @setu/api -> git-http; everything else in the component is devDep-only.
+  // real dep-> back-edges that close the loop are @qudito/db-memory/@qudito/git-memory -> core
+  // and @qudito/api -> git-http; everything else in the component is devDep-only.
   // `^typecheck`/`^test` expands over ALL dependency fields (dep + devDep), so a blanket
   // topological edge on any node inside this component makes turbo refuse the graph
-  // ("Cyclic dependency detected"). Fix applied here: @setu/core has ZERO real (non-
+  // ("Cyclic dependency detected"). Fix applied here: @qudito/core has ZERO real (non-
   // cyclic) workspace deps, so it gets no `^` edge at all — its typecheck/test tasks
   // depend on nothing upstream, which is honest (nothing it needs is upstream of it).
-  // @setu/git-http's one real dep (@setu/core) is named explicitly via `package#task`
-  // instead of `^`, which sidesteps expanding into the devDep-only @setu/api/git-testing
+  // @qudito/git-http's one real dep (@qudito/core) is named explicitly via `package#task`
+  // instead of `^`, which sidesteps expanding into the devDep-only @qudito/api/git-testing
   // back-edges. core#test's fixtures DO really import db-memory/git-memory source
   // (verified: grep hits in packages/core/{src,test}/**/*.test.ts), and git-http#test
-  // genuinely imports @setu/git-testing (verified: packages/git-http/test/contract.test.ts)
+  // genuinely imports @qudito/git-testing (verified: packages/git-http/test/contract.test.ts)
   // — both covered by explicit `inputs` globs below (hash-honest) rather than `dependsOn`
   // (which would recreate the cycle). Root-caused but NOT fixed here (out of scope for T1:
   // adopt turbo without changing package architecture) — #310 tracks decoupling core's
   // dev-time test fixtures from db-memory/git-memory, and git-http's contract test from a
-  // live @setu/api, which would collapse this whole component and let every task here go
+  // live @qudito/api, which would collapse this whole component and let every task here go
   // back to plain `^typecheck`/`^test`.
   // ---------------------------------------------------------------------------------
 
@@ -109,11 +109,11 @@
       "outputs": []
     },
 
-    // @setu/site#typecheck runs gen-blocks + gen-relations + astro sync + tsc (self-
+    // @qudito/site#typecheck runs gen-blocks + gen-relations + astro sync + tsc (self-
     // contained per #217 — see apps/site/package.json). Its real inputs reach OUTSIDE
-    // apps/site: repo-root blocks/**, content/** (gen-relations walks SETU_CONTENT_DIR,
+    // apps/site: repo-root blocks/**, content/** (gen-relations walks QUDITO_CONTENT_DIR,
     // default repo-root content/), the two generator scripts, and its own source +
-    // workspace deps (@setu/blocks, @setu/core, @setu/image-astro, @setu/theme-default —
+    // workspace deps (@qudito/blocks, @qudito/core, @qudito/image-astro, @qudito/theme-default —
     // covered by ^typecheck via those packages' own typecheck tasks). $TURBO_DEFAULT$
     // keeps the package's own default inputs (src/**, package.json, tsconfig, etc.)
     // in addition to the extra external globs.
@@ -128,9 +128,9 @@
     // start covering it the day one is committed, and covers nothing until then. url-map.json
     // and redirects.json ARE tracked, and their kill-shots are in the #809 PR.
     // `env` (#818): scripts/gen-relations.mjs:22 and gen-redirects.mjs read
-    // `process.env.SETU_CONTENT_DIR ?? path.join(ROOT, 'content')`. When it is set they walk an
+    // `process.env.QUDITO_CONTENT_DIR ?? path.join(ROOT, 'content')`. When it is set they walk an
     // ENTIRELY DIFFERENT content tree than the `../../content/**` glob above hashes — and the
-    // root `dev` script exports it (`SETU_CONTENT_DIR=$PWD/.content-sandbox/dev/content`), so it
+    // root `dev` script exports it (`QUDITO_CONTENT_DIR=$PWD/.content-sandbox/dev/content`), so it
     // is routinely set in a developer's shell. turbo 2 defaults to strict env mode, which strips
     // undeclared variables from the task's environment, while `pnpm -r typecheck` inherits them:
     // that is how `pnpm typecheck` and `pnpm typecheck:turbo`, presented as interchangeable in
@@ -139,15 +139,15 @@
     // Expect a one-time full cache miss for anyone who has it set — correct, not a regression.
     // dev-allowed-hosts.mjs / dev-port.mjs (#1197 gap 3): astro.config.mjs imports both, and it
     // is loaded by `astro sync`/`astro build` and sits in tsc's program (allowJs, `**/*`), so
-    // all four @setu/site tasks list them. Per-task, NOT globalDependencies: only the tasks that
+    // all four @qudito/site tasks list them. Per-task, NOT globalDependencies: only the tasks that
     // load a config importing them should miss, not every cache in the repo. The same applies
-    // to dev-lanes.mjs on @setu/api#test. Enforced by scripts/turbo-inputs.test.mjs.
+    // to dev-lanes.mjs on @qudito/api#test. Enforced by scripts/turbo-inputs.test.mjs.
     // atomic-write.mjs (#1207): every generator above writes its output through it, so it is
     // part of each generator and is listed wherever they are — enforced by
     // scripts/atomic-write.test.mjs.
-    "@setu/site#typecheck": {
+    "@qudito/site#typecheck": {
       "dependsOn": ["^typecheck"],
-      "env": ["SETU_CONTENT_DIR"],
+      "env": ["QUDITO_CONTENT_DIR"],
       "inputs": [
         "$TURBO_DEFAULT$",
         "../../blocks/**",
@@ -166,16 +166,16 @@
       "outputs": []
     },
 
-    // @setu/core has NO real (non-cyclic) workspace package deps — its only dependencies
+    // @qudito/core has NO real (non-cyclic) workspace package deps — its only dependencies
     // are external npm packages (markdoc, jiti, js-yaml, zod). db-memory/git-memory are
     // devDependencies used purely as core's own test fixtures, and they depend BACK on
     // core, so a topological ^typecheck edge here would be cyclic (see header).
     // #1197 gap 2: packages/core/tsconfig.json has `"include": ["src", "test"]`, so tsc
     // compiles core's tests — which import db-memory/git-memory SOURCE — and type-checks it.
-    // Same RULE as @setu/git-http#typecheck below: a package whose tsconfig covers `test`
+    // Same RULE as @qudito/git-http#typecheck below: a package whose tsconfig covers `test`
     // takes its #test cross-package source globs on #typecheck (and #lint) too. Enforced by
     // scripts/turbo-inputs.test.mjs.
-    "@setu/core#typecheck": {
+    "@qudito/core#typecheck": {
       "inputs": [
         "$TURBO_DEFAULT$",
         "../db-memory/src/**",
@@ -193,7 +193,7 @@
     // rules read a dependency's source, so without the edge, editing packages/core would replay
     // apps/site's cached lint pass. And for the same reason as typecheck, the three packages
     // inside the #310 cycle need explicit edges instead of `^` — the overrides below mirror
-    // @setu/core#typecheck, @setu/git-http#typecheck and @setu/api#typecheck one for one.
+    // @qudito/core#typecheck, @qudito/git-http#typecheck and @qudito/api#typecheck one for one.
     // CAVEAT, stated because it is not obvious: this task graph does NOT cover the root-level
     // surfaces (scripts/*.mjs, e2e/**, blocks/*/block.ts, root *.mjs, vitest.shared.ts) — no
     // workspace package owns them. `pnpm lint:root` is what lints those, and `pnpm lint:turbo`
@@ -208,9 +208,9 @@
       "dependsOn": ["^lint"],
       "outputs": []
     },
-    // No `^lint` edge — cyclic, exactly as for @setu/core#typecheck above. Same input globs
+    // No `^lint` edge — cyclic, exactly as for @qudito/core#typecheck above. Same input globs
     // too (#1197 gap 2): type-aware lint builds the same `src` + `test` program tsc does.
-    "@setu/core#lint": {
+    "@qudito/core#lint": {
       "inputs": [
         "$TURBO_DEFAULT$",
         "../db-memory/src/**",
@@ -218,11 +218,11 @@
       ],
       "outputs": []
     },
-    // Explicit acyclic edge to @setu/core, mirroring @setu/git-http#typecheck. Same input
+    // Explicit acyclic edge to @qudito/core, mirroring @qudito/git-http#typecheck. Same input
     // globs too: packages/git-http/tsconfig.json includes `test`, and the contract test
     // imports apps/api, git-testing and git-memory source, so type-aware lint reads them.
-    "@setu/git-http#lint": {
-      "dependsOn": ["@setu/core#lint"],
+    "@qudito/git-http#lint": {
+      "dependsOn": ["@qudito/core#lint"],
       "inputs": [
         "$TURBO_DEFAULT$",
         "../../apps/api/src/**",
@@ -231,33 +231,33 @@
       ],
       "outputs": []
     },
-    // Hand-maintained for the same cycle reason as @setu/api#typecheck — and kept honest by
+    // Hand-maintained for the same cycle reason as @qudito/api#typecheck — and kept honest by
     // the same guard: scripts/turbo-api-deps.test.mjs now asserts this list too.
-    "@setu/api#lint": {
+    "@qudito/api#lint": {
       "dependsOn": [
-        "@setu/core#lint",
-        "@setu/auth#lint",
-        "@setu/demo-data#lint",
-        "@setu/git-http#lint",
-        "@setu/db-memory#lint",
-        "@setu/db-sqlite#lint",
-        "@setu/email-console#lint",
-        "@setu/email-resend#lint",
-        "@setu/email-smtp#lint",
-        "@setu/git-local#lint",
-        "@setu/git-memory#lint",
-        "@setu/captcha-recaptcha#lint",
-        "@setu/captcha-turnstile#lint",
-        "@setu/image-sharp#lint",
-        "@setu/image-testing#lint",
-        "@setu/storage-local#lint"
+        "@qudito/core#lint",
+        "@qudito/auth#lint",
+        "@qudito/demo-data#lint",
+        "@qudito/git-http#lint",
+        "@qudito/db-memory#lint",
+        "@qudito/db-sqlite#lint",
+        "@qudito/email-console#lint",
+        "@qudito/email-resend#lint",
+        "@qudito/email-smtp#lint",
+        "@qudito/git-local#lint",
+        "@qudito/git-memory#lint",
+        "@qudito/captcha-recaptcha#lint",
+        "@qudito/captcha-turnstile#lint",
+        "@qudito/image-sharp#lint",
+        "@qudito/image-testing#lint",
+        "@qudito/storage-local#lint"
       ],
       "outputs": []
     },
     // admin's lint reads the repo-root blocks/** it glob-imports, same as #test/#build, and
     // (#1197 gap 3) the two dev scripts vite.config.ts imports — that file is type-aware-linted
     // via allowDefaultProject (eslint.config.mjs), so their shapes reach its lint result.
-    "@setu/admin#lint": {
+    "@qudito/admin#lint": {
       "dependsOn": ["^lint"],
       "inputs": [
         "$TURBO_DEFAULT$",
@@ -269,14 +269,14 @@
     },
     // site's type-aware lint resolves the same generated surface its typecheck does (astro
     // sync types, gen-blocks output), so it takes the same external inputs and the same
-    // SETU_CONTENT_DIR declaration.
-    // `@setu/site#typecheck` edge (#1197 gap 6): this task's script runs gen-blocks +
+    // QUDITO_CONTENT_DIR declaration.
+    // `@qudito/site#typecheck` edge (#1197 gap 6): this task's script runs gen-blocks +
     // gen-relations + `astro sync` — the same generators #typecheck runs, REWRITING the same
     // files. With only `^lint`, `turbo run typecheck test lint` (the CI invocation) started both
     // at once, each truncating files the other was reading. Ordering them removes that race.
-    "@setu/site#lint": {
-      "dependsOn": ["^lint", "@setu/site#typecheck"],
-      "env": ["SETU_CONTENT_DIR"],
+    "@qudito/site#lint": {
+      "dependsOn": ["^lint", "@qudito/site#typecheck"],
+      "env": ["QUDITO_CONTENT_DIR"],
       "inputs": [
         "$TURBO_DEFAULT$",
         "../../blocks/**",
@@ -301,19 +301,19 @@
       "outputs": []
     },
 
-    // @setu/email-smtp#test (#1202): same graph as the generic `test` task, plus one env var.
-    // SETU_TEST_MAILPIT=1 tells packages/email-smtp/test/mailpit-live.test.ts that CI's Mailpit
+    // @qudito/email-smtp#test (#1202): same graph as the generic `test` task, plus one env var.
+    // QUDITO_TEST_MAILPIT=1 tells packages/email-smtp/test/mailpit-live.test.ts that CI's Mailpit
     // service container is listening, so the live SMTP round-trip runs (and fails if Mailpit is
     // unreachable) instead of skipping. Declared in `env`, not passThroughEnv: turbo 2's strict
     // env mode would otherwise strip it, and folding its value into the hash keeps a local run
     // that skipped the live test from being replayed as a CI pass that ran it.
-    "@setu/email-smtp#test": {
+    "@qudito/email-smtp#test": {
       "dependsOn": ["^test"],
-      "env": ["SETU_TEST_MAILPIT"],
+      "env": ["QUDITO_TEST_MAILPIT"],
       "outputs": []
     },
 
-    // @setu/admin#test (#293) runs TWO vitest projects via vitest.config.ts (`test.projects`,
+    // @qudito/admin#test (#293) runs TWO vitest projects via vitest.config.ts (`test.projects`,
     // migrated off the deprecated vitest.workspace.ts in #818): the existing
     // jsdom suite (vite.config.ts) plus a real-chromium component-test project
     // (vitest.browser.config.ts, apps/admin/test-browser/**) via the playwright provider.
@@ -325,14 +325,14 @@
     // deny it (#809 gap 6): a cache hit here DOES skip launching chromium. That is intended.
     // The override below exists for a different reason (#809 gap 3): apps/admin/src/blocks/
     // registry.ts glob-imports `../../../../blocks/*/block.ts`, so repo-root blocks/** is a
-    // real source input to admin's tests, exactly as it already is for every @setu/site task.
+    // real source input to admin's tests, exactly as it already is for every @qudito/site task.
     // Without it, editing a block contract cache-hits admin's suite.
     // #1197 gap 3: the jsdom project IS vite.config.ts, which imports two repo scripts
     // (dev-allowed-hosts.mjs, dev-port.mjs) at config-load time. #1197 gap 4:
     // test/block-registry.test.ts reads apps/site/src/preview/preview.astro to assert every
     // block has a preview renderer — a sibling app's file no $TURBO_DEFAULT$ here reaches.
     // Both enforced by scripts/turbo-inputs.test.mjs, which scans for such reads.
-    "@setu/admin#test": {
+    "@qudito/admin#test": {
       "dependsOn": ["^test"],
       "inputs": [
         "$TURBO_DEFAULT$",
@@ -347,13 +347,13 @@
     // #1197 gap 1: test/token-contract.test.ts (the 19-token guard) walks repo-root blocks/**
     // for the folder blocks' inline <style> CSS. Without this, a token violation in a block
     // folder cache-hits the very test that exists to fail on it.
-    "@setu/blocks#test": {
+    "@qudito/blocks#test": {
       "dependsOn": ["^test"],
       "inputs": ["$TURBO_DEFAULT$", "../../blocks/**"],
       "outputs": []
     },
 
-    // Same cycle reasoning as @setu/core#typecheck: no topological `^test` edge (would
+    // Same cycle reasoning as @qudito/core#typecheck: no topological `^test` edge (would
     // be cyclic through db-memory/git-memory). UNLIKE typecheck, core's tests genuinely
     // import db-memory/git-memory SOURCE as fixtures (verified via grep in
     // packages/core/{src,test}/**/*.test.ts — e.g. bulk-service.test.ts, taxonomy/
@@ -363,7 +363,7 @@
     // table from the repo-root blocks/ folders, so adding a block must re-run it.
     // `../../content/**` (#1252): the same test round-trips the demo pages under content/, so
     // editing one must re-run it (enforced by scripts/turbo-inputs.test.mjs).
-    "@setu/core#test": {
+    "@qudito/core#test": {
       "inputs": [
         "$TURBO_DEFAULT$",
         "../../blocks/**",
@@ -374,17 +374,17 @@
       "outputs": []
     },
 
-    // @setu/git-http's one REAL dependency is @setu/core (dependencies, not devDependencies).
-    // @setu/api is a devDependency used only by git-http's own contract test (verified:
-    // packages/git-http/test/contract.test.ts imports @setu/api) and api depends back on
+    // @qudito/git-http's one REAL dependency is @qudito/core (dependencies, not devDependencies).
+    // @qudito/api is a devDependency used only by git-http's own contract test (verified:
+    // packages/git-http/test/contract.test.ts imports @qudito/api) and api depends back on
     // git-http for real — a topological ^typecheck/^test edge would re-enter that cycle.
     // Named explicitly instead of `^`, which only pulls in the real, acyclic dependency.
     // RULE (#809 gap 4): packages/git-http/tsconfig.json has `"include": ["src", "test"]`, so
     // tsc compiles the contract test too and reads the same three siblings the test imports.
     // Any package whose tsconfig `include` covers `test` needs its #typecheck inputs to match
     // its #test inputs — otherwise typecheck cache-hits across a sibling's source change.
-    "@setu/git-http#typecheck": {
-      "dependsOn": ["@setu/core#typecheck"],
+    "@qudito/git-http#typecheck": {
+      "dependsOn": ["@qudito/core#typecheck"],
       "inputs": [
         "$TURBO_DEFAULT$",
         "../../apps/api/src/**",
@@ -393,16 +393,16 @@
       ],
       "outputs": []
     },
-    // git-http's contract test ALSO imports @setu/git-testing (runGitPortContract — verified:
+    // git-http's contract test ALSO imports @qudito/git-testing (runGitPortContract — verified:
     // packages/git-http/test/contract.test.ts) — a real devDependency, and part of the same
     // cyclic component as api (git-testing -> git-memory -> core, and core -> ... -> git-http
     // -> api -> git-http), so it's covered the same way as core#test's db-memory/git-memory
     // fixtures: explicit `inputs`, not `dependsOn` (which would recreate the cycle). Without
     // this glob, editing git-testing's source would NOT bust this task's cache — a false green.
-    // @setu/git-memory is covered the same way (#809 gap 4): the contract test imports it as the
+    // @qudito/git-memory is covered the same way (#809 gap 4): the contract test imports it as the
     // concrete GitPort the suite actually drives, so its source is a real input to this task.
-    "@setu/git-http#test": {
-      "dependsOn": ["@setu/core#test"],
+    "@qudito/git-http#test": {
+      "dependsOn": ["@qudito/core#test"],
       "inputs": [
         "$TURBO_DEFAULT$",
         "../../apps/api/src/**",
@@ -412,65 +412,65 @@
       "outputs": []
     },
 
-    // @setu/api's one cyclic partner is @setu/git-http (devDependency on each side,
+    // @qudito/api's one cyclic partner is @qudito/git-http (devDependency on each side,
     // git-http -> api is real via dependencies). ^typecheck/^test would recreate the
     // same cycle from api's side, so api's edge to git-http is also named explicitly
     // instead of `^`. api's other workspace deps (db-memory, db-sqlite, email-*,
     // captcha-*, image-sharp, storage-local, git-memory, image-testing) are acyclic and
     // still covered — replacing `^` here loses their auto-discovery, so they're listed
     // explicitly too (surveyed from apps/api/package.json's dependencies/devDependencies).
-    // @setu/db-testing and @setu/git-testing are NOT api dependencies (grep confirms
+    // @qudito/db-testing and @qudito/git-testing are NOT api dependencies (grep confirms
     // apps/api/package.json has neither, and apps/api/{src,test}/**/*.ts imports neither)
     // — they were fabricated in an earlier draft of this file and are deliberately absent.
-    // Because this list is hand-maintained it drifts silently: @setu/auth and @setu/demo-data
+    // Because this list is hand-maintained it drifts silently: @qudito/auth and @qudito/demo-data
     // were missing until #809, so editing packages/auth replayed api's cached tests without
     // ever running against the change. scripts/turbo-api-deps.test.mjs (`pnpm test:scripts`)
     // now asserts both lists below cover every `workspace:*` dep in apps/api/package.json —
     // that test, not this comment, is what keeps the claim true.
-    "@setu/api#typecheck": {
+    "@qudito/api#typecheck": {
       "dependsOn": [
-        "@setu/core#typecheck",
-        "@setu/auth#typecheck",
-        "@setu/demo-data#typecheck",
-        "@setu/git-http#typecheck",
-        "@setu/db-memory#typecheck",
-        "@setu/db-sqlite#typecheck",
-        "@setu/email-console#typecheck",
-        "@setu/email-resend#typecheck",
-        "@setu/email-smtp#typecheck",
-        "@setu/git-local#typecheck",
-        "@setu/git-memory#typecheck",
-        "@setu/captcha-recaptcha#typecheck",
-        "@setu/captcha-turnstile#typecheck",
-        "@setu/image-sharp#typecheck",
-        "@setu/image-testing#typecheck",
-        "@setu/storage-local#typecheck"
+        "@qudito/core#typecheck",
+        "@qudito/auth#typecheck",
+        "@qudito/demo-data#typecheck",
+        "@qudito/git-http#typecheck",
+        "@qudito/db-memory#typecheck",
+        "@qudito/db-sqlite#typecheck",
+        "@qudito/email-console#typecheck",
+        "@qudito/email-resend#typecheck",
+        "@qudito/email-smtp#typecheck",
+        "@qudito/git-local#typecheck",
+        "@qudito/git-memory#typecheck",
+        "@qudito/captcha-recaptcha#typecheck",
+        "@qudito/captcha-turnstile#typecheck",
+        "@qudito/image-sharp#typecheck",
+        "@qudito/image-testing#typecheck",
+        "@qudito/storage-local#typecheck"
       ],
       "outputs": []
     },
-    "@setu/api#test": {
+    "@qudito/api#test": {
       "dependsOn": [
-        "@setu/core#test",
-        "@setu/auth#test",
-        "@setu/demo-data#test",
-        "@setu/git-http#test",
-        "@setu/db-memory#test",
-        "@setu/db-sqlite#test",
-        "@setu/email-console#test",
-        "@setu/email-resend#test",
-        "@setu/email-smtp#test",
-        "@setu/git-local#test",
-        "@setu/git-memory#test",
-        "@setu/captcha-recaptcha#test",
-        "@setu/captcha-turnstile#test",
-        "@setu/image-sharp#test",
-        "@setu/image-testing#test",
-        "@setu/storage-local#test"
+        "@qudito/core#test",
+        "@qudito/auth#test",
+        "@qudito/demo-data#test",
+        "@qudito/git-http#test",
+        "@qudito/db-memory#test",
+        "@qudito/db-sqlite#test",
+        "@qudito/email-console#test",
+        "@qudito/email-resend#test",
+        "@qudito/email-smtp#test",
+        "@qudito/git-local#test",
+        "@qudito/git-memory#test",
+        "@qudito/captcha-recaptcha#test",
+        "@qudito/captcha-turnstile#test",
+        "@qudito/image-sharp#test",
+        "@qudito/image-testing#test",
+        "@qudito/storage-local#test"
       ],
       // #1197 gap 3: test/media-dir-parity.test.ts (#1161) dynamic-imports
       // scripts/dev-lanes.mjs — the half of the parity it guards that lives outside apps/api.
       // test/build-failure.test.ts likewise imports apps/site's require-site-url.mjs (found by
-      // the #1197 scan, not in the original list). apps/api does not depend on @setu/site, so
+      // the #1197 scan, not in the original list). apps/api does not depend on @qudito/site, so
       // no dependsOn edge folds that file in. test/astro-dev-lock-parity.test.ts (#1200) likewise
       // dynamic-imports scripts/astro-dev-lock.mjs. Enforced by scripts/turbo-inputs.test.mjs.
       "inputs": [
@@ -482,7 +482,7 @@
       "outputs": []
     },
 
-    // @setu/site#test (vitest) runs a REAL `pnpm build` (prebuild codegen + `astro
+    // @qudito/site#test (vitest) runs a REAL `pnpm build` (prebuild codegen + `astro
     // build`) inside beforeAll (test/theme-options.test.ts, test/a11y.test.ts; several
     // suites share the one dist/ — vitest.config.ts sets fileParallelism:false on
     // purpose, do not parallelize this task's internals). That means test's honest
@@ -498,11 +498,11 @@
     // DELIBERATE, EYES-OPEN CAVEAT: gen-redirects.mjs *writes* url-map.json and redirects.json,
     // so a green run can move its own next-run hash (one extra miss, then it settles). That is
     // the honest trade — the alternative is a build that cache-hits across a redirect change.
-    // `env`: same SETU_CONTENT_DIR reasoning as @setu/site#typecheck above — this task runs the
+    // `env`: same QUDITO_CONTENT_DIR reasoning as @qudito/site#typecheck above — this task runs the
     // same three generators inside a real `astro build`.
-    "@setu/site#test": {
-      "dependsOn": ["^test", "@setu/site#typecheck"],
-      "env": ["SETU_CONTENT_DIR"],
+    "@qudito/site#test": {
+      "dependsOn": ["^test", "@qudito/site#typecheck"],
+      "env": ["QUDITO_CONTENT_DIR"],
       "inputs": [
         "$TURBO_DEFAULT$",
         "../../blocks/**",
@@ -523,7 +523,7 @@
     },
 
     // ---- build ------------------------------------------------------------------------
-    // Only @setu/admin (vite build) and @setu/site (astro build) declare a `build` script.
+    // Only @qudito/admin (vite build) and @qudito/site (astro build) declare a `build` script.
     // No other package's typecheck/test/build reads apps/admin's or apps/site's build
     // output (dist/ is a deploy artifact, not consumed by any workspace package's module
     // graph) — so `build` stays a graph leaf with no dependents wired to it. Declared
@@ -533,7 +533,7 @@
     // directory is an input here too — otherwise turbo can restore a dist/** built against the
     // PREVIOUS block contracts and hand it straight to a deploy.
     // Plus (#1197 gap 3) the two repo scripts vite.config.ts imports while loading the build.
-    "@setu/admin#build": {
+    "@qudito/admin#build": {
       "dependsOn": ["^typecheck"],
       "inputs": [
         "$TURBO_DEFAULT$",
@@ -545,24 +545,24 @@
     },
     // site#build's inputs mirror site#test's (same prebuild, same three generators, same
     // repo-root JSON siblings — see the #809 gap-5 note above site#test, caveat included).
-    // `env`: same SETU_CONTENT_DIR reasoning as @setu/site#typecheck above — the prebuild
-    // generators pick the content tree this build reads. SETU_SITE_URL (#1118) is the origin
+    // `env`: same QUDITO_CONTENT_DIR reasoning as @qudito/site#typecheck above — the prebuild
+    // generators pick the content tree this build reads. QUDITO_SITE_URL (#1118) is the origin
     // every absolute URL in dist/ is built from, and `astro build` refuses to run without it:
     // strict env mode would otherwise strip it (failing every `turbo run build`) and leave it out
     // of the hash (a cache hit across a site-URL change would restore another origin's dist/).
-    // SETU_MEDIA_DIR / SETU_ARCHIVE_PER_PAGE (#1197 gap 5): the media-manifest integration and
-    // @setu/image-astro read the former to find srcset manifests; the archive routes read the
+    // QUDITO_MEDIA_DIR / QUDITO_ARCHIVE_PER_PAGE (#1197 gap 5): the media-manifest integration and
+    // @qudito/image-astro read the former to find srcset manifests; the archive routes read the
     // latter for page size. Both change dist/, so strict env mode must neither strip nor ignore them.
-    // SETU_TEST_THEME / VITEST (#1294): astro.config.mjs builds through a fixture theme when both
+    // QUDITO_TEST_THEME / VITEST (#1294): astro.config.mjs builds through a fixture theme when both
     // are set (the render-smoke's seam), which changes dist/ entirely.
-    "@setu/site#build": {
+    "@qudito/site#build": {
       "dependsOn": ["^typecheck"],
       "env": [
-        "SETU_CONTENT_DIR",
-        "SETU_SITE_URL",
-        "SETU_MEDIA_DIR",
-        "SETU_ARCHIVE_PER_PAGE",
-        "SETU_TEST_THEME",
+        "QUDITO_CONTENT_DIR",
+        "QUDITO_SITE_URL",
+        "QUDITO_MEDIA_DIR",
+        "QUDITO_ARCHIVE_PER_PAGE",
+        "QUDITO_TEST_THEME",
         "VITEST"
       ],
       "inputs": [

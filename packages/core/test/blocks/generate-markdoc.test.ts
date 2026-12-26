@@ -54,11 +54,11 @@ describe('generateMarkdocTagsInclude', () => {
     const reg = buildRegistry([
       {
         tag: 'button',
-        component: '@setu/blocks/button.astro',
+        component: '@qudito/blocks/button.astro',
         contract: { props: z.object({ href: z.string() }) }
       }
     ])
     const out = generateMarkdocTagsInclude(reg)
-    expect(out).toContain("render: component('@setu/blocks/button.astro')")
+    expect(out).toContain("render: component('@qudito/blocks/button.astro')")
   })
 })

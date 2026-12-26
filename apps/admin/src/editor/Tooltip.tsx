@@ -19,10 +19,10 @@ export function Tooltip({
     const inst = tippy(el, {
       content,
       trigger: 'mouseenter focus',
-      theme: 'setu',
+      theme: 'qudito',
       delay: [150, 0],
       placement: 'top',
-      // tippy's base CSS isn't loaded (by codebase convention); the 'setu' theme
+      // tippy's base CSS isn't loaded (by codebase convention); the 'qudito' theme
       // styles the box, but the arrow element would be unstyled — so disable it.
       arrow: false
     })

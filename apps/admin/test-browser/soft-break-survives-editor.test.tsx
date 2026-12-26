@@ -3,8 +3,8 @@ import { render, cleanup } from '@testing-library/react'
 import { useEditor, EditorContent } from '@tiptap/react'
 import StarterKit from '@tiptap/starter-kit'
 import type { Editor, JSONContent } from '@tiptap/core'
-import { markdocToTiptap, tiptapToMarkdoc } from '@setu/core'
-import type { TiptapDoc } from '@setu/core'
+import { markdocToTiptap, tiptapToMarkdoc } from '@qudito/core'
+import type { TiptapDoc } from '@qudito/core'
 
 // ---------------------------------------------------------------------------------
 // #667. The serializer round-trip is proven in packages/core, but the fix only holds

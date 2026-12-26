@@ -1,9 +1,9 @@
 ---
 name: uat
-description: Use when about to claim a Setu change works, is fixed, or is done; before opening a PR for anything user-visible; when asked to verify, demo, or screenshot a feature; or when the running app misbehaves — feature missing, blank screen, preview/media silently gone, weird navigation, "worked yesterday".
+description: Use when about to claim a Qudito change works, is fixed, or is done; before opening a PR for anything user-visible; when asked to verify, demo, or screenshot a feature; or when the running app misbehaves — feature missing, blank screen, preview/media silently gone, weird navigation, "worked yesterday".
 ---
 
-# Driving Setu UAT
+# Driving Qudito UAT
 
 ## Overview
 
@@ -39,7 +39,7 @@ pnpm dev                    # api :4444 · admin :5173 · site :4321 — seeds .
 ```
 
 **Never launch a bare `vite` or `astro dev`.** Root `pnpm dev` injects the env everything is gated
-on (`VITE_SETU_API`, `VITE_SETU_SITE`, `SETU_REPO_DIR`, `SETU_CONTENT_DIR`, `PUBLIC_SETU_MEDIA`).
+on (`VITE_QUDITO_API`, `VITE_QUDITO_SITE`, `QUDITO_REPO_DIR`, `QUDITO_CONTENT_DIR`, `PUBLIC_QUDITO_MEDIA`).
 Without it, preview, media upload, and auth **silently vanish** (controls are gated
 `Boolean(previewApi)`) and you will "debug" a feature that isn't broken.
 
@@ -63,7 +63,7 @@ screen.
 |---|---|
 | Admin screen / control | Open via nav AND deep link; operate every new control; submit with **Enter**; tab through it (keyboard-only pass); watch the success/error toast; reload and confirm persistence; check dark mode (`[data-theme="dark"]`) |
 | Editor / block | Insert via slash menu; edit every inspector control and watch the canvas update; check the **preview iframe**; publish; open the site (`:4321`) and see it rendered; reopen the entry and confirm round-trip (nothing dropped/reordered) |
-| Auth / authz | Real cross-origin browser login — **the local auto-owner shortcut does not count**. Drive as the WRONG role too: attempt the operation (save/publish/delete/API call), don't just eyeball nav visibility — #371's UAT bugs were operations, not menus. The durable form of this proof is the wrong-actor e2e (`e2e/specs/auth-role-gate.spec.ts` pattern; seeded users in `e2e/lib/seed-users.ts`: `admin` / `author`, `*-e2e@setu.test`) |
+| Auth / authz | Real cross-origin browser login — **the local auto-owner shortcut does not count**. Drive as the WRONG role too: attempt the operation (save/publish/delete/API call), don't just eyeball nav visibility — #371's UAT bugs were operations, not menus. The durable form of this proof is the wrong-actor e2e (`e2e/specs/auth-role-gate.spec.ts` pattern; seeded users in `e2e/lib/seed-users.ts`: `admin` / `author`, `*-e2e@qudito.test`) |
 | Settings / publish / taxonomy | Save; verify the commit landed in the sandbox repo (`git -C .content-sandbox/dev log --oneline -3`); confirm the site reflects it (dev re-reads live; remember saved ≠ live on prod SSG — don't claim "live") |
 | Media | Upload, pick from library, confirm the rendered URL under `/media/YYYY/MM/…` resolves |
 
@@ -91,7 +91,7 @@ UAT: <branch> at <sha>, `pnpm dev` from <checkout>
 ## Phantom-bug checklist (run BEFORE blaming the code)
 
 1. `git branch --show-current` — right branch? `git reflog` — did another session move it?
-2. Launched via `pnpm dev` (in that worktree)? Is `VITE_SETU_API` actually set?
+2. Launched via `pnpm dev` (in that worktree)? Is `VITE_QUDITO_API` actually set?
 3. Is the missing feature **API-gated** (`Boolean(previewApi)` / capability-gated)?
 4. Did a merge just land? → `git pull` + `pnpm install`, then re-check.
 5. Permalink/settings change not taking? Astro dev caches `getStaticPaths` — restart the site dev

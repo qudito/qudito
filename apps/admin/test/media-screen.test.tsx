@@ -6,10 +6,10 @@ import {
   createMemoryDataPort,
   createMemoryIndexPort,
   createMemoryMediaIndexPort
-} from '@setu/db-memory'
-import { createMemoryGitPort } from '@setu/git-memory'
-import { createMediaIndexService, INDEX_VERSION } from '@setu/core'
-import type { MediaRecord, EntryIndexRow } from '@setu/core'
+} from '@qudito/db-memory'
+import { createMemoryGitPort } from '@qudito/git-memory'
+import { createMediaIndexService, INDEX_VERSION } from '@qudito/core'
+import type { MediaRecord, EntryIndexRow } from '@qudito/core'
 import { ActorProvider } from '../src/auth/actor'
 import { ServicesProvider, servicesFor } from '../src/data/store'
 import { MediaIndexProvider } from '../src/data/media-index-store'

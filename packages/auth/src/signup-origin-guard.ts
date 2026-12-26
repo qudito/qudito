@@ -1,7 +1,7 @@
 import { APIError } from '@better-auth/core/error'
 import type { GenericEndpointContext } from '@better-auth/core'
 
-/** #645 — "Setu never creates a user through a sign-in route", enforced at the creation chokepoint.
+/** #645 — "Qudito never creates a user through a sign-in route", enforced at the creation chokepoint.
  *
  *  ## The residual this closes
  *
@@ -54,7 +54,7 @@ import type { GenericEndpointContext } from '@better-auth/core'
  *  from two flags whose plumbing we do not control and which already drifted apart once.
  *
  *  So the guard sits where every account actually comes into existence — `internalAdapter.
- *  createUser` → the `user.create.before` databaseHook — and ALLOWLISTS the request paths Setu
+ *  createUser` → the `user.create.before` databaseHook — and ALLOWLISTS the request paths Qudito
  *  legitimately creates users from. Anything else fails closed, whatever better-auth's flags say.
  *  That is the #623 lesson applied here: reject the class, don't enumerate the spellings.
  *
@@ -103,7 +103,7 @@ export function signupOriginGuardCreateHook() {
     if (USER_CREATING_PATHS.has(context.path)) return
     throw new APIError('FORBIDDEN', {
       message:
-        'this Setu instance is invite-only — accounts are created by an administrator, not by signing in',
+        'this Qudito instance is invite-only — accounts are created by an administrator, not by signing in',
       code: 'SIGNUP_DISABLED'
     })
   }

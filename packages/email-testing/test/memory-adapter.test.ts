@@ -1,4 +1,4 @@
-import type { EmailPort, EmailMessage } from '@setu/core'
+import type { EmailPort, EmailMessage } from '@qudito/core'
 import { runEmailPortContract, type EmailContractHarness } from '../src/index'
 
 /** Minimal in-memory EmailPort — the reference the contract self-tests against.

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import type { PostRow } from '@setu/core'
+import type { PostRow } from '@qudito/core'
 import { taxonomyArchiveGroups } from '../src/lib/taxonomy-archive'
 
 const row = (

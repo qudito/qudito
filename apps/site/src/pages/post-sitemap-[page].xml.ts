@@ -1,5 +1,5 @@
 import type { APIContext, GetStaticPaths } from 'astro'
-import { resolveMediaBase } from '@setu/image-astro'
+import { resolveMediaBase } from '@qudito/image-astro'
 import { loadSiteSettings } from '../lib/site-settings'
 import { loadSitemapEntries } from '../lib/sitemap-entries'
 import { permalinkMap } from '../lib/permalinks'
@@ -19,11 +19,11 @@ const SITE_FALLBACK = 'http://localhost:4321'
 // generates (`post-sitemap-1.xml`, `-2.xml`, …) are exactly the ones the index references.
 export const getStaticPaths = (async () => {
   const settings = loadSiteSettings()
-  // getStaticPaths has no `context.site`; the configured site is SETU_SITE_URL (astro.config), so
+  // getStaticPaths has no `context.site`; the configured site is QUDITO_SITE_URL (astro.config), so
   // the shard locs match the index, which derives the same value from `context.site`.
-  const siteUrl = process.env.SETU_SITE_URL ?? SITE_FALLBACK
+  const siteUrl = process.env.QUDITO_SITE_URL ?? SITE_FALLBACK
   const mediaBase = resolveMediaBase(
-    import.meta.env.PUBLIC_SETU_MEDIA,
+    import.meta.env.PUBLIC_QUDITO_MEDIA,
     import.meta.env.DEV
   )
   const entries = await loadSitemapEntries()

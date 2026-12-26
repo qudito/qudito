@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import type { EmailPort, EmailMessage } from '@setu/core'
+import type { EmailPort, EmailMessage } from '@qudito/core'
 
 /** Everything an adapter needs to expose so the EmailPort contract can drive it.
  *  Adapters wire their (injected) transport into this harness so the runner stays
@@ -19,11 +19,11 @@ export interface EmailContractHarness {
 
 /** A recognisable body marker present in BOTH `html` and `text` so the assertion
  *  holds whether an adapter forwards the html, the text, or both. */
-const BODY_MARK = 'setu-contract-body-marker'
+const BODY_MARK = 'qudito-contract-body-marker'
 
 const fullMessage = (): EmailMessage => ({
-  to: 'recipient@setu.test',
-  from: 'site@setu.test',
+  to: 'recipient@qudito.test',
+  from: 'site@qudito.test',
   subject: 'Contract subject',
   html: `<p>${BODY_MARK}</p>`,
   text: BODY_MARK

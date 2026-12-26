@@ -190,7 +190,7 @@ describe('fillTemplate — singleLine', () => {
 describe('fillTemplate — context is required (#936)', () => {
   // KILL-SHOT TARGET. Make `context` optional again (or restore `opts: FillOptions = {}`) and
   // this @ts-expect-error goes unused, which is itself a compile error (TS2578) — so
-  // `pnpm --filter @setu/core typecheck` fails. This assertion lives in the type checker
+  // `pnpm --filter @qudito/core typecheck` fails. This assertion lives in the type checker
   // because that is the only place the defect was ever observable.
   it('is a compile error to omit the context', () => {
     const withoutContext = () =>

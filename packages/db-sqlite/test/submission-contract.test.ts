@@ -1,7 +1,7 @@
 import {
   runSubmissionPortContract,
   runSubmissionPortPagingClampContract
-} from '@setu/db-testing'
+} from '@qudito/db-testing'
 import { createSqliteSubmissionPort } from '../src/index'
 
 runSubmissionPortContract(() => createSqliteSubmissionPort(':memory:'))

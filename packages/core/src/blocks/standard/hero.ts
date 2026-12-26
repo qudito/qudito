@@ -16,7 +16,7 @@ const POSITIONS = [
 
 export const heroBlock: StandardBlock = {
   tag: 'hero',
-  renderer: '@setu/blocks/hero.astro',
+  renderer: '@qudito/blocks/hero.astro',
   contract: defineBlock({
     props: z.object({
       headline: z.string(),

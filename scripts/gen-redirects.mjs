@@ -20,7 +20,7 @@ import { buildUrlMap } from './gen-relations.mjs'
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url))
 const DEFAULT_CONTENT_DIR =
-  process.env.SETU_CONTENT_DIR ?? path.join(ROOT, 'content')
+  process.env.QUDITO_CONTENT_DIR ?? path.join(ROOT, 'content')
 const PUBLIC_REDIRECTS = path.join(ROOT, 'apps', 'site', 'public', '_redirects')
 
 const coreReq = createRequire(
@@ -28,12 +28,12 @@ const coreReq = createRequire(
 )
 const jiti = createJiti(import.meta.url, {
   alias: {
-    '@setu/core': coreReq.resolve('@setu/core'),
-    '@setu/core/node': coreReq.resolve('@setu/core/node'),
+    '@qudito/core': coreReq.resolve('@qudito/core'),
+    '@qudito/core/node': coreReq.resolve('@qudito/core/node'),
     zod: coreReq.resolve('zod')
   }
 })
-const { diffRedirects } = await jiti.import('@setu/core')
+const { diffRedirects } = await jiti.import('@qudito/core')
 
 /** Read a JSON file, returning `fallback` on missing/malformed (never throws — a corrupt
  *  snapshot must not break the build; worst case a redirect is missed, surfaced by the diff). */

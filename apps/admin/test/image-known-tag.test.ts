@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { markdocToTiptap } from '@setu/core'
+import { markdocToTiptap } from '@qudito/core'
 import { registry } from '../src/blocks/registry'
 
 describe('image is a known editor tag', () => {

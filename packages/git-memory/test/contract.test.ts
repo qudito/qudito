@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { runGitPortContract } from '@setu/git-testing'
+import { runGitPortContract } from '@qudito/git-testing'
 import { createMemoryGitPort } from '../src/index'
 
 // #466: git-memory implements the optional log/readFileAt capability so API
@@ -19,7 +19,7 @@ describe('createMemoryGitPort seed', () => {
   it('lists seeded files (filtered by prefix)', async () => {
     const git = createMemoryGitPort([
       { path: 'content/post/en/hello.mdoc', content: '# Hello\n' },
-      { path: 'setu.config.ts', content: 'export default {}' }
+      { path: 'qudito.config.ts', content: 'export default {}' }
     ])
     expect(await git.list('content/')).toEqual(['content/post/en/hello.mdoc'])
   })

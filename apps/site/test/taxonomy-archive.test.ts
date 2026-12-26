@@ -21,7 +21,7 @@ beforeAll(() => {
   execSync('pnpm build', {
     cwd: appDir,
     stdio: 'inherit',
-    env: { ...process.env, SETU_ARCHIVE_PER_PAGE: '2' }
+    env: { ...process.env, QUDITO_ARCHIVE_PER_PAGE: '2' }
   })
 }, 180_000)
 
@@ -29,7 +29,7 @@ describe('category archive', () => {
   it('page 1 at /category/recipes shows the human name + first page of posts', () => {
     const p = page('category/recipes')
     expect(p).toContain('Category: Recipes')
-    expect(p).toContain('setu-posts--grid')
+    expect(p).toContain('qudito-posts--grid')
     expect(p).toContain('>Astro on the Edge<')
     expect(p).toContain('>Featured Demo<')
     expect(p).not.toContain('>Kitchen Sink<') // pushed to page 2 by pageSize 2
@@ -175,7 +175,7 @@ describe('per-locale taxonomy archives (#1114)', () => {
     for (const file of walk(join(appDir, 'dist'))) {
       const html = readFileSync(file, 'utf8')
       for (const m of html.matchAll(
-        /<a[^>]*class="setu-chip[^"]*"[^>]*href="([^"]+)"|<a[^>]*href="([^"]+)"[^>]*class="setu-chip/g
+        /<a[^>]*class="qudito-chip[^"]*"[^>]*href="([^"]+)"|<a[^>]*href="([^"]+)"[^>]*class="qudito-chip/g
       ))
         hrefs.add(m[1] ?? m[2])
     }

@@ -6,10 +6,10 @@ import Database from 'better-sqlite3'
 import { drizzle } from 'drizzle-orm/better-sqlite3'
 import { migrate } from 'drizzle-orm/better-sqlite3/migrator'
 import { Hono } from 'hono'
-import { createAuth } from '@setu/auth'
-import type { StoragePort, StoredObject } from '@setu/core'
-import { createMemorySubmissionPort } from '@setu/db-memory'
-import { createSubmissionService } from '@setu/core'
+import { createAuth } from '@qudito/auth'
+import type { StoragePort, StoredObject } from '@qudito/core'
+import { createMemorySubmissionPort } from '@qudito/db-memory'
+import { createSubmissionService } from '@qudito/core'
 import { createUploadApi } from '../src/media'
 import { createFormsApi } from '../src/forms'
 import { resolveSessionActor } from '../src/auth/resolve-session-actor'
@@ -66,7 +66,10 @@ function makeApp() {
   })
 
   const allowed = () =>
-    allowedOrigins({ SETU_ADMIN_ORIGIN: TRUSTED_ORIGIN, SETU_API_PORT: '4444' })
+    allowedOrigins({
+      QUDITO_ADMIN_ORIGIN: TRUSTED_ORIGIN,
+      QUDITO_API_PORT: '4444'
+    })
 
   const app = new Hono()
   app.use('*', apiCors(allowed))

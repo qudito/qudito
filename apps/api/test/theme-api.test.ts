@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { resolveConfig, type ThemeOption } from '@setu/core'
+import { resolveConfig, type ThemeOption } from '@qudito/core'
 import { createThemeApi } from '../src/theme-api'
 import type { ResolvedActor } from '../src/auth/resolve-actor'
 

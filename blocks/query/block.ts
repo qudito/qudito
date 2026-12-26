@@ -1,9 +1,9 @@
-import { collectionRef, defineBlock } from '@setu/core'
+import { collectionRef, defineBlock } from '@qudito/core'
 import { z } from 'zod'
 
 export default defineBlock({
   props: z.object({
-    // Any collection declared in setu.config (#1126). The build rejects an undeclared name with
+    // Any collection declared in qudito.config (#1126). The build rejects an undeclared name with
     // a named error (apps/site/test/markdoc-attr-validate.test.ts); the inspector offers the
     // declared collections as a dropdown.
     collection: collectionRef().default('post'),

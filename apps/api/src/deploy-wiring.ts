@@ -2,7 +2,7 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { execFile, spawn } from 'node:child_process'
 import { promisify } from 'node:util'
-import type { ChangedPath, DeployState } from '@setu/core'
+import type { ChangedPath, DeployState } from '@qudito/core'
 
 const execFileP = promisify(execFile)
 
@@ -10,14 +10,14 @@ const execFileP = promisify(execFile)
  *  Kept out of server.ts so the hot file only gains a mount, and out of deploy.ts so
  *  the route module stays process-free and unit-testable. */
 
-/** Where the Astro site project lives. Explicit via SETU_SITE_DIR; in the monorepo dev
+/** Where the Astro site project lives. Explicit via QUDITO_SITE_DIR; in the monorepo dev
  *  stack the api runs from apps/api so ../site is the default. Null (no dir found) =
  *  the rebuild capability is off — the honest 409 path, e.g. a bare content-repo VPS. */
 export function resolveSiteDir(
   env: NodeJS.ProcessEnv,
   cwd: string
 ): string | null {
-  const explicit = env.SETU_SITE_DIR
+  const explicit = env.QUDITO_SITE_DIR
   if (explicit !== undefined && explicit !== '')
     return existsSync(join(explicit, 'package.json')) ? resolve(explicit) : null
   const sibling = resolve(cwd, '../site')
@@ -26,7 +26,7 @@ export function resolveSiteDir(
 
 export function readDeployState(repoDir: string): DeployState | null {
   try {
-    const raw = readFileSync(join(repoDir, '.setu', 'deploy.json'), 'utf-8')
+    const raw = readFileSync(join(repoDir, '.qudito', 'deploy.json'), 'utf-8')
     const parsed = JSON.parse(raw) as Partial<DeployState>
     if (typeof parsed.sha !== 'string' || typeof parsed.at !== 'string')
       return null
@@ -38,7 +38,7 @@ export function readDeployState(repoDir: string): DeployState | null {
 
 export function writeDeployState(repoDir: string, state: DeployState): void {
   writeFileSync(
-    join(repoDir, '.setu', 'deploy.json'),
+    join(repoDir, '.qudito', 'deploy.json'),
     JSON.stringify(state, null, 2) + '\n'
   )
 }
@@ -148,13 +148,13 @@ export function devServerHolding(siteDir: string | null): string | null {
  *  `pnpm build` took 7.7s wall-clock. Large sites (thousands of pages, heavy image optimisation)
  *  run into minutes, so the default leaves two orders of magnitude of headroom over the measured
  *  build — it exists to catch a build that will never finish, not to police a slow one.
- *  Override with SETU_BUILD_TIMEOUT_MS. */
+ *  Override with QUDITO_BUILD_TIMEOUT_MS. */
 export const DEFAULT_BUILD_TIMEOUT_MS = 15 * 60 * 1000
 
-/** SETU_BUILD_TIMEOUT_MS when it is a positive integer, else the default — a typo must not
+/** QUDITO_BUILD_TIMEOUT_MS when it is a positive integer, else the default — a typo must not
  *  disable the bound. Pinned by apps/api/test/deploy-wiring.test.ts. */
 export function buildTimeoutMs(env: NodeJS.ProcessEnv): number {
-  const raw = env.SETU_BUILD_TIMEOUT_MS
+  const raw = env.QUDITO_BUILD_TIMEOUT_MS
   if (raw === undefined || !/^\d+$/.test(raw.trim()))
     return DEFAULT_BUILD_TIMEOUT_MS
   const n = Number(raw.trim())
@@ -184,8 +184,8 @@ function killTree(pid: number, signal: 'SIGTERM' | 'SIGKILL'): void {
  *  createDeployApi runs it as a fire-and-forget job.
  *
  *  `mediaDir` is the api's own resolved media dir (`resolveMediaDir`), exported to the child as
- *  SETU_MEDIA_DIR because the site reads variant manifests ONLY from that variable — inheriting
- *  the api's env is not enough when the api took the `<repoDir>/.setu/uploads` default (#1161).
+ *  QUDITO_MEDIA_DIR because the site reads variant manifests ONLY from that variable — inheriting
+ *  the api's env is not enough when the api took the `<repoDir>/.qudito/uploads` default (#1161).
  *  Pinned by apps/api/test/deploy-wiring.test.ts. */
 export function makeBuildRunner(opts: {
   siteDir: string
@@ -199,7 +199,7 @@ export function makeBuildRunner(opts: {
   killGraceMs?: number
 }): () => Promise<void> {
   const { siteDir, repoDir, mediaDir, env } = opts
-  const command = env.SETU_BUILD_COMMAND ?? 'pnpm build'
+  const command = env.QUDITO_BUILD_COMMAND ?? 'pnpm build'
   const [file, ...args] = command.split(' ') as [string, ...string[]]
   const timeoutMs = opts.timeoutMs ?? buildTimeoutMs(env)
   const killGraceMs = opts.killGraceMs ?? 5_000
@@ -209,8 +209,9 @@ export function makeBuildRunner(opts: {
         cwd: siteDir,
         env: {
           ...env,
-          SETU_CONTENT_DIR: env.SETU_CONTENT_DIR ?? join(repoDir, 'content'),
-          SETU_MEDIA_DIR: mediaDir
+          QUDITO_CONTENT_DIR:
+            env.QUDITO_CONTENT_DIR ?? join(repoDir, 'content'),
+          QUDITO_MEDIA_DIR: mediaDir
         },
         stdio: ['ignore', 'pipe', 'pipe'],
         // Its own process group, so the deadline can kill the whole tree (killTree). Windows
@@ -262,7 +263,7 @@ export function makeBuildRunner(opts: {
           settle(
             new Error(
               `build timed out after ${formatTimeout(timeoutMs)} and was stopped, so this deploy was not recorded. ` +
-                'Raise SETU_BUILD_TIMEOUT_MS if this site legitimately needs longer.'
+                'Raise QUDITO_BUILD_TIMEOUT_MS if this site legitimately needs longer.'
             )
           )
         } else if (code === 0) settle(null)

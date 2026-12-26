@@ -1,5 +1,5 @@
-import { runEmailPortContract } from '@setu/email-testing'
-import type { EmailMessage } from '@setu/core'
+import { runEmailPortContract } from '@qudito/email-testing'
+import type { EmailMessage } from '@qudito/core'
 import { createResendEmailAdapter } from '../src/index'
 
 /** Structural stand-in for the resend SDK's `emails.send`, injected so the

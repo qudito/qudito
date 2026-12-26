@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import Database from 'better-sqlite3'
 import { drizzle } from 'drizzle-orm/better-sqlite3'
 import { migrate } from 'drizzle-orm/better-sqlite3/migrator'
-import { countUsers } from '@setu/db-sqlite'
+import { countUsers } from '@qudito/db-sqlite'
 import type { GoogleProfile } from '@better-auth/core/social-providers'
 import { createAuth } from '../src'
 
@@ -36,7 +36,7 @@ import { createAuth } from '../src'
 // it does not depend on that plumbing.
 //
 // Reachable only where the provider supports ID-token sign-in (sign-in.mjs:155-159 404s
-// otherwise), which of Setu's providers is only Google, so a GitHub-only deployment was never
+// otherwise), which of Qudito's providers is only Google, so a GitHub-only deployment was never
 // affected. The attacker needs a Google ID token whose `aud` is the deployment's PUBLIC client id.
 //
 // So these tests assert OBSERVABLE BEHAVIOUR — did a user row appear — through a real HTTP
@@ -52,7 +52,7 @@ import { createAuth } from '../src'
 // block as evidence that `disableSignUp` is wired in production — `apps/api/test/
 // auth-social-signup.test.ts` pins that the env builder sets it.
 
-const GOOGLE_CLIENT_ID = 'setu-test-client-id.apps.googleusercontent.com'
+const GOOGLE_CLIENT_ID = 'qudito-test-client-id.apps.googleusercontent.com'
 /** The raw Google ID-token claims the attacker legitimately holds. better-auth 1.7 types this
  *  `data` as a complete `GoogleProfile`, so the fixture now spells the whole claim set out — which
  *  suits this test, because `aud` is the finding's precondition (a token minted for THIS
@@ -92,7 +92,7 @@ function makeAuth({ signUpFlags = true }: { signUpFlags?: boolean } = {}) {
     socialProviders: {
       google: {
         clientId: GOOGLE_CLIENT_ID,
-        clientSecret: 'setu-test-client-secret',
+        clientSecret: 'qudito-test-client-secret',
         disableSignUp: signUpFlags,
         disableImplicitSignUp: signUpFlags,
         // Stubs the network: @better-auth/core/dist/social-providers/google.mjs honours
@@ -214,7 +214,7 @@ describe('origin guard alone refuses OAuth self-registration (#645, re-measured 
 })
 
 describe('legitimate creation paths stay open under the origin guard (#645)', () => {
-  // The guard must close OAuth SIGN-UP without closing the legitimate creation paths. Setu is
+  // The guard must close OAuth SIGN-UP without closing the legitimate creation paths. Qudito is
   // invite-only: every real user is created by first-run setup, `ensureLocalOwner`, or an
   // admin/maintainer through the admin plugin — never by an OAuth route.
   it('still lets first-run server setup create the owner', async () => {

@@ -10,7 +10,7 @@ import { maxWorkers } from '../../vitest.shared'
 
 // block.ts files at the repo-root blocks/ folder are glob-imported into the
 // admin bundle. Vite resolves their imports from *their* on-disk location
-// (repo root), not from apps/admin, so bare specifiers like "@setu/core" and
+// (repo root), not from apps/admin, so bare specifiers like "@qudito/core" and
 // "zod" would fail. We anchor resolution here — at the admin package — using
 // require.resolve so the paths track the real installed locations regardless of
 // pnpm deduplication or hoisting decisions.
@@ -39,15 +39,15 @@ export default defineConfig(({ command }) => ({
   resolve: {
     alias: {
       '@': fileURLToPath(new URL('./src', import.meta.url)),
-      '@setu/core': require.resolve('@setu/core'),
+      '@qudito/core': require.resolve('@qudito/core'),
       zod: require.resolve('zod')
     }
   },
   server: {
     fs: { allow: ['../..'] },
-    port: parsePort(process.env.SETU_ADMIN_PORT, 5173, 'SETU_ADMIN_PORT'),
+    port: parsePort(process.env.QUDITO_ADMIN_PORT, 5173, 'QUDITO_ADMIN_PORT'),
     // Fail on a busy port instead of quietly moving to 5174 (#1051). A moved admin still has
-    // VITE_SETU_API baked in, so it would talk to ANOTHER worktree's api while the dev badge
+    // VITE_QUDITO_API baked in, so it would talk to ANOTHER worktree's api while the dev badge
     // claims otherwise; behind a proxy pinned to one port it is a silent misroute. The e2e
     // harness already launches vite with --strictPort for the same reason
     // (e2e/playwright.config.ts). Recover with `pnpm dev:stop`.
@@ -56,14 +56,14 @@ export default defineConfig(({ command }) => ({
     // browser is not on the same machine as this dev server — a tunnel, reverse proxy,
     // Codespaces port forward, or container. Refuses values that would switch the host
     // check off; the rule and its rationale are in scripts/dev-allowed-hosts.mjs.
-    allowedHosts: parseAllowedHosts(process.env.SETU_DEV_ALLOWED_HOSTS)
+    allowedHosts: parseAllowedHosts(process.env.QUDITO_DEV_ALLOWED_HOSTS)
   },
   build: {
     rollupOptions: {
       output: {
         // Cache-stability split (#597). Route-level `lazy()` already carves the
         // screens apart; this pulls the ONE dependency group that never changes
-        // between Setu deploys — the React runtime and its router — out of the
+        // between Qudito deploys — the React runtime and its router — out of the
         // entry chunk so a normal app-code release doesn't force every user to
         // re-download ~75 kB gzipped of unchanged framework.
         //
@@ -107,13 +107,13 @@ export default defineConfig(({ command }) => ({
     // e2e, and its text is the CURRENT GIT BRANCH. That made the visual baselines
     // branch-dependent: a PR run checks out a detached merge ref (empty branch → no badge)
     // while a push-to-main run is on `main` (badge renders), so baselines captured in one
-    // context could never match the other (#830). `SETU_ADMIN_DEV_BADGE=off`, set by the
+    // context could never match the other (#830). `QUDITO_ADMIN_DEV_BADGE=off`, set by the
     // e2e webServer (e2e/playwright.config.ts), forces the badge off so the harness's
     // rendered output is a property of the harness rather than of whichever ref CI checked
-    // out — the same reasoning that makes the harness declare SETU_MODE explicitly (#643).
+    // out — the same reasoning that makes the harness declare QUDITO_MODE explicitly (#643).
     // Enforced by e2e/specs/screens.visual.spec.ts, which shoots the shell.
-    __SETU_DEV_BRANCH__: JSON.stringify(
-      command === 'serve' && process.env.SETU_ADMIN_DEV_BADGE !== 'off'
+    __QUDITO_DEV_BRANCH__: JSON.stringify(
+      command === 'serve' && process.env.QUDITO_ADMIN_DEV_BADGE !== 'off'
         ? currentBranch()
         : ''
     )

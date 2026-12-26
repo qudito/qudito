@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import type { MediaIndexQuery, MediaIndexRow } from '@setu/core'
+import type { MediaIndexQuery, MediaIndexRow } from '@qudito/core'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Button } from '@/components/ui/button'
 import { useMediaIndex } from '../data/media-index-store'

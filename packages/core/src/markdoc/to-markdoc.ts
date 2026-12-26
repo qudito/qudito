@@ -240,7 +240,7 @@ export function buildInline(
 
     // #665: an unrecognized mark used to be dropped without a sound, so schema/
     // serializer drift silently ate formatting. Fail loudly instead — same posture
-    // as the setuBlock missing-tag throw below.
+    // as the quditoBlock missing-tag throw below.
     for (const m of marks) {
       if (!SERIALIZED_MARKS.has(m.type) && !UNPERSISTED_MARKS.has(m.type)) {
         throw new Error(
@@ -385,11 +385,11 @@ function buildBlock(
         (node.content ?? []).map((c) => buildBlock(c)),
         'callout'
       )
-    case 'setuBlock': {
+    case 'quditoBlock': {
       const tag = attrs['tag']
       if (typeof tag !== 'string' || tag === '') {
         throw new Error(
-          'tiptapToMarkdoc: setuBlock node is missing its "tag" attribute'
+          'tiptapToMarkdoc: quditoBlock node is missing its "tag" attribute'
         )
       }
       return new N(
@@ -410,7 +410,7 @@ function buildBlock(
     default:
       // #665: this used to `return new N('paragraph', {}, [])`, so any node type the
       // serializer did not know about vanished into a bare "\n" — schema drift ate
-      // content with no signal at all. Fail loudly, like the setuBlock arm above.
+      // content with no signal at all. Fail loudly, like the quditoBlock arm above.
       throw new Error(
         `tiptapToMarkdoc: unrecognized node type "${node.type}" — add a case to buildBlock or a string-level serializer to serializeBlock`
       )
@@ -510,11 +510,11 @@ const TAG_NODE_TYPES: Record<string, (node: TiptapNode) => string> = {
   callout: () => 'callout',
   columns: () => 'columns',
   column: () => 'column',
-  setuBlock: (node) => {
+  quditoBlock: (node) => {
     const tag = node.attrs?.['tag']
     if (typeof tag !== 'string' || tag === '') {
       throw new Error(
-        'tiptapToMarkdoc: setuBlock node is missing its "tag" attribute'
+        'tiptapToMarkdoc: quditoBlock node is missing its "tag" attribute'
       )
     }
     return tag

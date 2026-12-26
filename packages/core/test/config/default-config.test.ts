@@ -11,8 +11,8 @@ describe('defaultConfig', () => {
     expect([...defaultKnownBlockTags]).toEqual([])
   })
   it('resolves a config with no blocks (blocks is optional)', () => {
-    const resolved = resolveConfig({ theme: '@setu/theme-default' })
+    const resolved = resolveConfig({ theme: '@qudito/theme-default' })
     expect(resolved.blocks).toEqual([])
-    expect(resolved.theme).toBe('@setu/theme-default')
+    expect(resolved.theme).toBe('@qudito/theme-default')
   })
 })

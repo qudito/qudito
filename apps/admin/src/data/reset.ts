@@ -7,8 +7,8 @@
  *
  *  Two deliberate changes from the original floating-button implementation
  *  (found live during #513 UAT):
- *  - Enumerate every `setu-*` database instead of hard-coding two: the
- *    server-backed topology also caches `setu-index` / `setu-media-index`
+ *  - Enumerate every `qudito-*` database instead of hard-coding two: the
+ *    server-backed topology also caches `qudito-index` / `qudito-media-index`
  *    (#464), and the old fixed list left a stale drafts/index cache behind.
  *  - Do NOT await deletion. This page's own open connections BLOCK an IDB
  *    delete, so awaiting it hangs forever and the reload never happens.
@@ -22,12 +22,12 @@ export async function resetToSampleContent(): Promise<void> {
   try {
     names = (await indexedDB.databases())
       .map((db) => db.name)
-      .filter((name): name is string => !!name && name.startsWith('setu-'))
+      .filter((name): name is string => !!name && name.startsWith('qudito-'))
   } catch {
     /* databases() unsupported → fall through to the known set */
   }
   if (names.length === 0)
-    names = ['setu-data', 'setu-git', 'setu-index', 'setu-media-index']
+    names = ['qudito-data', 'qudito-git', 'qudito-index', 'qudito-media-index']
   for (const name of names) indexedDB.deleteDatabase(name)
   // One macrotask so versionchange handlers that close politely get to run.
   await new Promise((resolve) => setTimeout(resolve, 50))

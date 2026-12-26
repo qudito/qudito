@@ -95,7 +95,7 @@ describe('accessible validation (#1248)', () => {
       'aria-required',
       'true'
     )
-    const markers = document.querySelectorAll('.setu-contact__req')
+    const markers = document.querySelectorAll('.qudito-contact__req')
     expect(markers).toHaveLength(2)
     markers.forEach((m) => expect(m).toHaveAttribute('aria-hidden', 'true'))
   })

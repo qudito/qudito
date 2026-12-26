@@ -1,6 +1,6 @@
 import type { Context, Env, Hono } from 'hono'
 import { bodyLimit } from 'hono/body-limit'
-import { CLIENT_IP_HEADER, type AuthEvent } from '@setu/auth'
+import { CLIENT_IP_HEADER, type AuthEvent } from '@qudito/auth'
 
 /** #248 Task 9: `login.failure` audit event — the ONE event type that cannot be observed through
  *  any better-auth `databaseHooks` chokepoint. Verified against installed better-auth 1.6.23
@@ -29,7 +29,7 @@ import { CLIENT_IP_HEADER, type AuthEvent } from '@setu/auth'
 const SIGN_IN_EMAIL_PATH = '/api/auth/sign-in/email'
 
 /** #1275: the request-body cap in front of every `/api/auth/*` route, enforced BEFORE better-auth
- *  reads or parses anything. Every body better-auth accepts from Setu's admin is a small JSON
+ *  reads or parses anything. Every body better-auth accepts from Qudito's admin is a small JSON
  *  object (credentials, a profile name, a reset token, a role) — kilobytes at most — so 64 KiB is
  *  generous headroom for a legitimate client while bounding what one unauthenticated request can
  *  make the server buffer. Hono's `bodyLimit` rejects on `content-length` when present and
@@ -41,8 +41,8 @@ export const AUTH_MAX_BODY_BYTES = 64 * 1024
 export interface AuthMountOptions {
   onAuthEvent: (event: AuthEvent) => void
   /** #1274: the client address better-auth may key its rate limiter (and record on the session)
-   *  on, resolved by Setu's trust model — server.ts passes `resolveClientIp` (apps/api/src/client-ip.ts)
-   *  over the socket peer and SETU_TRUSTED_PROXIES, the same resolution the forms submit limiter
+   *  on, resolved by Qudito's trust model — server.ts passes `resolveClientIp` (apps/api/src/client-ip.ts)
+   *  over the socket peer and QUDITO_TRUSTED_PROXIES, the same resolution the forms submit limiter
    *  uses. Injected because reading the peer is topology-specific: a Workers entrypoint has no
    *  socket and would pass a reader for its platform-set address instead. Undefined = unknown, and
    *  better-auth then falls back to ONE shared bucket (`no-trusted-ip`) — fail-closed, never
@@ -50,10 +50,10 @@ export interface AuthMountOptions {
   clientIp: (c: Context) => string | undefined
 }
 
-/** #1274: hand better-auth a request whose `CLIENT_IP_HEADER` is exactly the address Setu
+/** #1274: hand better-auth a request whose `CLIENT_IP_HEADER` is exactly the address Qudito
  *  resolved — every inbound copy removed first, so a client-supplied value can never be the one
  *  better-auth reads (pinned by apps/api/test/auth-mount-bounds.test.ts, "a client-supplied
- *  x-setu-client-ip … is replaced, not believed"). A new Request rather than mutating the inbound
+ *  x-qudito-client-ip … is replaced, not believed"). A new Request rather than mutating the inbound
  *  one: a runtime's incoming-request headers may be immutable. */
 function withResolvedClientIp(raw: Request, ip: string | undefined): Request {
   const headers = new Headers(raw.headers)

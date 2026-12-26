@@ -6,10 +6,10 @@ import { siteUrlProblem } from '../integrations/require-site-url.mjs'
 const appDir = fileURLToPath(new URL('..', import.meta.url))
 
 describe('siteUrlProblem (#1118)', () => {
-  it('a build with SETU_SITE_URL unset or blank is refused, naming the variable', () => {
+  it('a build with QUDITO_SITE_URL unset or blank is refused, naming the variable', () => {
     for (const raw of [undefined, '', '   ']) {
       const msg = siteUrlProblem('build', raw)
-      expect(msg).toMatch(/SETU_SITE_URL is not set/)
+      expect(msg).toMatch(/QUDITO_SITE_URL is not set/)
       expect(msg).toContain('http://localhost:4321')
     }
   })
@@ -27,10 +27,10 @@ describe('siteUrlProblem (#1118)', () => {
   })
 })
 
-describe('a real astro build without SETU_SITE_URL', () => {
+describe('a real astro build without QUDITO_SITE_URL', () => {
   it('fails, and says why', () => {
     const env = { ...process.env }
-    delete env['SETU_SITE_URL']
+    delete env['QUDITO_SITE_URL']
     // `astro build` directly (not `pnpm build`): the gate fires in astro:config:setup, before any
     // page renders, so the prebuild codegen adds nothing to what this proves.
     const r = spawnSync('pnpm', ['exec', 'astro', 'build'], {
@@ -39,6 +39,6 @@ describe('a real astro build without SETU_SITE_URL', () => {
       encoding: 'utf8'
     })
     expect(r.status).not.toBe(0)
-    expect(`${r.stdout}${r.stderr}`).toContain('SETU_SITE_URL is not set')
+    expect(`${r.stdout}${r.stderr}`).toContain('QUDITO_SITE_URL is not set')
   }, 120_000)
 })

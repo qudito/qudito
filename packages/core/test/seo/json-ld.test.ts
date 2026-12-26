@@ -29,10 +29,10 @@ const node = (g: ReturnType<typeof resolveJsonLd>, type: string) =>
 
 describe('resolveJsonLd', () => {
   it('builds an Organization + WebSite + WebPage graph by default', () => {
-    const g = resolveJsonLd(settings({}, { title: 'Setu Press' }), input())
+    const g = resolveJsonLd(settings({}, { title: 'Qudito Press' }), input())
     expect(g['@context']).toBe('https://schema.org')
     const org = node(g, 'Organization')!
-    expect(org.name).toBe('Setu Press')
+    expect(org.name).toBe('Qudito Press')
     expect(org['@id']).toBe('https://example.com/#organization')
     const site = node(g, 'WebSite')!
     expect(site.publisher).toEqual({
@@ -93,10 +93,10 @@ describe('resolveJsonLd', () => {
 
   it('WebPage name falls back to the site name on the homepage (empty pageTitle)', () => {
     const g = resolveJsonLd(
-      settings({}, { title: 'Setu Press' }),
+      settings({}, { title: 'Qudito Press' }),
       input({ pageTitle: '', canonical: 'https://example.com/' })
     )
-    expect(node(g, 'WebPage')!.name).toBe('Setu Press')
+    expect(node(g, 'WebPage')!.name).toBe('Qudito Press')
   })
 })
 

@@ -56,7 +56,7 @@ function itemTransform(node, config) {
 // #769 — the RENDER side of the multi-block table-cell fold (#752).
 //
 // A GFM cell is inline-only, so the serializer folds a cell's block children onto one
-// line joined by a literal `<br>`, and the reader (`splitCellBreaks` in @setu/core)
+// line joined by a literal `<br>`, and the reader (`splitCellBreaks` in @qudito/core)
 // heals that back into a hardBreak. Two of the three parties agreed; the renderer did
 // not. Markdoc parses a cell as inline content with raw HTML off, so `one<br>two`
 // arrived as a plain text node and Astro escaped it — the published page showed the
@@ -79,7 +79,7 @@ const CELL_BR = /<br\s*\/?>/gi
  *  code span is left literal, exactly as it reads back in the editor". Neither half was
  *  true. The transform emits `Tag('code', {}, ['a<br>b'])` — the payload is a CHILD
  *  string — so the recursion split it here and the page rendered a real break inside
- *  `<code>`; and the reader (`splitCellBreaks` in @setu/core to-tiptap) split it too,
+ *  `<code>`; and the reader (`splitCellBreaks` in @qudito/core to-tiptap) split it too,
  *  because a code span arrives there as a TEXT node carrying a `code` mark, which its
  *  `type !== 'text'` guard did not cover. Code-span content is literal by definition —
  *  the writer will not even escape it (see escape-inline) — and a cell fold never puts
@@ -154,7 +154,7 @@ export default defineMarkdocConfig({
     sub: { render: component('./src/components/Sub.astro') },
     sup: { render: component('./src/components/Sup.astro') },
     image: {
-      render: component('@setu/image-astro/ImageFigure.astro'),
+      render: component('@qudito/image-astro/ImageFigure.astro'),
       attributes: {
         src: { type: String },
         alt: { type: String },
@@ -184,7 +184,7 @@ export default defineMarkdocConfig({
     },
     image: {
       ...nodes.image,
-      render: component('@setu/image-astro/Image.astro')
+      render: component('@qudito/image-astro/Image.astro')
     },
     th: {
       ...nodes.th,

@@ -1,5 +1,5 @@
 /** Provider-agnostic spam-protection verifier. Implementations live in adapter
- *  packages (@setu/captcha-turnstile, @setu/captcha-recaptcha). Always
+ *  packages (@qudito/captcha-turnstile, @qudito/captcha-recaptcha). Always
  *  fail-closed: any error/non-success → false. */
 export interface CaptchaPort {
   verify(token: string, remoteip?: string): Promise<boolean>

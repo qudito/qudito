@@ -7,7 +7,7 @@ import {
 } from '../src/data/collections-store'
 import { BUILT_IN_COLLECTIONS } from '../src/data/collections'
 import { controlRegistry } from '../src/editor/controls/registry'
-import { resolveControls } from '@setu/core'
+import { resolveControls } from '@qudito/core'
 import { registry } from '../src/blocks/registry'
 
 // #1126: the query block's collection picker is fed by the site's declared collections
@@ -60,7 +60,7 @@ describe('CollectionControl', () => {
       screen.getByRole('combobox', { name: 'collection' })
     ).toHaveTextContent('widget')
     expect(
-      screen.getByText(/isn.t declared in setu\.config/i)
+      screen.getByText(/isn.t declared in qudito\.config/i)
     ).toBeInTheDocument()
   })
 

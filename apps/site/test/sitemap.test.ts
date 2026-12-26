@@ -17,7 +17,7 @@ import {
   type SitemapConfig,
   type SitemapUrl
 } from '../src/lib/sitemap'
-import { taxonomyArchivePath } from '@setu/core'
+import { taxonomyArchivePath } from '@qudito/core'
 
 const e = (id: string, data: Record<string, unknown> = {}): SitemapEntry => ({
   id,

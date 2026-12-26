@@ -52,7 +52,7 @@ export interface ServerSetupOptions {
  *  immediately after the token check passes and BEFORE any `await` — the same
  *  no-await-in-the-check-window invariant local-token-plugin.ts documents — so the second of two
  *  concurrent requests sees `claimed === true` and 403s before it ever calls createUser. This is
- *  an in-process guarantee only (correct for Setu's single-process Node/edge-isolate topologies;
+ *  an in-process guarantee only (correct for Qudito's single-process Node/edge-isolate topologies;
  *  it would need a DB-level unique constraint or transaction to hold across multiple processes
  *  sharing one DB, which is out of scope here). */
 export function serverSetup(opts: ServerSetupOptions): BetterAuthPlugin {

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { createMemoryGitPort } from '@setu/git-memory'
+import { createMemoryGitPort } from '@qudito/git-memory'
 import { loadHealthState, writeHealthRecord } from '../src/health/health-state'
 
 describe('health-state IO', () => {

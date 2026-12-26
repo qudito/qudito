@@ -7,7 +7,7 @@ import type { StandardBlock } from './types'
  *  embeds (YouTube/Vimeo/oEmbed) are the separate `{% embed %}` block, not this one. */
 export const videoBlock: StandardBlock = {
   tag: 'video',
-  renderer: '@setu/blocks/video.astro',
+  renderer: '@qudito/blocks/video.astro',
   contract: defineBlock({
     props: z.object({
       src: z.string(),

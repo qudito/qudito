@@ -7,10 +7,10 @@ import type {
   MediaManifest,
   StoragePort,
   StoredObject
-} from '@setu/core'
-import { createLocalStorage } from '@setu/storage-local'
-import { createSharpImageAdapter } from '@setu/image-sharp'
-import { makeTestPng } from '@setu/image-testing'
+} from '@qudito/core'
+import { createLocalStorage } from '@qudito/storage-local'
+import { createSharpImageAdapter } from '@qudito/image-sharp'
+import { makeTestPng } from '@qudito/image-testing'
 import { createUploadApi } from '../src/media'
 
 /** Inline in-memory StoragePort fake (value-semantics: copies bytes both ways). */

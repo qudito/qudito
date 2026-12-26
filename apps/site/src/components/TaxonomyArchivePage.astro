@@ -5,13 +5,13 @@
 import type { Page } from 'astro'
 import PageLayout from '@theme/PageLayout.astro'
 import ArchiveList from '@theme/ArchiveList.astro'
-import { categoryNameMap, type PostRow } from '@setu/core'
+import { categoryNameMap, type PostRow } from '@qudito/core'
 import { taxonomyArchiveBasePath, type TaxonomyKind } from '../lib/taxonomy-archive'
 import { loadThemeOptions } from '../lib/site-config'
 import { loadSiteSettings } from '../lib/site-settings'
 import { loadCategories } from '../lib/categories'
 import { pageSeo } from '../lib/seo'
-import { resolveMediaBase } from '@setu/image-astro'
+import { resolveMediaBase } from '@qudito/image-astro'
 
 interface Props {
   page: Page<PostRow>
@@ -23,7 +23,7 @@ interface Props {
 const { page, kind, slug, locale, alternates } = Astro.props
 const themeOptions = loadThemeOptions()
 const siteSettings = loadSiteSettings()
-const mediaBase = resolveMediaBase(import.meta.env.PUBLIC_SETU_MEDIA, import.meta.env.DEV)
+const mediaBase = resolveMediaBase(import.meta.env.PUBLIC_QUDITO_MEDIA, import.meta.env.DEV)
 const heading =
   kind === 'category'
     ? `Category: ${categoryNameMap(loadCategories()).get(slug) ?? slug}`

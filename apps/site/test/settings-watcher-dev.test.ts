@@ -42,7 +42,7 @@ beforeAll(async () => {
   // content dir poisons the next dev server unless it is cleared on the way in and out.
   rmSync(join(siteAppDir, '.astro'), { recursive: true, force: true })
 
-  tmpRoot = mkdtempSync(join(tmpdir(), 'setu-settings-watch-'))
+  tmpRoot = mkdtempSync(join(tmpdir(), 'qudito-settings-watch-'))
   cpSync(join(repoRoot, 'content'), join(tmpRoot, 'content'), {
     recursive: true
   })
@@ -52,10 +52,10 @@ beforeAll(async () => {
   // Deliberately NO settings.json — this is what the seeded dev sandbox looks like.
 
   server = await startDevServer({
-    SETU_CONTENT_DIR: join(tmpRoot, 'content'),
+    QUDITO_CONTENT_DIR: join(tmpRoot, 'content'),
     // The archive route prefers this env over the setting, so it must be unset for the setting
     // to be the thing under test.
-    SETU_ARCHIVE_PER_PAGE: ''
+    QUDITO_ARCHIVE_PER_PAGE: ''
   })
   await waitForResponse(
     `${server.origin}/page/about`,

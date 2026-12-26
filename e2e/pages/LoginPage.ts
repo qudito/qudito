@@ -6,7 +6,7 @@ export class LoginPage {
 
   /** CardTitle copy — the stable "you are held at the login wall" signal. */
   get heading() {
-    return this.page.getByText('Sign in to Setu')
+    return this.page.getByText('Sign in to Qudito')
   }
 
   /** #812: label-based, not `#login-email`/`#login-password`. This is the screen `auth.setup.ts`

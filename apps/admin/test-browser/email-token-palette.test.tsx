@@ -2,7 +2,7 @@ import { describe, it, expect, afterEach } from 'vitest'
 import { useState } from 'react'
 import { render, cleanup } from '@testing-library/react'
 import { page, userEvent } from 'vitest/browser'
-import { PASSWORD_RESET_EMAIL, type EmailTemplateOverrides } from '@setu/core'
+import { PASSWORD_RESET_EMAIL, type EmailTemplateOverrides } from '@qudito/core'
 import { EmailTemplates } from '../src/screens/settings/EmailTemplates'
 
 // ---------------------------------------------------------------------------------
@@ -58,7 +58,7 @@ const chipEl = (token: string) =>
     .getByRole('button', { name: new RegExp(`insert .*${token}`, 'i') })
     .element() as HTMLButtonElement
 
-/** Caret 5 characters into the shipped subject — "Reset|·your·Setu·password". Mid-string
+/** Caret 5 characters into the shipped subject — "Reset|·your·Qudito·password". Mid-string
  *  on purpose: appending at the end would land at index 25, so the assertion below
  *  distinguishes "honored the caret" from "appended". */
 const CARET = 5

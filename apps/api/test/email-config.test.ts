@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import { DEFAULT_SETTINGS, type SiteSettings } from '@setu/core'
+import { DEFAULT_SETTINGS, type SiteSettings } from '@qudito/core'
 import { createLiveEmailTemplates } from '../src/email-templates'
 import { createLiveEmailConfig, resolveEmailConfig } from '../src/email-config'
 
@@ -44,8 +44,8 @@ describe('resolveEmailConfig', () => {
     expect(config.siteTitle).toBe('My Site')
   })
 
-  it('keeps the #498 precedence: a stored from-address beats SETU_FORMS_NOTIFY_FROM', () => {
-    const env = { SETU_FORMS_NOTIFY_FROM: 'env@example.test' }
+  it('keeps the #498 precedence: a stored from-address beats QUDITO_FORMS_NOTIFY_FROM', () => {
+    const env = { QUDITO_FORMS_NOTIFY_FROM: 'env@example.test' }
     expect(
       resolveEmailConfig(settings({ fromAddress: 'stored@example.test' }), env)
         .from
@@ -62,8 +62,8 @@ describe('resolveEmailConfig', () => {
     })
   })
 
-  it('keeps the #890 precedence: a stored provider beats SETU_EMAIL_ADAPTER', () => {
-    const env = { SETU_EMAIL_ADAPTER: 'console', RESEND_API_KEY: 'k' }
+  it('keeps the #890 precedence: a stored provider beats QUDITO_EMAIL_ADAPTER', () => {
+    const env = { QUDITO_EMAIL_ADAPTER: 'console', RESEND_API_KEY: 'k' }
     expect(
       resolveEmailConfig(settings({ provider: 'resend' }), env).transport
         .effective
@@ -81,8 +81,8 @@ describe('resolveEmailConfig', () => {
 
   it('undefined settings (an unreadable file) degrades to env-only rather than throwing', () => {
     const config = resolveEmailConfig(undefined, {
-      SETU_FORMS_NOTIFY_FROM: 'env@example.test',
-      SETU_EMAIL_ADAPTER: 'console'
+      QUDITO_FORMS_NOTIFY_FROM: 'env@example.test',
+      QUDITO_EMAIL_ADAPTER: 'console'
     })
     expect(config.from.effective).toBe('env@example.test')
     expect(config.transport.effective).toBe('console')
@@ -106,9 +106,9 @@ describe('resolveEmailConfig', () => {
       }).render('password-reset', { reset_url: 'https://x.test' })
       expect(rendered.subject).toBe(`[${viaConfig!}] reset`)
     }
-    // Specifically: an empty General title becomes 'Setu', not ''.
+    // Specifically: an empty General title becomes 'Qudito', not ''.
     expect(resolveEmailConfig(settings({ title: '' }), {}).siteTitle).toBe(
-      'Setu'
+      'Qudito'
     )
   })
 })
@@ -135,7 +135,7 @@ describe('createLiveEmailConfig', () => {
       settings: () => {
         throw new Error('ENOENT settings.json')
       },
-      env: { SETU_FORMS_NOTIFY_FROM: 'env@example.test' }
+      env: { QUDITO_FORMS_NOTIFY_FROM: 'env@example.test' }
     })
     expect(() => live()).not.toThrow()
     expect(live().from).toEqual({

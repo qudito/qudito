@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach } from 'vitest'
-import type { AuditScanData } from '@setu/core'
+import type { AuditScanData } from '@qudito/core'
 import { loadCachedScan, saveCachedScan } from '../src/health/scan-cache'
 
 const scan: AuditScanData = {
@@ -10,7 +10,7 @@ const scan: AuditScanData = {
   locales: ['en']
 }
 
-const KEY = 'setu.sitehealth.scan'
+const KEY = 'qudito.sitehealth.scan'
 
 beforeEach(() => localStorage.clear())
 

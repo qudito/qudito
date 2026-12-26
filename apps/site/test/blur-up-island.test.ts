@@ -58,8 +58,8 @@ beforeAll(() => {
     stdio: 'inherit',
     env: {
       ...process.env,
-      SETU_MEDIA_DIR: mediaDir,
-      PUBLIC_SETU_MEDIA: 'https://cdn.example.test'
+      QUDITO_MEDIA_DIR: mediaDir,
+      PUBLIC_QUDITO_MEDIA: 'https://cdn.example.test'
     }
   })
 })
@@ -76,6 +76,6 @@ describe('blur-up reveal island (LQIP opt-in)', () => {
       html,
       'the gated reveal <script> ships for the opt-in island'
     ).toMatch(/<script[\s>]/)
-    expect(html).toContain('__setuBlurup')
+    expect(html).toContain('__quditoBlurup')
   })
 })

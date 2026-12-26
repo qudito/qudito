@@ -1,7 +1,7 @@
 // Which content sandbox do the `pnpm dev` lanes read? — the ONE answer every tool uses (#1200).
 //
 // Since #1053 every lane (the main checkout and each worktree) shares `<main>/.content-sandbox/dev`
-// unless the operator points `SETU_REPO_DIR` elsewhere in the main checkout's `.env`. Before this
+// unless the operator points `QUDITO_REPO_DIR` elsewhere in the main checkout's `.env`. Before this
 // module, the launcher knew that but the other tools resolved the sandbox from their own cwd, so
 // from a worktree `pnpm content:reset` reset a sandbox no lane reads, `pnpm auth:login-link`
 // looked for the handshake file in the wrong place, and `pnpm dev:status` flagged every correctly
@@ -39,7 +39,7 @@ export function readDotenvAt(root) {
  *  operator chose the directory: the launcher never seeds it and the sandbox tools never reset
  *  it, because a silent write into somebody else's directory is a surprise. */
 export function laneSandbox(mainRoot, dotenv = readDotenvAt(mainRoot)) {
-  const operator = dotenv.SETU_REPO_DIR
+  const operator = dotenv.QUDITO_REPO_DIR
   if (typeof operator === 'string' && operator.trim() !== '')
     return { dir: operator, owned: false }
   return {

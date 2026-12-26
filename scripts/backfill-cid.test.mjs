@@ -12,7 +12,7 @@ import path from 'node:path'
 import { backfillCids } from './backfill-cid.mjs'
 
 function fixture() {
-  const dir = mkdtempSync(path.join(tmpdir(), 'setu-cid-'))
+  const dir = mkdtempSync(path.join(tmpdir(), 'qudito-cid-'))
   const post = path.join(dir, 'post', 'en')
   mkdirSync(post, { recursive: true })
   return { dir, post }

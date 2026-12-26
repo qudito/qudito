@@ -3,7 +3,7 @@ import {
   renderEmailTemplate,
   passwordResetValues,
   PASSWORD_RESET_EMAIL
-} from '@setu/core'
+} from '@qudito/core'
 import {
   resetPasswordEmailContent,
   withDefaultResetCallback
@@ -40,7 +40,7 @@ describe('resetPasswordEmailContent', () => {
 
   it('places the url in the html link and the text body', () => {
     const out = resetPasswordEmailContent({ url: URL_WITH_CB })
-    expect(out.subject).toBe('Reset your Setu password')
+    expect(out.subject).toBe('Reset your Qudito password')
     expect(out.html).toContain(
       `<a href="${URL_WITH_CB}">Reset your password</a>`
     )

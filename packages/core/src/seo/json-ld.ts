@@ -42,7 +42,7 @@ export function resolveJsonLd(
   input: JsonLdInput
 ): JsonLdGraph {
   const { identity, general } = settings
-  const siteName = general.title || 'Setu'
+  const siteName = general.title || 'Qudito'
   const isOrg = identity.entityType !== 'person'
   const entityId = `${input.siteUrl}#${isOrg ? 'organization' : 'person'}`
   const websiteId = `${input.siteUrl}#website`

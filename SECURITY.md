@@ -14,7 +14,7 @@ If you'd rather not use GitHub, email **security@setu.build**. Please include th
 below. The advisory channel is still preferred — it keeps the fix and the disclosure in one
 thread — but a report by email is far better than no report.
 
-Please do **not** open a public issue for anything that would expose a running Setu instance.
+Please do **not** open a public issue for anything that would expose a running Qudito instance.
 Everything else — CI hardening, dependency posture, missing test coverage for a gate that already
 enforces correctly — belongs in a normal public issue with the `security` label, and we would
 rather have those in the open.
@@ -59,12 +59,12 @@ in bounds, ask first in the advisory thread — asking is always in bounds.
 
 ## Supported versions
 
-Setu is pre-1.0 and ships no released versions yet. Only the current `main` branch is supported;
+Qudito is pre-1.0 and ships no released versions yet. Only the current `main` branch is supported;
 fixes land there and are not backported.
 
 ## Scope
 
-**In scope** — anything reachable in a running Setu instance:
+**In scope** — anything reachable in a running Qudito instance:
 
 - The admin API (`apps/api`) — authentication, the role/permission matrix, the server-side
   `requireCan` gates, and the Git write path.

@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { Hono } from 'hono'
 import { cors } from 'hono/cors'
-import { openSqliteDb, countUsers, user as userTable } from '@setu/db-sqlite'
+import { openSqliteDb, countUsers, user as userTable } from '@qudito/db-sqlite'
 import {
   buildCapabilities,
   createCapabilitiesApi,
@@ -220,8 +220,8 @@ describe('capabilities', () => {
       // wired at boot (a from-address exists), so #886's restart-required copy never fires and
       // nothing else would tell the user the truth.
       const env = {
-        SETU_SMTP_HOST: '127.0.0.1',
-        SETU_SMTP_PORT: '11025'
+        QUDITO_SMTP_HOST: '127.0.0.1',
+        QUDITO_SMTP_PORT: '11025'
       } as NodeJS.ProcessEnv
       let provider = 'console'
       const app = createCapabilitiesApi(
@@ -285,13 +285,13 @@ describe('capabilities', () => {
     it('includes github only when BOTH its client id and secret are set', () => {
       expect(
         socialProvidersEnabled({
-          SETU_GITHUB_CLIENT_ID: 'id'
+          QUDITO_GITHUB_CLIENT_ID: 'id'
         })
       ).toEqual([])
       expect(
         socialProvidersEnabled({
-          SETU_GITHUB_CLIENT_ID: 'id',
-          SETU_GITHUB_CLIENT_SECRET: 'secret'
+          QUDITO_GITHUB_CLIENT_ID: 'id',
+          QUDITO_GITHUB_CLIENT_SECRET: 'secret'
         })
       ).toEqual(['github'])
     })
@@ -299,10 +299,10 @@ describe('capabilities', () => {
     it('includes both when both pairs are complete', () => {
       expect(
         socialProvidersEnabled({
-          SETU_GITHUB_CLIENT_ID: 'id',
-          SETU_GITHUB_CLIENT_SECRET: 'secret',
-          SETU_GOOGLE_CLIENT_ID: 'gid',
-          SETU_GOOGLE_CLIENT_SECRET: 'gsecret'
+          QUDITO_GITHUB_CLIENT_ID: 'id',
+          QUDITO_GITHUB_CLIENT_SECRET: 'secret',
+          QUDITO_GOOGLE_CLIENT_ID: 'gid',
+          QUDITO_GOOGLE_CLIENT_SECRET: 'gsecret'
         })
       ).toEqual(['github', 'google'])
     })
@@ -316,8 +316,8 @@ describe('capabilities', () => {
     it('is null when provider + secret are set but the PUBLIC site key is missing', () => {
       expect(
         captchaCapabilityFromEnv({
-          SETU_CAPTCHA_PROVIDER: 'turnstile',
-          SETU_TURNSTILE_SECRET: 'shh'
+          QUDITO_CAPTCHA_PROVIDER: 'turnstile',
+          QUDITO_TURNSTILE_SECRET: 'shh'
         })
       ).toBeNull()
     })
@@ -325,17 +325,17 @@ describe('capabilities', () => {
     it('is null when the site key is set but the secret is not (fail closed, matches authCaptchaFromEnv)', () => {
       expect(
         captchaCapabilityFromEnv({
-          SETU_CAPTCHA_PROVIDER: 'turnstile',
-          SETU_TURNSTILE_SITE_KEY: 'pk_test'
+          QUDITO_CAPTCHA_PROVIDER: 'turnstile',
+          QUDITO_TURNSTILE_SITE_KEY: 'pk_test'
         })
       ).toBeNull()
     })
 
     it('returns { provider, siteKey } when fully configured, and never leaks the secret value', () => {
       const cap = captchaCapabilityFromEnv({
-        SETU_CAPTCHA_PROVIDER: 'turnstile',
-        SETU_TURNSTILE_SECRET: 'super-secret-value',
-        SETU_TURNSTILE_SITE_KEY: 'pk_test_123'
+        QUDITO_CAPTCHA_PROVIDER: 'turnstile',
+        QUDITO_TURNSTILE_SECRET: 'super-secret-value',
+        QUDITO_TURNSTILE_SITE_KEY: 'pk_test_123'
       })
       expect(cap).toEqual({ provider: 'turnstile', siteKey: 'pk_test_123' })
       expect(JSON.stringify(cap)).not.toContain('super-secret-value')
@@ -343,16 +343,16 @@ describe('capabilities', () => {
 
     it('supports recaptcha the same way', () => {
       const cap = captchaCapabilityFromEnv({
-        SETU_CAPTCHA_PROVIDER: 'recaptcha',
-        SETU_RECAPTCHA_SECRET: 'super-secret-value',
-        SETU_RECAPTCHA_SITE_KEY: 'site_key_abc'
+        QUDITO_CAPTCHA_PROVIDER: 'recaptcha',
+        QUDITO_RECAPTCHA_SECRET: 'super-secret-value',
+        QUDITO_RECAPTCHA_SITE_KEY: 'site_key_abc'
       })
       expect(cap).toEqual({ provider: 'recaptcha', siteKey: 'site_key_abc' })
     })
   })
 
   describe('emailCapabilityFromEnv (#364 — mirrors server.ts adapter selection, never inferred)', () => {
-    it('defaults to console/not-deliverable when SETU_EMAIL_ADAPTER is unset', () => {
+    it('defaults to console/not-deliverable when QUDITO_EMAIL_ADAPTER is unset', () => {
       expect(emailCapabilityFromEnv({})).toEqual({
         transport: 'console',
         deliverable: false
@@ -360,47 +360,47 @@ describe('capabilities', () => {
     })
 
     it('console adapter is explicitly not deliverable', () => {
-      expect(emailCapabilityFromEnv({ SETU_EMAIL_ADAPTER: 'console' })).toEqual(
-        { transport: 'console', deliverable: false }
-      )
+      expect(
+        emailCapabilityFromEnv({ QUDITO_EMAIL_ADAPTER: 'console' })
+      ).toEqual({ transport: 'console', deliverable: false })
     })
 
     it('an unrecognized transport value reports itself but stays not-deliverable (matches server.ts falling back to console)', () => {
       expect(
-        emailCapabilityFromEnv({ SETU_EMAIL_ADAPTER: 'not-a-real-adapter' })
+        emailCapabilityFromEnv({ QUDITO_EMAIL_ADAPTER: 'not-a-real-adapter' })
       ).toEqual({ transport: 'not-a-real-adapter', deliverable: false })
     })
 
     // #364 fix (capability-honesty gap found in whole-branch review): server.ts only wires
     // createAuth's `email` option — the thing that actually enables password-reset sends — when
-    // SETU_FORMS_NOTIFY_FROM is set (see the `email: notifyFrom ? {...} : undefined` ternary in
+    // QUDITO_FORMS_NOTIFY_FROM is set (see the `email: notifyFrom ? {...} : undefined` ternary in
     // server.ts). A resend transport with no from-address previously reported `deliverable: true`
     // even though reset stayed disabled (RESET_PASSWORD_DISABLED) — an enabled-looking UI button
     // that always errors. These three pin the from-address requirement folded into `deliverable`.
-    it('resend + no SETU_FORMS_NOTIFY_FROM -> not deliverable (reset would still be disabled)', () => {
+    it('resend + no QUDITO_FORMS_NOTIFY_FROM -> not deliverable (reset would still be disabled)', () => {
       expect(
         emailCapabilityFromEnv({
-          SETU_EMAIL_ADAPTER: 'resend',
+          QUDITO_EMAIL_ADAPTER: 'resend',
           RESEND_API_KEY: 'test-fake-key'
         })
       ).toEqual({ transport: 'resend', deliverable: false })
     })
 
-    it('resend + SETU_FORMS_NOTIFY_FROM set -> deliverable (fake key env — no real network call made here)', () => {
+    it('resend + QUDITO_FORMS_NOTIFY_FROM set -> deliverable (fake key env — no real network call made here)', () => {
       expect(
         emailCapabilityFromEnv({
-          SETU_EMAIL_ADAPTER: 'resend',
+          QUDITO_EMAIL_ADAPTER: 'resend',
           RESEND_API_KEY: 'test-fake-key',
-          SETU_FORMS_NOTIFY_FROM: 'noreply@example.com'
+          QUDITO_FORMS_NOTIFY_FROM: 'noreply@example.com'
         })
       ).toEqual({ transport: 'resend', deliverable: true })
     })
 
-    it('console + SETU_FORMS_NOTIFY_FROM set -> still not deliverable (transport, not from-address, gates console)', () => {
+    it('console + QUDITO_FORMS_NOTIFY_FROM set -> still not deliverable (transport, not from-address, gates console)', () => {
       expect(
         emailCapabilityFromEnv({
-          SETU_EMAIL_ADAPTER: 'console',
-          SETU_FORMS_NOTIFY_FROM: 'noreply@example.com'
+          QUDITO_EMAIL_ADAPTER: 'console',
+          QUDITO_FORMS_NOTIFY_FROM: 'noreply@example.com'
         })
       ).toEqual({ transport: 'console', deliverable: false })
     })
@@ -411,61 +411,61 @@ describe('capabilities', () => {
     it('smtp fully configured + from-address -> deliverable', () => {
       expect(
         emailCapabilityFromEnv({
-          SETU_EMAIL_ADAPTER: 'smtp',
-          SETU_SMTP_HOST: '127.0.0.1',
-          SETU_SMTP_PORT: '1025',
-          SETU_FORMS_NOTIFY_FROM: 'noreply@example.com'
+          QUDITO_EMAIL_ADAPTER: 'smtp',
+          QUDITO_SMTP_HOST: '127.0.0.1',
+          QUDITO_SMTP_PORT: '1025',
+          QUDITO_FORMS_NOTIFY_FROM: 'noreply@example.com'
         })
       ).toEqual({ transport: 'smtp', deliverable: true })
     })
 
-    it('smtp with no SETU_SMTP_PORT -> deliverable (defaults to 587)', () => {
+    it('smtp with no QUDITO_SMTP_PORT -> deliverable (defaults to 587)', () => {
       expect(
         emailCapabilityFromEnv({
-          SETU_EMAIL_ADAPTER: 'smtp',
-          SETU_SMTP_HOST: 'smtp.example.com',
-          SETU_FORMS_NOTIFY_FROM: 'noreply@example.com'
+          QUDITO_EMAIL_ADAPTER: 'smtp',
+          QUDITO_SMTP_HOST: 'smtp.example.com',
+          QUDITO_FORMS_NOTIFY_FROM: 'noreply@example.com'
         })
       ).toEqual({ transport: 'smtp', deliverable: true })
     })
 
-    it('smtp selected but SETU_SMTP_HOST unset -> not deliverable (fail closed)', () => {
+    it('smtp selected but QUDITO_SMTP_HOST unset -> not deliverable (fail closed)', () => {
       expect(
         emailCapabilityFromEnv({
-          SETU_EMAIL_ADAPTER: 'smtp',
-          SETU_FORMS_NOTIFY_FROM: 'noreply@example.com'
+          QUDITO_EMAIL_ADAPTER: 'smtp',
+          QUDITO_FORMS_NOTIFY_FROM: 'noreply@example.com'
         })
       ).toEqual({ transport: 'smtp', deliverable: false })
     })
 
-    it('smtp with an invalid SETU_SMTP_PORT -> not deliverable (fail closed)', () => {
+    it('smtp with an invalid QUDITO_SMTP_PORT -> not deliverable (fail closed)', () => {
       expect(
         emailCapabilityFromEnv({
-          SETU_EMAIL_ADAPTER: 'smtp',
-          SETU_SMTP_HOST: '127.0.0.1',
-          SETU_SMTP_PORT: 'not-a-port',
-          SETU_FORMS_NOTIFY_FROM: 'noreply@example.com'
+          QUDITO_EMAIL_ADAPTER: 'smtp',
+          QUDITO_SMTP_HOST: '127.0.0.1',
+          QUDITO_SMTP_PORT: 'not-a-port',
+          QUDITO_FORMS_NOTIFY_FROM: 'noreply@example.com'
         })
       ).toEqual({ transport: 'smtp', deliverable: false })
     })
 
-    it('smtp configured but no SETU_FORMS_NOTIFY_FROM -> not deliverable (same rule as resend)', () => {
+    it('smtp configured but no QUDITO_FORMS_NOTIFY_FROM -> not deliverable (same rule as resend)', () => {
       expect(
         emailCapabilityFromEnv({
-          SETU_EMAIL_ADAPTER: 'smtp',
-          SETU_SMTP_HOST: '127.0.0.1',
-          SETU_SMTP_PORT: '1025'
+          QUDITO_EMAIL_ADAPTER: 'smtp',
+          QUDITO_SMTP_HOST: '127.0.0.1',
+          QUDITO_SMTP_PORT: '1025'
         })
       ).toEqual({ transport: 'smtp', deliverable: false })
     })
 
-    // #498: settings.json's email.fromAddress joins SETU_FORMS_NOTIFY_FROM as a from-address
+    // #498: settings.json's email.fromAddress joins QUDITO_FORMS_NOTIFY_FROM as a from-address
     // source. A non-empty settings value wins; the env var is the fallback — the same precedence
     // server.ts applies when it builds the actual messages.
     it('resend + settings from-address (no env) -> deliverable (settings alone satisfy the from requirement)', () => {
       expect(
         emailCapabilityFromEnv(
-          { SETU_EMAIL_ADAPTER: 'resend', RESEND_API_KEY: 'test-fake-key' },
+          { QUDITO_EMAIL_ADAPTER: 'resend', RESEND_API_KEY: 'test-fake-key' },
           'owner@example.com'
         )
       ).toEqual({ transport: 'resend', deliverable: true })
@@ -475,9 +475,9 @@ describe('capabilities', () => {
       expect(
         emailCapabilityFromEnv(
           {
-            SETU_EMAIL_ADAPTER: 'resend',
+            QUDITO_EMAIL_ADAPTER: 'resend',
             RESEND_API_KEY: 'test-fake-key',
-            SETU_FORMS_NOTIFY_FROM: 'noreply@example.com'
+            QUDITO_FORMS_NOTIFY_FROM: 'noreply@example.com'
           },
           ''
         )
@@ -487,7 +487,7 @@ describe('capabilities', () => {
     it('console + settings from-address -> still not deliverable (transport gates console, not the from)', () => {
       expect(
         emailCapabilityFromEnv(
-          { SETU_EMAIL_ADAPTER: 'console' },
+          { QUDITO_EMAIL_ADAPTER: 'console' },
           'owner@example.com'
         )
       ).toEqual({ transport: 'console', deliverable: false })
@@ -499,8 +499,8 @@ describe('capabilities', () => {
       expect(
         emailCapabilityFromEnv(
           {
-            SETU_EMAIL_ADAPTER: 'resend',
-            SETU_FORMS_NOTIFY_FROM: 'noreply@example.com'
+            QUDITO_EMAIL_ADAPTER: 'resend',
+            QUDITO_FORMS_NOTIFY_FROM: 'noreply@example.com'
           },
           'owner@example.com'
         )
@@ -514,9 +514,9 @@ describe('capabilities', () => {
       expect(
         emailCapabilityFromEnv(
           {
-            SETU_EMAIL_ADAPTER: 'console',
-            SETU_SMTP_HOST: '127.0.0.1',
-            SETU_SMTP_PORT: '11025'
+            QUDITO_EMAIL_ADAPTER: 'console',
+            QUDITO_SMTP_HOST: '127.0.0.1',
+            QUDITO_SMTP_PORT: '11025'
           },
           'owner@example.com',
           'smtp'
@@ -547,7 +547,7 @@ describe('capabilities', () => {
     it('resend with the API key -> effective resend', () => {
       expect(
         usableEmailTransport({
-          SETU_EMAIL_ADAPTER: 'resend',
+          QUDITO_EMAIL_ADAPTER: 'resend',
           RESEND_API_KEY: 'test-fake-key'
         })
       ).toEqual({
@@ -559,7 +559,7 @@ describe('capabilities', () => {
     })
 
     it('resend WITHOUT the API key -> falls back to console and names the missing variable (never its value)', () => {
-      expect(usableEmailTransport({ SETU_EMAIL_ADAPTER: 'resend' })).toEqual({
+      expect(usableEmailTransport({ QUDITO_EMAIL_ADAPTER: 'resend' })).toEqual({
         selected: 'resend',
         source: 'env',
         effective: 'console',
@@ -573,24 +573,24 @@ describe('capabilities', () => {
     it('resend with a BROKEN timeout override -> falls back to console and names the variable', () => {
       expect(
         usableEmailTransport({
-          SETU_EMAIL_ADAPTER: 'resend',
+          QUDITO_EMAIL_ADAPTER: 'resend',
           RESEND_API_KEY: 'test-fake-key',
-          SETU_RESEND_TIMEOUT_MS: 'soon'
+          QUDITO_RESEND_TIMEOUT_MS: 'soon'
         })
       ).toEqual({
         selected: 'resend',
         source: 'env',
         effective: 'console',
-        problem: expect.stringContaining('SETU_RESEND_TIMEOUT_MS')
+        problem: expect.stringContaining('QUDITO_RESEND_TIMEOUT_MS')
       })
     })
 
     it('resend with a VALID timeout override stays effective resend', () => {
       expect(
         usableEmailTransport({
-          SETU_EMAIL_ADAPTER: 'resend',
+          QUDITO_EMAIL_ADAPTER: 'resend',
           RESEND_API_KEY: 'test-fake-key',
-          SETU_RESEND_TIMEOUT_MS: '4000'
+          QUDITO_RESEND_TIMEOUT_MS: '4000'
         })
       ).toEqual({
         selected: 'resend',
@@ -603,9 +603,9 @@ describe('capabilities', () => {
     it('smtp with a usable config -> effective smtp', () => {
       expect(
         usableEmailTransport({
-          SETU_EMAIL_ADAPTER: 'smtp',
-          SETU_SMTP_HOST: '127.0.0.1',
-          SETU_SMTP_PORT: '1025'
+          QUDITO_EMAIL_ADAPTER: 'smtp',
+          QUDITO_SMTP_HOST: '127.0.0.1',
+          QUDITO_SMTP_PORT: '1025'
         })
       ).toEqual({
         selected: 'smtp',
@@ -616,11 +616,11 @@ describe('capabilities', () => {
     })
 
     it('smtp with an unusable config -> console + smtpConfigFromEnv problem string', () => {
-      expect(usableEmailTransport({ SETU_EMAIL_ADAPTER: 'smtp' })).toEqual({
+      expect(usableEmailTransport({ QUDITO_EMAIL_ADAPTER: 'smtp' })).toEqual({
         selected: 'smtp',
         source: 'env',
         effective: 'console',
-        problem: 'SETU_SMTP_HOST is unset'
+        problem: 'QUDITO_SMTP_HOST is unset'
       })
     })
 
@@ -630,30 +630,30 @@ describe('capabilities', () => {
     // deliberately UNCHANGED (effective stays 'console'): hard-failing boot would break an
     // upgrade for a deployment that currently "works" via the console fallback.
     it('an unrecognized env transport -> console fallback KEPT, with a problem naming the variable and the value', () => {
-      const t = usableEmailTransport({ SETU_EMAIL_ADAPTER: 'sendgrid' })
+      const t = usableEmailTransport({ QUDITO_EMAIL_ADAPTER: 'sendgrid' })
       expect(t.selected).toBe('sendgrid')
       expect(t.source).toBe('env')
       expect(t.effective).toBe('console')
-      expect(t.problem).toContain('SETU_EMAIL_ADAPTER')
+      expect(t.problem).toContain('QUDITO_EMAIL_ADAPTER')
       expect(t.problem).toContain('sendgrid')
       expect(t.problem).toContain('console, resend or smtp')
     })
 
     it('a capitalised env transport is unrecognized too (the case #942 opened on)', () => {
-      const t = usableEmailTransport({ SETU_EMAIL_ADAPTER: 'Resend' })
+      const t = usableEmailTransport({ QUDITO_EMAIL_ADAPTER: 'Resend' })
       expect(t.effective).toBe('console')
       expect(t.problem).toContain('Resend')
     })
 
     // Unset and '' are the SILENT default — naming a problem for them would shout at every
     // zero-config boot, which is the normal state.
-    it('unset / empty SETU_EMAIL_ADAPTER stays the silent console default', () => {
+    it('unset / empty QUDITO_EMAIL_ADAPTER stays the silent console default', () => {
       expect(usableEmailTransport({}).problem).toBeNull()
       expect(
-        usableEmailTransport({ SETU_EMAIL_ADAPTER: '' }).problem
+        usableEmailTransport({ QUDITO_EMAIL_ADAPTER: '' }).problem
       ).toBeNull()
       expect(
-        usableEmailTransport({ SETU_EMAIL_ADAPTER: 'console' }).problem
+        usableEmailTransport({ QUDITO_EMAIL_ADAPTER: 'console' }).problem
       ).toBeNull()
     })
 
@@ -665,7 +665,7 @@ describe('capabilities', () => {
       expect(t.source).toBe('settings')
       expect(t.effective).toBe('console')
       expect(t.problem).toContain('email.provider')
-      expect(t.problem).not.toContain('SETU_EMAIL_ADAPTER')
+      expect(t.problem).not.toContain('QUDITO_EMAIL_ADAPTER')
     })
 
     // #890 fail-safe: a provider STORED in settings.json is exactly as untrustworthy as an env
@@ -684,14 +684,14 @@ describe('capabilities', () => {
         selected: 'smtp',
         source: 'settings',
         effective: 'console',
-        problem: 'SETU_SMTP_HOST is unset'
+        problem: 'QUDITO_SMTP_HOST is unset'
       })
     })
 
     it('a usable settings provider is honored even when the env var names a different one', () => {
       expect(
         usableEmailTransport(
-          { SETU_EMAIL_ADAPTER: 'console', SETU_SMTP_HOST: '127.0.0.1' },
+          { QUDITO_EMAIL_ADAPTER: 'console', QUDITO_SMTP_HOST: '127.0.0.1' },
           'smtp'
         )
       ).toEqual({
@@ -704,20 +704,20 @@ describe('capabilities', () => {
   })
 
   // #890: the provider CHOICE precedence — settings.json's `email.provider` wins, the
-  // SETU_EMAIL_ADAPTER env var is the fallback, console is the zero-config default. Same shape
+  // QUDITO_EMAIL_ADAPTER env var is the fallback, console is the zero-config default. Same shape
   // and same discipline as resolveFromAddress below: `source` makes the winner observable (it is
   // served on GET /api/email/status), and the both-set case is the ORDER-SENSITIVE kill-shot —
   // swap the two branches in resolveEmailProvider and it fails.
   describe('resolveEmailProvider (settings win, env fallback, console default)', () => {
     it('BOTH set -> the settings value wins, source is "settings"', () => {
       expect(
-        resolveEmailProvider('smtp', { SETU_EMAIL_ADAPTER: 'resend' })
+        resolveEmailProvider('smtp', { QUDITO_EMAIL_ADAPTER: 'resend' })
       ).toEqual({ selected: 'smtp', source: 'settings' })
     })
 
     it('settings empty, env set -> env is the fallback, source is "env"', () => {
       expect(
-        resolveEmailProvider('', { SETU_EMAIL_ADAPTER: 'resend' })
+        resolveEmailProvider('', { QUDITO_EMAIL_ADAPTER: 'resend' })
       ).toEqual({ selected: 'resend', source: 'env' })
     })
 
@@ -761,38 +761,38 @@ describe('capabilities', () => {
 
     // #930: the dropdown and the sender must agree — the comment on usableEmailTransport is
     // explicit that "which adapter sends the next email" and "what the admin screen reports"
-    // cannot drift, so a broken SETU_RESEND_TIMEOUT_MS has to disable the option here too.
+    // cannot drift, so a broken QUDITO_RESEND_TIMEOUT_MS has to disable the option here too.
     it('resend: a broken timeout override makes the option unusable, with the same reason', () => {
       const broken = emailTransportOptions({
         RESEND_API_KEY: 'test-fake-key',
-        SETU_RESEND_TIMEOUT_MS: '-5'
+        QUDITO_RESEND_TIMEOUT_MS: '-5'
       }).find((t) => t.id === 'resend')
       expect(broken?.usable).toBe(false)
-      expect(broken?.problem).toContain('SETU_RESEND_TIMEOUT_MS')
+      expect(broken?.problem).toContain('QUDITO_RESEND_TIMEOUT_MS')
     })
 
-    it('smtp: unset host gets the "add SETU_SMTP_HOST" remediation; a usable config is usable', () => {
+    it('smtp: unset host gets the "add QUDITO_SMTP_HOST" remediation; a usable config is usable', () => {
       const without = emailTransportOptions({}).find((t) => t.id === 'smtp')
       expect(without?.usable).toBe(false)
       expect(without?.problem).toBe(
-        'Add SETU_SMTP_HOST to the server environment to enable SMTP.'
+        'Add QUDITO_SMTP_HOST to the server environment to enable SMTP.'
       )
       const withConfig = emailTransportOptions({
-        SETU_SMTP_HOST: '127.0.0.1',
-        SETU_SMTP_PORT: '11025'
+        QUDITO_SMTP_HOST: '127.0.0.1',
+        QUDITO_SMTP_PORT: '11025'
       }).find((t) => t.id === 'smtp')
       expect(withConfig).toEqual({ id: 'smtp', usable: true, problem: null })
     })
 
     it('smtp misconfigured beyond a missing host: the specific reason, never a credential value', () => {
       const opt = emailTransportOptions({
-        SETU_SMTP_HOST: '127.0.0.1',
-        SETU_SMTP_USER: 'postmaster',
-        SETU_SMTP_PASS: ''
+        QUDITO_SMTP_HOST: '127.0.0.1',
+        QUDITO_SMTP_USER: 'postmaster',
+        QUDITO_SMTP_PASS: ''
       }).find((t) => t.id === 'smtp')
       expect(opt?.usable).toBe(false)
       expect(opt?.problem).toContain(
-        'SETU_SMTP_USER and SETU_SMTP_PASS must be set together'
+        'QUDITO_SMTP_USER and QUDITO_SMTP_PASS must be set together'
       )
       expect(opt?.problem).not.toContain('postmaster')
     })
@@ -814,7 +814,7 @@ describe('capabilities', () => {
     it('BOTH set -> the settings value wins, source is "settings"', () => {
       expect(
         resolveFromAddress('owner@settings.example', {
-          SETU_FORMS_NOTIFY_FROM: 'ops@env.example'
+          QUDITO_FORMS_NOTIFY_FROM: 'ops@env.example'
         })
       ).toEqual({
         effective: 'owner@settings.example',
@@ -825,7 +825,7 @@ describe('capabilities', () => {
 
     it('settings empty, env set -> env is the fallback, source is "env"', () => {
       expect(
-        resolveFromAddress('', { SETU_FORMS_NOTIFY_FROM: 'ops@env.example' })
+        resolveFromAddress('', { QUDITO_FORMS_NOTIFY_FROM: 'ops@env.example' })
       ).toEqual({ effective: 'ops@env.example', source: 'env', problem: null })
     })
 
@@ -856,10 +856,10 @@ describe('capabilities', () => {
     it('accepts the display-name form, keeping the display name in `effective`', () => {
       expect(
         resolveFromAddress(undefined, {
-          SETU_FORMS_NOTIFY_FROM: 'Setu <noreply@example.com>'
+          QUDITO_FORMS_NOTIFY_FROM: 'Qudito <noreply@example.com>'
         })
       ).toEqual({
-        effective: 'Setu <noreply@example.com>',
+        effective: 'Qudito <noreply@example.com>',
         source: 'env',
         problem: null
       })
@@ -871,12 +871,12 @@ describe('capabilities', () => {
     // on the PR that would break it. This assertion is the PR-lane guard for that.
     it("accepts e2e/captcha.config.ts's exact from-address, and it counts toward deliverable", () => {
       const env = {
-        SETU_FORMS_NOTIFY_FROM: 'Setu E2E <e2e@setu.test>',
-        SETU_EMAIL_ADAPTER: 'resend',
+        QUDITO_FORMS_NOTIFY_FROM: 'Qudito E2E <e2e@qudito.test>',
+        QUDITO_EMAIL_ADAPTER: 'resend',
         RESEND_API_KEY: 're_e2e_dummy_never_called'
       }
       expect(resolveFromAddress(undefined, env)).toEqual({
-        effective: 'Setu E2E <e2e@setu.test>',
+        effective: 'Qudito E2E <e2e@qudito.test>',
         source: 'env',
         problem: null
       })
@@ -886,7 +886,7 @@ describe('capabilities', () => {
     it('still accepts the bare addr-spec form', () => {
       expect(
         resolveFromAddress(undefined, {
-          SETU_FORMS_NOTIFY_FROM: 'ops@env.example'
+          QUDITO_FORMS_NOTIFY_FROM: 'ops@env.example'
         }).effective
       ).toBe('ops@env.example')
     })
@@ -895,14 +895,14 @@ describe('capabilities', () => {
     // the angle brackets is validated exactly as a bare value is.
     it('rejects a display-name form whose address half is not an address', () => {
       for (const v of [
-        'Setu <not-an-address>',
-        'Setu <>',
+        'Qudito <not-an-address>',
+        'Qudito <>',
         '<>',
-        'Setu <   >'
+        'Qudito <   >'
       ]) {
-        const r = resolveFromAddress(undefined, { SETU_FORMS_NOTIFY_FROM: v })
+        const r = resolveFromAddress(undefined, { QUDITO_FORMS_NOTIFY_FROM: v })
         expect(r.effective).toBeNull()
-        expect(r.problem).toContain('SETU_FORMS_NOTIFY_FROM')
+        expect(r.problem).toContain('QUDITO_FORMS_NOTIFY_FROM')
       }
     })
 
@@ -913,10 +913,11 @@ describe('capabilities', () => {
       for (const v of [
         'Evil\nBcc: someone@else.example <ops@env.example>',
         'ops@env.example\r\nBcc: someone@else.example',
-        'Setu \u0000 <ops@env.example>'
+        'Qudito \u0000 <ops@env.example>'
       ]) {
         expect(
-          resolveFromAddress(undefined, { SETU_FORMS_NOTIFY_FROM: v }).effective
+          resolveFromAddress(undefined, { QUDITO_FORMS_NOTIFY_FROM: v })
+            .effective
         ).toBeNull()
       }
     })
@@ -924,9 +925,9 @@ describe('capabilities', () => {
     it('trims padding rather than sending it', () => {
       expect(
         resolveFromAddress(undefined, {
-          SETU_FORMS_NOTIFY_FROM: '  Setu <ops@env.example>  '
+          QUDITO_FORMS_NOTIFY_FROM: '  Qudito <ops@env.example>  '
         }).effective
-      ).toBe('Setu <ops@env.example>')
+      ).toBe('Qudito <ops@env.example>')
     })
 
     // #942: the env branch was never format-checked, so a whitespace-only value satisfied this
@@ -935,29 +936,29 @@ describe('capabilities', () => {
     // settings field uses. That rule is deliberately NOT a bare z.string().email() over the whole
     // value: neither side has ever applied one to the env var, and doing so would reject the
     // display-name form, which was #957's entire premise.
-    it('a whitespace-only SETU_FORMS_NOTIFY_FROM does not resolve — null, with a named problem', () => {
+    it('a whitespace-only QUDITO_FORMS_NOTIFY_FROM does not resolve — null, with a named problem', () => {
       const r = resolveFromAddress(undefined, {
-        SETU_FORMS_NOTIFY_FROM: '   '
+        QUDITO_FORMS_NOTIFY_FROM: '   '
       })
       expect(r.effective).toBeNull()
       expect(r.source).toBeNull()
-      expect(r.problem).toContain('SETU_FORMS_NOTIFY_FROM')
+      expect(r.problem).toContain('QUDITO_FORMS_NOTIFY_FROM')
     })
 
-    it('a malformed SETU_FORMS_NOTIFY_FROM does not resolve, and the problem never echoes the value', () => {
+    it('a malformed QUDITO_FORMS_NOTIFY_FROM does not resolve, and the problem never echoes the value', () => {
       const r = resolveFromAddress(undefined, {
-        SETU_FORMS_NOTIFY_FROM: 'ops-at-env.example'
+        QUDITO_FORMS_NOTIFY_FROM: 'ops-at-env.example'
       })
       expect(r.effective).toBeNull()
-      expect(r.problem).toContain('SETU_FORMS_NOTIFY_FROM')
+      expect(r.problem).toContain('QUDITO_FORMS_NOTIFY_FROM')
       expect(r.problem).not.toContain('ops-at-env.example')
     })
 
     // Unset / '' is "not configured", not "misconfigured" — no problem to name.
-    it('an unset or empty SETU_FORMS_NOTIFY_FROM is silent, not a problem', () => {
+    it('an unset or empty QUDITO_FORMS_NOTIFY_FROM is silent, not a problem', () => {
       expect(resolveFromAddress(undefined, {}).problem).toBeNull()
       expect(
-        resolveFromAddress(undefined, { SETU_FORMS_NOTIFY_FROM: '' }).problem
+        resolveFromAddress(undefined, { QUDITO_FORMS_NOTIFY_FROM: '' }).problem
       ).toBeNull()
     })
 
@@ -969,7 +970,7 @@ describe('capabilities', () => {
     // set pinned, mirroring the unauthenticated-capabilities key pin above.
     it('publicFrom exposes exactly the from-address keys the client is meant to see', () => {
       const r = resolveFromAddress(undefined, {
-        SETU_FORMS_NOTIFY_FROM: 'ops-at-env.example'
+        QUDITO_FORMS_NOTIFY_FROM: 'ops-at-env.example'
       })
       expect(Object.keys(publicFrom(r)).sort()).toEqual([
         'effective',
@@ -982,7 +983,7 @@ describe('capabilities', () => {
       expect(
         publicFrom(
           resolveFromAddress('owner@settings.example', {
-            SETU_FORMS_NOTIFY_FROM: 'ops@env.example'
+            QUDITO_FORMS_NOTIFY_FROM: 'ops@env.example'
           })
         )
       ).toEqual({
@@ -997,7 +998,7 @@ describe('capabilities', () => {
     it('a malformed env value does not disturb a good settings value', () => {
       expect(
         resolveFromAddress('owner@settings.example', {
-          SETU_FORMS_NOTIFY_FROM: 'nope'
+          QUDITO_FORMS_NOTIFY_FROM: 'nope'
         })
       ).toEqual({
         effective: 'owner@settings.example',
@@ -1063,11 +1064,11 @@ describe('capabilities', () => {
     it('parses a full config (host, port, secure, auth)', () => {
       expect(
         smtpConfigFromEnv({
-          SETU_SMTP_HOST: 'smtp.example.com',
-          SETU_SMTP_PORT: '465',
-          SETU_SMTP_SECURE: 'true',
-          SETU_SMTP_USER: 'u',
-          SETU_SMTP_PASS: 'p'
+          QUDITO_SMTP_HOST: 'smtp.example.com',
+          QUDITO_SMTP_PORT: '465',
+          QUDITO_SMTP_SECURE: 'true',
+          QUDITO_SMTP_USER: 'u',
+          QUDITO_SMTP_PASS: 'p'
         })
       ).toEqual({
         config: {
@@ -1082,31 +1083,31 @@ describe('capabilities', () => {
     it('auth is omitted (not half-built) when user/pass are unset — Mailpit needs none', () => {
       expect(
         smtpConfigFromEnv({
-          SETU_SMTP_HOST: '127.0.0.1',
-          SETU_SMTP_PORT: '11025'
+          QUDITO_SMTP_HOST: '127.0.0.1',
+          QUDITO_SMTP_PORT: '11025'
         })
       ).toEqual({ config: { host: '127.0.0.1', port: 11025, secure: false } })
     })
 
-    it('defaults the port to 587 (submission) when SETU_SMTP_PORT is unset', () => {
-      expect(smtpConfigFromEnv({ SETU_SMTP_HOST: 'smtp.example.com' })).toEqual(
-        {
-          config: { host: 'smtp.example.com', port: 587, secure: false }
-        }
-      )
+    it('defaults the port to 587 (submission) when QUDITO_SMTP_PORT is unset', () => {
+      expect(
+        smtpConfigFromEnv({ QUDITO_SMTP_HOST: 'smtp.example.com' })
+      ).toEqual({
+        config: { host: 'smtp.example.com', port: 587, secure: false }
+      })
     })
 
     it('missing host -> problem naming the variable', () => {
-      const r = smtpConfigFromEnv({ SETU_SMTP_PORT: '1025' })
+      const r = smtpConfigFromEnv({ QUDITO_SMTP_PORT: '1025' })
       expect(r).toHaveProperty('problem')
-      expect((r as { problem: string }).problem).toContain('SETU_SMTP_HOST')
+      expect((r as { problem: string }).problem).toContain('QUDITO_SMTP_HOST')
     })
 
     it('non-numeric / out-of-range port -> problem, never NaN in a config', () => {
       for (const bad of ['abc', '0', '65536', '12.5']) {
         const r = smtpConfigFromEnv({
-          SETU_SMTP_HOST: 'h',
-          SETU_SMTP_PORT: bad
+          QUDITO_SMTP_HOST: 'h',
+          QUDITO_SMTP_PORT: bad
         })
         expect(r, `port ${JSON.stringify(bad)}`).toHaveProperty('problem')
       }
@@ -1114,16 +1115,16 @@ describe('capabilities', () => {
 
     it('user without pass (and vice versa) -> problem; the message never echoes the values', () => {
       const r1 = smtpConfigFromEnv({
-        SETU_SMTP_HOST: 'h',
-        SETU_SMTP_USER: 'only-user-value'
+        QUDITO_SMTP_HOST: 'h',
+        QUDITO_SMTP_USER: 'only-user-value'
       })
       expect(r1).toHaveProperty('problem')
       expect((r1 as { problem: string }).problem).not.toContain(
         'only-user-value'
       )
       const r2 = smtpConfigFromEnv({
-        SETU_SMTP_HOST: 'h',
-        SETU_SMTP_PASS: 'secret-pass-value'
+        QUDITO_SMTP_HOST: 'h',
+        QUDITO_SMTP_PASS: 'secret-pass-value'
       })
       expect(r2).toHaveProperty('problem')
       expect((r2 as { problem: string }).problem).not.toContain(
@@ -1136,7 +1137,7 @@ describe('capabilities', () => {
     // request. These are the operator's escape hatch for a genuinely slow relay.
     describe('smtp timeout overrides (#928)', () => {
       it('omits all four when unset — the adapter applies its own bounded defaults', () => {
-        expect(smtpConfigFromEnv({ SETU_SMTP_HOST: 'h' })).toEqual({
+        expect(smtpConfigFromEnv({ QUDITO_SMTP_HOST: 'h' })).toEqual({
           config: { host: 'h', port: 587, secure: false }
         })
       })
@@ -1144,11 +1145,11 @@ describe('capabilities', () => {
       it('passes each override through under the adapter option name', () => {
         expect(
           smtpConfigFromEnv({
-            SETU_SMTP_HOST: 'h',
-            SETU_SMTP_CONNECTION_TIMEOUT_MS: '11000',
-            SETU_SMTP_GREETING_TIMEOUT_MS: '12000',
-            SETU_SMTP_SOCKET_TIMEOUT_MS: '13000',
-            SETU_SMTP_DNS_TIMEOUT_MS: '14000'
+            QUDITO_SMTP_HOST: 'h',
+            QUDITO_SMTP_CONNECTION_TIMEOUT_MS: '11000',
+            QUDITO_SMTP_GREETING_TIMEOUT_MS: '12000',
+            QUDITO_SMTP_SOCKET_TIMEOUT_MS: '13000',
+            QUDITO_SMTP_DNS_TIMEOUT_MS: '14000'
           })
         ).toEqual({
           config: {
@@ -1166,8 +1167,8 @@ describe('capabilities', () => {
       it('accepts a partial override without disturbing the others', () => {
         expect(
           smtpConfigFromEnv({
-            SETU_SMTP_HOST: 'h',
-            SETU_SMTP_SOCKET_TIMEOUT_MS: '45000'
+            QUDITO_SMTP_HOST: 'h',
+            QUDITO_SMTP_SOCKET_TIMEOUT_MS: '45000'
           })
         ).toEqual({
           config: { host: 'h', port: 587, secure: false, socketTimeout: 45_000 }
@@ -1177,14 +1178,14 @@ describe('capabilities', () => {
       it('fails closed on a bad value rather than silently restoring the multi-minute default', () => {
         for (const bad of ['abc', '0', '-1', '1.5', '3600001']) {
           const r = smtpConfigFromEnv({
-            SETU_SMTP_HOST: 'h',
-            SETU_SMTP_SOCKET_TIMEOUT_MS: bad
+            QUDITO_SMTP_HOST: 'h',
+            QUDITO_SMTP_SOCKET_TIMEOUT_MS: bad
           })
           expect(r, `socket timeout ${JSON.stringify(bad)}`).toHaveProperty(
             'problem'
           )
           expect((r as { problem: string }).problem).toContain(
-            'SETU_SMTP_SOCKET_TIMEOUT_MS'
+            'QUDITO_SMTP_SOCKET_TIMEOUT_MS'
           )
         }
       })
@@ -1196,23 +1197,23 @@ describe('capabilities', () => {
     describe('resendConfigFromEnv (#930)', () => {
       it('omits the override when unset — the adapter applies its own bounded default', () => {
         expect(resendConfigFromEnv({})).toEqual({ config: {} })
-        expect(resendConfigFromEnv({ SETU_RESEND_TIMEOUT_MS: '' })).toEqual({
+        expect(resendConfigFromEnv({ QUDITO_RESEND_TIMEOUT_MS: '' })).toEqual({
           config: {}
         })
       })
 
       it('passes a valid override through under the adapter option name', () => {
-        expect(resendConfigFromEnv({ SETU_RESEND_TIMEOUT_MS: '3000' })).toEqual(
-          { config: { requestTimeoutMs: 3_000 } }
-        )
+        expect(
+          resendConfigFromEnv({ QUDITO_RESEND_TIMEOUT_MS: '3000' })
+        ).toEqual({ config: { requestTimeoutMs: 3_000 } })
       })
 
       it('fails closed on a bad value rather than silently ignoring it', () => {
         for (const bad of ['abc', '0', '-1', '1.5', '3600001']) {
-          const r = resendConfigFromEnv({ SETU_RESEND_TIMEOUT_MS: bad })
+          const r = resendConfigFromEnv({ QUDITO_RESEND_TIMEOUT_MS: bad })
           expect(r, `timeout ${JSON.stringify(bad)}`).toHaveProperty('problem')
           expect((r as { problem: string }).problem).toContain(
-            'SETU_RESEND_TIMEOUT_MS'
+            'QUDITO_RESEND_TIMEOUT_MS'
           )
         }
       })
@@ -1220,7 +1221,7 @@ describe('capabilities', () => {
       it('never echoes RESEND_API_KEY in the problem string', () => {
         const r = resendConfigFromEnv({
           RESEND_API_KEY: 'super-secret-key',
-          SETU_RESEND_TIMEOUT_MS: 'abc'
+          QUDITO_RESEND_TIMEOUT_MS: 'abc'
         })
         expect(JSON.stringify(r)).not.toContain('super-secret-key')
       })

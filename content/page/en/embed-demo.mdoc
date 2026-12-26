@@ -12,9 +12,9 @@ sandboxed `srcdoc` frame — statically when there is no poster, behind the clic
 facade when there is one. Both are fixtures for the sandbox assertions in
 `apps/site/test/embed-block.test.ts` (#1115).
 
-{% embed url="https://x.com/withsetu/status/1" provider="twitter" providerLabel="X (Twitter)" mediaType="rich" title="Script embed, static srcdoc" html="<blockquote>A script-based embed</blockquote>" /%}
+{% embed url="https://x.com/quditoapp/status/1" provider="twitter" providerLabel="X (Twitter)" mediaType="rich" title="Script embed, static srcdoc" html="<blockquote>A script-based embed</blockquote>" /%}
 
-{% embed url="https://bsky.app/profile/setu.example/post/abc" provider="bluesky" providerLabel="Bluesky" mediaType="rich" title="Script embed behind a facade" html="<blockquote>A script-based embed behind a poster</blockquote>" thumbnailUrl="https://cdn.example.test/script-thumb.jpg" /%}
+{% embed url="https://bsky.app/profile/qudito.example/post/abc" provider="bluesky" providerLabel="Bluesky" mediaType="rich" title="Script embed behind a facade" html="<blockquote>A script-based embed behind a poster</blockquote>" thumbnailUrl="https://cdn.example.test/script-thumb.jpg" /%}
 
 Embeds outside the provider allowlist (#1246). The oEmbed resolver only ever returns
 registered providers, but content can be written directly, so the renderer re-checks: an

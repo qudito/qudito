@@ -32,7 +32,7 @@ describe('slashBlocks — hero deduplication', () => {
     expect(heroEntries).toHaveLength(1)
   })
 
-  it('hero entry inserts a heroBlock node (not a setuBlock)', () => {
+  it('hero entry inserts a heroBlock node (not a quditoBlock)', () => {
     const heroEntry = slashBlocks().find((b) => b.title === 'Hero')
     expect(heroEntry).toBeDefined()
     if (!heroEntry) return
@@ -64,7 +64,7 @@ describe('slashBlocks — spacer (#183)', () => {
     expect(spacer!.keywords).toContain('space')
   })
 
-  it('spacer entry inserts an attribute-free spacerBlock atom (not a setuBlock)', () => {
+  it('spacer entry inserts an attribute-free spacerBlock atom (not a quditoBlock)', () => {
     const spacer = slashBlocks().find((b) => b.title === 'Spacer')
     expect(spacer).toBeDefined()
     if (!spacer) return

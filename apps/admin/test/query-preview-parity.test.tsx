@@ -8,7 +8,7 @@ import {
   rowToContentRow,
   runQuery,
   selectPosts
-} from '@setu/core'
+} from '@qudito/core'
 import type {
   ContentRow,
   DeployInfo,
@@ -17,7 +17,7 @@ import type {
   PostRow,
   PostsQuery,
   TiptapDoc
-} from '@setu/core'
+} from '@qudito/core'
 import { resolvePreviewPosts } from '../src/editor/preview-posts'
 import { QueryPreview } from '../src/editor/QueryPreview'
 import type { QueryAttrs, RunQuery } from '../src/editor/QueryPreview'

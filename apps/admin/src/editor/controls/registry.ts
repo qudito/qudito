@@ -1,4 +1,4 @@
-import type { BlockControl } from '@setu/core'
+import type { BlockControl } from '@qudito/core'
 import type { ControlProps } from './types'
 import { TextControl, UrlControl, NumberControl } from './text'
 import { TextareaControl } from './textarea'

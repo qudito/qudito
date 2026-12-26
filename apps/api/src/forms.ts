@@ -8,7 +8,7 @@ import {
   DEFAULT_ROLES,
   SUBMISSIONS_PAGE_DEFAULT,
   SUBMISSIONS_PAGE_MAX
-} from '@setu/core'
+} from '@qudito/core'
 import type {
   Action,
   Actor,
@@ -16,7 +16,7 @@ import type {
   SubmissionPort,
   SubmissionFilter,
   SubmissionInput
-} from '@setu/core'
+} from '@qudito/core'
 import { authMiddleware } from './auth/middleware'
 import { apiOnError } from './errors'
 import type { ResolveActor } from './auth/resolve-actor'
@@ -94,7 +94,7 @@ const FORM_ADMIN_MAX_BYTES = 1 * 1024 * 1024
 /** #918: the per-client bound on the unauthenticated submit route. 5 per minute is far above any
  *  human filling in a contact form (including a couple of validation retries) and far below what
  *  makes an open mail relay interesting. Overridable per deployment via
- *  SETU_FORMS_SUBMIT_MAX_PER_WINDOW / SETU_FORMS_SUBMIT_WINDOW_MS (server.ts).
+ *  QUDITO_FORMS_SUBMIT_MAX_PER_WINDOW / QUDITO_FORMS_SUBMIT_WINDOW_MS (server.ts).
  *
  *  `maxKeys` matters as much as the numbers: the key is a client address, so without a cap the
  *  limiter's own Map would be the DoS — see createWindowLimiter's note. 10k live buckets measures
@@ -128,9 +128,9 @@ function refusalMessage(
   const bound = `${rate.max} per ${Math.round(rate.windowMs / 1000)}s`
   const hint =
     trust.proxies.length === 0
-      ? ' If this server sits behind a reverse proxy or CDN, note that SETU_TRUSTED_PROXIES is ' +
+      ? ' If this server sits behind a reverse proxy or CDN, note that QUDITO_TRUSTED_PROXIES is ' +
         'unset, so every visitor is being keyed on the proxy address — i.e. the whole internet ' +
-        'shares one bucket and legitimate visitors will be refused. Set SETU_TRUSTED_PROXIES to ' +
+        'shares one bucket and legitimate visitors will be refused. Set QUDITO_TRUSTED_PROXIES to ' +
         'the proxy address to key on real visitors.'
       : ''
   return (
@@ -410,8 +410,8 @@ export function createFormsApi(opts: {
    *  over-limiting rather than unlimited. */
   socketIp?: (c: Context) => string | undefined
   /** #918: what this deployment has declared about what sits in front of it —
-   *  `{ proxies }` from SETU_TRUSTED_PROXIES and the optional `header` from
-   *  SETU_TRUSTED_PROXY_HEADER. Empty — the default — means NO forwarded header is believed.
+   *  `{ proxies }` from QUDITO_TRUSTED_PROXIES and the optional `header` from
+   *  QUDITO_TRUSTED_PROXY_HEADER. Empty — the default — means NO forwarded header is believed.
    *  Read the three-level trust model in apps/api/src/client-ip.ts before changing anything
    *  here; in particular, declaring a proxy address does not on its own make a single-valued
    *  header believable, and that separation is load-bearing. */

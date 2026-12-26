@@ -1,5 +1,5 @@
-import { parseSettingsWithWarnings } from '@setu/core'
-import type { SiteSettings } from '@setu/core'
+import { parseSettingsWithWarnings } from '@qudito/core'
+import type { SiteSettings } from '@qudito/core'
 
 /**
  * #937: settings.json, read the way apps/site reads it — with the salvage warnings.

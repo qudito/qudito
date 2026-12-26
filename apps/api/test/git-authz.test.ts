@@ -4,9 +4,9 @@ import {
   writeActionRank,
   writeActionForChanges
 } from '../src/app'
-import { createMemoryGitPort } from '@setu/git-memory'
-import { createAuthz, DEFAULT_ROLES } from '@setu/core'
-import type { Action, Role } from '@setu/core'
+import { createMemoryGitPort } from '@qudito/git-memory'
+import { createAuthz, DEFAULT_ROLES } from '@qudito/core'
+import type { Action, Role } from '@qudito/core'
 import type { ResolveActor } from '../src/auth/resolve-actor'
 
 // #362 — /git/* is the repository write API and had NO authz gate (OWASP A01): an anonymous POST

@@ -162,9 +162,9 @@ export class EditorPage {
   }
 
   /** Top-level block elements in document order — Canvas.tsx renders each ProseMirror
-   *  top-level child as a direct child of `.setu-prose` (editor.css:22's comment
+   *  top-level child as a direct child of `.qudito-prose` (editor.css:22's comment
    *  confirms this is the render contract both the drag handle and `block-reorder.ts`'s
-   *  index math rely on), so `.setu-prose > *` is exactly `doc.child(i)` for every `i`. */
+   *  index math rely on), so `.qudito-prose > *` is exactly `doc.child(i)` for every `i`. */
   get blocks() {
     return this.body.locator('> *')
   }

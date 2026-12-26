@@ -161,7 +161,7 @@ function redactParamValue(name: string, value: string): string {
  *
  * What it does NOT do, because #910 is what over-claiming here cost: this is a heuristic over
  * text, not a parser, and it is only as good as its idea of where a URL starts and stops. A secret
- * pasted into prose as a bare word is not redacted (no Setu email does that, and a free-text
+ * pasted into prose as a bare word is not redacted (no Qudito email does that, and a free-text
  * heuristic would eat real content), and neither is one inside a transport-encoded blob it cannot
  * see into. The layer is a net, not a guarantee — routing a credential-bearing message to a
  * logging transport is still the bug.

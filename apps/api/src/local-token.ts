@@ -3,14 +3,14 @@ import {
   ensureLocalOwner,
   type AuthInstance,
   type LocalOwnerIdentity
-} from '@setu/auth'
+} from '@qudito/auth'
 import { handshakeFileName, writeHandshakeFile } from './handshake-file'
 
 export interface BuildLocalTokenOptionsArgs {
-  /** Repo dir whose `.setu/handshake-url` holds the persisted recovery link (server.ts:
-   *  `SETU_REPO_DIR ?? cwd`). */
+  /** Repo dir whose `.qudito/handshake-url` holds the persisted recovery link (server.ts:
+   *  `QUDITO_REPO_DIR ?? cwd`). */
   dir: string
-  /** Admin SPA origin the handshake URL points at (server.ts: `SETU_ADMIN_ORIGIN ?? :5173`). */
+  /** Admin SPA origin the handshake URL points at (server.ts: `QUDITO_ADMIN_ORIGIN ?? :5173`). */
   adminOrigin: string
   /** Forward reference to the auth instance: `auth` doesn't exist yet when this provider is
    *  built (createAuth itself takes the result as an option), so the caller passes a getter that
@@ -20,7 +20,7 @@ export interface BuildLocalTokenOptionsArgs {
   /** Owner identity for `ensureLocalOwner` (#248 Task 7) — resolved ONCE by the caller (server.ts
    *  via `resolveGitIdentity()`, "read git config once at boot"), not on every exchange. */
   identity: LocalOwnerIdentity
-  /** `pnpm dev` lane (SETU_DEV_LANE): the file becomes `.setu/handshake-url.<lane>` so lanes
+  /** `pnpm dev` lane (QUDITO_DEV_LANE): the file becomes `.qudito/handshake-url.<lane>` so lanes
    *  sharing a sandbox don't overwrite each other's link (#1213). Validated at build time. */
   lane?: string
   /** Injectable handshake-file writer — tests drive the persist-failure/self-heal path with a
@@ -31,7 +31,7 @@ export interface BuildLocalTokenOptionsArgs {
 
 /** Loopback token handshake provider (local topology only, #248 Task 4; rotation + persistence
  *  #386): the process that boots the api mints a token; the admin exchanges it at POST
- *  /api/auth/local/exchange (see @setu/auth's localToken plugin) for a completely normal Better
+ *  /api/auth/local/exchange (see @qudito/auth's localToken plugin) for a completely normal Better
  *  Auth session. Closure state here holds the CURRENT token — a valid, unused one always exists.
  *
  *  ## Invariants
@@ -44,9 +44,9 @@ export interface BuildLocalTokenOptionsArgs {
  *  - `getToken()` returning non-null reflects a stable topology-level fact ("local-token
  *    capability exists" — the plugin 404s when it's null); the VALUE it returns changes on every
  *    consume. Single-use is guaranteed by that rotation (a consumed token no longer matches),
- *    plus the plugin's own last-consumed-token fallback — see @setu/auth's local-token-plugin.ts.
+ *    plus the plugin's own last-consumed-token fallback — see @qudito/auth's local-token-plugin.ts.
  *  - Self-healing persistence: when a persist fails, `pendingPersist` is set and the failure is
- *    only logged — the on-disk `.setu/handshake-url` is then STALE (it still holds the consumed,
+ *    only logged — the on-disk `.qudito/handshake-url` is then STALE (it still holds the consumed,
  *    dead token). Because the plugin calls `getToken()` at the start of EVERY exchange attempt —
  *    including attempts that will 401 on that dead token — `getToken()` retries the persist while
  *    the flag is set, clearing it on success. So a locked-out owner's own failed attempt with the
@@ -69,11 +69,11 @@ export function buildLocalTokenOptions(args: BuildLocalTokenOptionsArgs) {
   let pendingPersist = false
   const persistUrl = () => {
     try {
-      persist(dir, `${adminOrigin}/#setu-token=${token}`)
+      persist(dir, `${adminOrigin}/#qudito-token=${token}`)
       pendingPersist = false
     } catch (err) {
       pendingPersist = true
-      console.error('[auth] failed to write .setu/handshake-url', err)
+      console.error('[auth] failed to write .qudito/handshake-url', err)
     }
   }
   return {

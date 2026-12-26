@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import { parseSettings, DEFAULT_SETTINGS } from '@setu/core'
-import type { MediaSettings as MediaValues } from '@setu/core'
+import { parseSettings, DEFAULT_SETTINGS } from '@qudito/core'
+import type { MediaSettings as MediaValues } from '@qudito/core'
 import { useServices, OWNER_AUTHOR } from '../../data/store'
 import { useNotify } from '../../ui/notify'
 import { connectionError } from '../../ui/error-message'
@@ -38,7 +38,7 @@ import {
 } from '@/components/ui/alert-dialog'
 
 const SETTINGS_PATH = 'settings.json'
-const apiBase = import.meta.env.VITE_SETU_API ?? ''
+const apiBase = import.meta.env.VITE_QUDITO_API ?? ''
 
 const FORMAT_OPTIONS: { value: MediaValues['imageFormat']; label: string }[] = [
   { value: 'webp', label: 'WebP' },
@@ -362,8 +362,8 @@ export function MediaSettings() {
             </Button>
             <p className="text-xs text-muted-foreground">
               Image reprocessing runs in local or self-hosted mode. This site is
-              served from the edge — run reprocess from your local Setu or your
-              self-hosted server.
+              served from the edge — run reprocess from your local Qudito or
+              your self-hosted server.
             </p>
           </>
         ) : (

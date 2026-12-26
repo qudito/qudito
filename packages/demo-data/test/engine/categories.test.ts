@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import type { Category } from '@setu/core'
+import type { Category } from '@qudito/core'
 import { mergeCategoryNames } from '../../src/engine/categories'
 
 const existing: Category[] = [

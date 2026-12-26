@@ -27,7 +27,7 @@ That is exactly the lock we hit. The flow below routes around it.
    **Never `git checkout main` in a worktree to merge into it.**
 4. **`pnpm install` after every merge/pull that changes the dependency graph or
    `pnpm-lock.yaml`.** (This bit us: a merge added a workspace devDep and tests failed
-   with "Failed to load url @setu/…" until `pnpm install` relinked it.)
+   with "Failed to load url @qudito/…" until `pnpm install` relinked it.)
 5. **Sync small and often.** Merge `origin/main` into your branch at least at the start
    of each feature and before you ship — not once at the end.
 6. **Claim your turf** (see Ownership below) so two sessions don't edit the same files.

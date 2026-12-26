@@ -17,7 +17,7 @@ function QueryBlockView({ node, editor, selected }: ReactNodeViewProps) {
   return (
     <NodeViewWrapper>
       <div
-        className={`setu-block${selected ? ' is-selected' : ''}`}
+        className={`qudito-block${selected ? ' is-selected' : ''}`}
         data-tag="query"
         contentEditable={false}
       >
@@ -52,12 +52,12 @@ export const QueryBlock = Node.create<{ runQuery?: RunQuery }>({
     }
   },
   parseHTML() {
-    return [{ tag: 'div[data-setu-query-block]' }]
+    return [{ tag: 'div[data-qudito-query-block]' }]
   },
   renderHTML({ HTMLAttributes }) {
     return [
       'div',
-      mergeAttributes(HTMLAttributes, { 'data-setu-query-block': '' })
+      mergeAttributes(HTMLAttributes, { 'data-qudito-query-block': '' })
     ]
   },
   addNodeView() {

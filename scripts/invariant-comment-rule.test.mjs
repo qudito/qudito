@@ -1,4 +1,4 @@
-// Tests for the `setu/invariant-comment-names-test` ESLint rule (#961).
+// Tests for the `qudito/invariant-comment-names-test` ESLint rule (#961).
 //
 // The rule lives in eslint-rules/ rather than in a package, so it has no vitest project of
 // its own; it rides the `pnpm test:scripts` lane (`node --test 'scripts/*.test.mjs'`)
@@ -18,7 +18,7 @@ const ruleTester = new RuleTester({
 
 const noTest = [{ messageId: 'noTest' }]
 
-test('setu/invariant-comment-names-test', () => {
+test('qudito/invariant-comment-names-test', () => {
   ruleTester.run('invariant-comment-names-test', rule, {
     valid: [
       // ---- KILL-SHOT PAIR 1: a `.test.` filename is what makes this one pass ----

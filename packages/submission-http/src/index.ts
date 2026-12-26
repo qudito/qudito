@@ -4,7 +4,7 @@ import type {
   SubmissionInput,
   SubmissionFilter,
   FormSummary
-} from '@setu/core'
+} from '@qudito/core'
 
 /** A non-2xx answer from the forms API, carrying BOTH the status and the
  *  machine-readable reason the API sent (`{ error: 'forbidden' | 'invalid' |

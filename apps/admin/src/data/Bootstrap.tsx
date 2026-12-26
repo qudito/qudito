@@ -5,17 +5,17 @@ import {
   createMemoryDataPort,
   createMemoryIndexPort,
   createMemoryMediaIndexPort
-} from '@setu/db-memory'
-import { createMemoryGitPort } from '@setu/git-memory'
+} from '@qudito/db-memory'
+import { createMemoryGitPort } from '@qudito/git-memory'
 import {
   createIdbDataPort,
   createIdbIndexPort,
   createIdbMediaIndexPort
-} from '@setu/db-idb'
-import { createIdbGitPort } from '@setu/git-idb'
-import { createHttpGitPort, GitApiError } from '@setu/git-http'
-import { createMediaIndexService } from '@setu/core'
-import { createHttpSubmissionAdapter } from '@setu/submission-http'
+} from '@qudito/db-idb'
+import { createIdbGitPort } from '@qudito/git-idb'
+import { createHttpGitPort, GitApiError } from '@qudito/git-http'
+import { createMediaIndexService } from '@qudito/core'
+import { createHttpSubmissionAdapter } from '@qudito/submission-http'
 import { bootstrapServices, ServicesProvider } from './store'
 import type { Services } from './store'
 import { createHttpMediaIndexService } from './http-media-index-service'
@@ -87,7 +87,7 @@ function classifyApiFailure(err: unknown): CapabilitiesError {
 
 /** One startup attempt. Never rejects: every failure comes back as `{ ok: false }`. */
 async function startServices(): Promise<BootOutcome> {
-  const apiBase = import.meta.env.VITE_SETU_API
+  const apiBase = import.meta.env.VITE_QUDITO_API
   try {
     if (apiBase) {
       // Server-backed GitPort (Cut A): Publish commits to the real repo via the API.
@@ -103,7 +103,7 @@ async function startServices(): Promise<BootOutcome> {
       try {
         await git.headSha()
       } catch (err) {
-        console.error('[bootstrap] the Setu API could not be read.', err)
+        console.error('[bootstrap] the Qudito API could not be read.', err)
         return {
           ok: false,
           failure: { kind: 'api', error: classifyApiFailure(err) }
@@ -235,7 +235,7 @@ async function startServices(): Promise<BootOutcome> {
       }
     }
   } catch (err) {
-    console.error('Setu failed to start.', err)
+    console.error('Qudito failed to start.', err)
     return {
       ok: false,
       failure:
@@ -350,7 +350,7 @@ function BootFailed({ onRetry }: { onRetry: () => Promise<void> }) {
     <div className="flex min-h-svh items-center justify-center p-6">
       <Card className="w-full max-w-md" role="alert">
         <CardHeader className="text-center">
-          <CardTitle>Setu couldn&apos;t start</CardTitle>
+          <CardTitle>Qudito couldn&apos;t start</CardTitle>
           <CardDescription>
             The admin couldn&apos;t set itself up in this browser.
           </CardDescription>

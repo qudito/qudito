@@ -75,7 +75,7 @@ describe('outranks', () => {
 
 // #630: better-auth persists a multi-role assignment as a comma-joined string
 // (`parseRoles` in its admin plugin joins arrays with `,` before writing the row).
-// Setu's contract is ONE role per user — enforced on the WRITE path — but every
+// Qudito's contract is ONE role per user — enforced on the WRITE path — but every
 // READ path stays comma-aware so an already-persisted multi-role row still
 // resolves to a usable actor instead of 401ing its owner out of the whole API.
 describe('parseRoleSet (#630)', () => {
@@ -133,7 +133,7 @@ describe('isSingleKnownRole (#630)', () => {
       expect(isSingleKnownRole(role)).toBe(true)
   })
 
-  it('rejects a multi-role set — Setu users hold exactly one role', () => {
+  it('rejects a multi-role set — Qudito users hold exactly one role', () => {
     expect(isSingleKnownRole('admin,maintainer')).toBe(false)
     expect(isSingleKnownRole(['admin', 'maintainer'])).toBe(false)
     expect(isSingleKnownRole(['admin'])).toBe(true)

@@ -1,4 +1,4 @@
-import { CONTACT_DEFAULT_TEXT, type ContactText } from '@setu/core'
+import { CONTACT_DEFAULT_TEXT, type ContactText } from '@qudito/core'
 
 export const DEFAULT_SUCCESS_MESSAGE = CONTACT_DEFAULT_TEXT.successMessage
 

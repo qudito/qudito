@@ -3,8 +3,8 @@ import { readFileSync, readdirSync } from 'node:fs'
 import { join, relative } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { beforeAll, describe, expect, it } from 'vitest'
-import { optionsToCss } from '@setu/core'
-import { themeOptions as themeOptionDeclaration } from '@setu/theme-default/options'
+import { optionsToCss } from '@qudito/core'
+import { themeOptions as themeOptionDeclaration } from '@qudito/theme-default/options'
 import { loadThemeOptions } from '../src/lib/site-config'
 
 // No theme-options.json at this repo's root → loadThemeOptions() is {} (the defaults),
@@ -33,7 +33,7 @@ beforeAll(() => {
     .join('\n')
 })
 
-// #1294: Setu applies the override, not the theme. theme-default deliberately does NOT call
+// #1294: Qudito applies the override, not the theme. theme-default deliberately does NOT call
 // optionsToCss any more, which makes it the "theme that does nothing" these build assertions are
 // about — the guard below keeps that true, or the build checks would prove nothing.
 describe('the theme takes no part in applying its options', () => {

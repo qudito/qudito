@@ -1,4 +1,4 @@
-import type { Lock } from '@setu/core'
+import type { Lock } from '@qudito/core'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Avatar, AvatarFallback } from '@/components/ui/avatar'
 

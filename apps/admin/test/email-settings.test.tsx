@@ -1,9 +1,9 @@
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import { render, screen, fireEvent, waitFor } from '@testing-library/react'
 import type { ReactNode } from 'react'
-import { parseSettingsWithWarnings } from '@setu/core'
-import { createMemoryDataPort } from '@setu/db-memory'
-import { createMemoryGitPort } from '@setu/git-memory'
+import { parseSettingsWithWarnings } from '@qudito/core'
+import { createMemoryDataPort } from '@qudito/db-memory'
+import { createMemoryGitPort } from '@qudito/git-memory'
 import { ActorProvider } from '../src/auth/actor'
 import { ServicesProvider, servicesFor } from '../src/data/store'
 import { NotificationProvider } from '../src/ui/notify'
@@ -65,7 +65,8 @@ function consoleStatus(over: StatusOverrides = {}) {
       {
         id: 'smtp' as const,
         usable: false,
-        problem: 'Add SETU_SMTP_HOST to the server environment to enable SMTP.'
+        problem:
+          'Add QUDITO_SMTP_HOST to the server environment to enable SMTP.'
       }
     ],
     effectiveTransport: 'console' as const,
@@ -88,7 +89,8 @@ function resendStatus(over: StatusOverrides = {}) {
       {
         id: 'smtp',
         usable: false,
-        problem: 'Add SETU_SMTP_HOST to the server environment to enable SMTP.'
+        problem:
+          'Add QUDITO_SMTP_HOST to the server environment to enable SMTP.'
       }
     ],
     effectiveTransport: 'resend',
@@ -171,7 +173,7 @@ describe('EmailSettings — provider status card', () => {
   })
 
   // #885 review Finding 2: this stub is EXACTLY what the server derives for
-  // SETU_EMAIL_ADAPTER=resend with no RESEND_API_KEY (usableEmailTransport falls back to
+  // QUDITO_EMAIL_ADAPTER=resend with no RESEND_API_KEY (usableEmailTransport falls back to
   // console, deliverable false even with a from-address) — not an invented state (#638).
   it('resend with the API key missing: honest red ✗ + console fallback, and NO "Ready to send"', async () => {
     stubEmailApi(
@@ -198,7 +200,7 @@ describe('EmailSettings — provider status card', () => {
     expect(screen.queryByText(/ready to send/i)).toBeNull()
   })
 
-  // #953: #942 made a malformed SETU_FORMS_NOTIFY_FROM resolve to null, which is the right gate
+  // #953: #942 made a malformed QUDITO_FORMS_NOTIFY_FROM resolve to null, which is the right gate
   // behaviour but turned this row's fallback copy into an affirmative falsehood — it said the
   // variable was not set while the server had it set and had rejected it. The stub is exactly
   // what resolveFromAddress + publicFrom produce for that env (effective null, source null, a
@@ -210,13 +212,13 @@ describe('EmailSettings — provider status card', () => {
           effective: null,
           source: null,
           problem:
-            'SETU_FORMS_NOTIFY_FROM is set on the server but is not a valid email address, so it is ignored and no from-address is configured'
+            'QUDITO_FORMS_NOTIFY_FROM is set on the server but is not a valid email address, so it is ignored and no from-address is configured'
         }
       })
     )
     renderEmail()
     expect(
-      await screen.findByText(/SETU_FORMS_NOTIFY_FROM is set on the server/i)
+      await screen.findByText(/QUDITO_FORMS_NOTIFY_FROM is set on the server/i)
     ).toBeTruthy()
     expect(screen.getByText(/set on the server, but not usable/i)).toBeTruthy()
     // The old copy claimed the opposite of the truth — it must be gone, not merely joined.
@@ -228,7 +230,7 @@ describe('EmailSettings — provider status card', () => {
     renderEmail()
     expect(await screen.findByText(/not set — add one below/i)).toBeTruthy()
     expect(
-      screen.queryByText(/SETU_FORMS_NOTIFY_FROM is set on the server/i)
+      screen.queryByText(/QUDITO_FORMS_NOTIFY_FROM is set on the server/i)
     ).toBeNull()
     // "with no red line" is in the title, so it has to be in the assertions: the previous
     // version passed with the guard mutated to `true`, which renders the destructive paragraph
@@ -264,12 +266,12 @@ describe('EmailSettings — provider status card', () => {
         secrets: {
           resendApiKey: false,
           smtpConfigured: false,
-          smtpProblem: 'SETU_SMTP_HOST is unset'
+          smtpProblem: 'QUDITO_SMTP_HOST is unset'
         }
       })
     )
     renderEmail()
-    expect(await screen.findByText(/SETU_SMTP_HOST is unset/)).toBeTruthy()
+    expect(await screen.findByText(/QUDITO_SMTP_HOST is unset/)).toBeTruthy()
   })
 
   // #890: the transport line is a CONTROL, not a label — the owner's UAT question was "why
@@ -295,7 +297,7 @@ describe('EmailSettings — provider status card', () => {
   })
 
   it('offers all three transports; the ones whose secret is missing are disabled and say what to add', async () => {
-    stubEmailApi(consoleStatus()) // console-only env: no RESEND_API_KEY, no SETU_SMTP_HOST
+    stubEmailApi(consoleStatus()) // console-only env: no RESEND_API_KEY, no QUDITO_SMTP_HOST
     renderEmail()
     fireEvent.click(await screen.findByRole('combobox', { name: /provider/i }))
 
@@ -318,7 +320,7 @@ describe('EmailSettings — provider status card', () => {
       'Add RESEND_API_KEY to the server environment to enable Resend.'
     )
     expect(smtp).toHaveAccessibleDescription(
-      'Add SETU_SMTP_HOST to the server environment to enable SMTP.'
+      'Add QUDITO_SMTP_HOST to the server environment to enable SMTP.'
     )
     // Usable options describe what they do, so the description is never an empty promise.
     expect(console_).toHaveAccessibleDescription(
@@ -354,10 +356,12 @@ describe('EmailSettings — provider status card', () => {
     )
   })
 
-  it('names the environment as the current source when SETU_EMAIL_ADAPTER is what chose the transport', async () => {
+  it('names the environment as the current source when QUDITO_EMAIL_ADAPTER is what chose the transport', async () => {
     stubEmailApi(resendStatus({ providerSource: 'env' }))
     renderEmail()
-    expect(await screen.findByText(/SETU_EMAIL_ADAPTER variable/i)).toBeTruthy()
+    expect(
+      await screen.findByText(/QUDITO_EMAIL_ADAPTER variable/i)
+    ).toBeTruthy()
   })
 
   it('a failed status fetch shows an error state with a retry, not an eternal skeleton', async () => {
@@ -481,13 +485,13 @@ describe('EmailSettings — from-address save flow', () => {
   })
 
   // #957: the field's own schema was `z.string().email()` over the WHOLE value, so it refused the
-  // display-name form that `SETU_FORMS_NOTIFY_FROM` accepts and both transports document — an
+  // display-name form that `QUDITO_FORMS_NOTIFY_FROM` accepts and both transports document — an
   // operator moving a working env var into Settings was told their address was invalid.
   it('accepts a from-address with a display name', async () => {
     stubEmailApi(consoleStatus())
     const { git } = renderEmail()
     const input = await screen.findByLabelText(/from address/i)
-    fireEvent.change(input, { target: { value: 'Setu <hello@example.com>' } })
+    fireEvent.change(input, { target: { value: 'Qudito <hello@example.com>' } })
     fireEvent.click(screen.getByRole('button', { name: 'Save changes' }))
     await waitFor(async () => {
       const raw = await git.readFile('settings.json')
@@ -496,7 +500,7 @@ describe('EmailSettings — from-address save flow', () => {
         JSON.parse(raw as string).email as { fromAddress: string }
       ).fromAddress
       // The display name survives: storing the bare address would silently rewrite the config.
-      expect(stored).toBe('Setu <hello@example.com>')
+      expect(stored).toBe('Qudito <hello@example.com>')
       // And it round-trips the salvage layer with no warning, so the site reads back what was typed.
       expect(
         parseSettingsWithWarnings(JSON.parse(raw as string)).warnings.filter(
@@ -507,13 +511,13 @@ describe('EmailSettings — from-address save flow', () => {
   })
 
   // The other half of the widened rule: a display name is not a free pass. A malformed addr-spec
-  // inside the brackets is still refused, so accepting `Setu <…>` did not become accepting anything
+  // inside the brackets is still refused, so accepting `Qudito <…>` did not become accepting anything
   // with angle brackets in it.
   it('still rejects a display-name form whose address is malformed', async () => {
     stubEmailApi(consoleStatus())
     const { git } = renderEmail()
     const input = await screen.findByLabelText(/from address/i)
-    fireEvent.change(input, { target: { value: 'Setu <not-an-address>' } })
+    fireEvent.change(input, { target: { value: 'Qudito <not-an-address>' } })
     fireEvent.click(screen.getByRole('button', { name: /save/i }))
     expect(await screen.findByText(/valid email/i)).toBeTruthy()
     expect(await git.readFile('settings.json')).toBeNull()
@@ -538,10 +542,10 @@ describe('EmailSettings — from-address save flow', () => {
     renderEmail()
     const input = await screen.findByLabelText(/from address/i)
     fireEvent.change(input, {
-      target: { value: 'Setu\r\nBcc: evil@example.com <hello@example.com>' }
+      target: { value: 'Qudito\r\nBcc: evil@example.com <hello@example.com>' }
     })
     expect((input as HTMLInputElement).value).toBe(
-      'SetuBcc: evil@example.com <hello@example.com>'
+      'QuditoBcc: evil@example.com <hello@example.com>'
     )
   })
 

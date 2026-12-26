@@ -6,17 +6,17 @@ import { loadSiteSettings } from '../src/lib/site-settings'
 
 const dirs: string[] = []
 afterEach(() => {
-  delete process.env.SETU_CONTENT_DIR
+  delete process.env.QUDITO_CONTENT_DIR
   for (const d of dirs.splice(0)) rmSync(d, { recursive: true, force: true })
 })
 
-// loadSiteSettings reads <SETU_CONTENT_DIR>/../settings.json. Lay out root/content + root/settings.json.
+// loadSiteSettings reads <QUDITO_CONTENT_DIR>/../settings.json. Lay out root/content + root/settings.json.
 function fixture(settings: unknown): string {
-  const root = mkdtempSync(join(tmpdir(), 'setu-settings-'))
+  const root = mkdtempSync(join(tmpdir(), 'qudito-settings-'))
   dirs.push(root)
   if (settings !== undefined)
     writeFileSync(join(root, 'settings.json'), JSON.stringify(settings))
-  process.env.SETU_CONTENT_DIR = join(root, 'content')
+  process.env.QUDITO_CONTENT_DIR = join(root, 'content')
   return root
 }
 
@@ -29,6 +29,6 @@ describe('loadSiteSettings', () => {
   })
   it('returns defaults when the file is absent', () => {
     fixture(undefined)
-    expect(loadSiteSettings().general.title).toBe('Setu')
+    expect(loadSiteSettings().general.title).toBe('Qudito')
   })
 })

@@ -12,7 +12,7 @@ import type { ComponentType } from 'react'
 // parseHTML, a mergeAttributes renderHTML, and `addNodeView(ReactNodeViewRenderer(view))`.
 // This factory owns that boilerplate once; each block supplies only what actually varies
 // (its node name, its data-attr, and its view). The simple read-only atoms additionally
-// share the canvas view shape (a `.setu-block` wrapper rendering a @setu/blocks core from
+// share the canvas view shape (a `.qudito-block` wrapper rendering a @qudito/blocks core from
 // mdAttrs, media srcs resolved against the shared imageBlock storage) — `atomCoreView`
 // builds that, leaving each block only its tiny mdAttrs→core-props mapping. (#562)
 // ---------------------------------------------------------------------------------
@@ -27,15 +27,15 @@ export function atomApiBase(editor: Editor): string {
   )
 }
 
-/** Build a read-only canvas view that renders a @setu/blocks core from the node's
+/** Build a read-only canvas view that renders a @qudito/blocks core from the node's
  *  mdAttrs. `mapProps` turns the raw attr bag (+ the resolved apiBase) into the core's
- *  props — the ONLY per-block variation once the `.setu-block` wrapper is shared. `tag`
+ *  props — the ONLY per-block variation once the `.qudito-block` wrapper is shared. `tag`
  *  is the Markdoc tag the wrapper advertises as `data-tag` (the inspector rail keys on
  *  it). The view holds no state, so it cannot drive the selection→transaction render
  *  loop that white-screened the editor twice (CLAUDE.md §4 #3) — `selected` is a prop
  *  ProseMirror pushes, not state we derive.
  *
- *  `selected` drives the canvas selection ring (`.setu-block.is-selected`, styled once
+ *  `selected` drives the canvas selection ring (`.qudito-block.is-selected`, styled once
  *  in editor.css): these atoms are edited entirely from the inspector rail, so without
  *  it nothing on the page says WHICH block the rail is editing (#778). */
 export function atomCoreView<P extends object>(
@@ -48,7 +48,7 @@ export function atomCoreView<P extends object>(
     return (
       <NodeViewWrapper>
         <div
-          className={`setu-block${selected ? ' is-selected' : ''}`}
+          className={`qudito-block${selected ? ' is-selected' : ''}`}
           data-tag={tag}
           contentEditable={false}
         >
@@ -63,7 +63,7 @@ export interface AtomBlockConfig<Options, Storage> {
   /** Tiptap node name, e.g. `heroBlock` (distinct from the Markdoc tag `hero`). */
   name: string
   /** The DOM data-attribute that identifies the node on parse/serialize, e.g.
-   *  `data-setu-hero-block`. Kept unique per block so parseHTML never cross-matches. */
+   *  `data-qudito-hero-block`. Kept unique per block so parseHTML never cross-matches. */
   dataAttr: string
   /** The React node view. Use `atomCoreView(...)` for the simple read-only cores, or a
    *  bespoke component for atoms with interactive canvas views (spacer, latest-posts). */

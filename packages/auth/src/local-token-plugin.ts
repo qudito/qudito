@@ -8,7 +8,7 @@ import type { AuthEvent } from './events'
 /** true when `host` (a `Host` header value, e.g. `localhost:4444` or `127.0.0.1`) is a loopback
  *  host — localhost/127.0.0.1/[::1], any port. Mirrors the loopback rule in
  *  apps/api/src/auth/origin-guard.ts (kept as a small standalone export here since this plugin
- *  lives in @setu/auth and must not depend on @setu/api). */
+ *  lives in @qudito/auth and must not depend on @qudito/api). */
 export function isLoopbackHost(host: string): boolean {
   return /^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/.test(host)
 }

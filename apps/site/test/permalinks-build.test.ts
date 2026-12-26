@@ -37,7 +37,7 @@ const exists = (route: string): boolean => {
 }
 
 beforeAll(() => {
-  root = mkdtempSync(join(tmpdir(), 'setu-permalinks-build-'))
+  root = mkdtempSync(join(tmpdir(), 'qudito-permalinks-build-'))
 
   writeFileSync(
     join(root, 'settings.json'),
@@ -83,7 +83,7 @@ beforeAll(() => {
   )
 
   // gen-relations runs in prebuild and reads the same content dir — must see the same env.
-  const env = { ...process.env, SETU_CONTENT_DIR: join(root, 'content') }
+  const env = { ...process.env, QUDITO_CONTENT_DIR: join(root, 'content') }
   execSync('pnpm build', { cwd: appDir, stdio: 'inherit', env })
 }, 180_000)
 

@@ -4,12 +4,12 @@ import type { StandardBlock } from './types'
 
 /** The `{% section %}` layout wrapper (#182) — a WordPress Group/Cover-style band that
  *  groups arbitrary blocks with a themed background, padding, and width. Body-bearing:
- *  it rides the generic setuBlock editor node (content: 'block+'), so its children are
+ *  it rides the generic quditoBlock editor node (content: 'block+'), so its children are
  *  edited in place. Backgrounds are token presets only — no free hex color — per the
  *  19-token styling contract (docs/block-styling-contract.md). */
 export const sectionBlock: StandardBlock = {
   tag: 'section',
-  renderer: '@setu/blocks/section.astro',
+  renderer: '@qudito/blocks/section.astro',
   contract: defineBlock({
     props: z.object({
       background: z

@@ -1,5 +1,5 @@
-import { manifestKey, mediaRecordKey } from '@setu/core'
-import type { StoragePort } from '@setu/core'
+import { manifestKey, mediaRecordKey } from '@qudito/core'
+import type { StoragePort } from '@qudito/core'
 
 /** Whether `mediaKey` may delete the variant object at `key`.
  *

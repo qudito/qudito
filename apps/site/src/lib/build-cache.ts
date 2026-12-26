@@ -1,4 +1,4 @@
-import type { PostRow } from '@setu/core'
+import type { PostRow } from '@qudito/core'
 import { feedLocales } from './feed'
 
 // Build-time helpers for the static-generation hot paths (#858). Two of these hold module-level

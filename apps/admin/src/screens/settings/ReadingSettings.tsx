@@ -3,7 +3,7 @@ import {
   parseSettings,
   DEFAULT_SETTINGS,
   type ReadingSettings as ReadingValues
-} from '@setu/core'
+} from '@qudito/core'
 import { useServices, OWNER_AUTHOR } from '../../data/store'
 import { useRefreshSettings } from '../../data/settings-store'
 import { useIndex } from '../../data/index-store'

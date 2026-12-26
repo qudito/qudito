@@ -61,7 +61,7 @@ export function laneForCwd(cwd, root) {
   return MAIN_LANE
 }
 
-/** The file under `<sandbox>/.setu/` holding a lane's sign-in link (#1213). Lanes share one
+/** The file under `<sandbox>/.qudito/` holding a lane's sign-in link (#1213). Lanes share one
  *  sandbox (#1053), so each lane's api writes its own `handshake-url.<lane>`; with no lane (a bare
  *  api run) it is the shared `handshake-url`. The api restates this in
  *  apps/api/src/handshake-file.ts; apps/api/test/handshake-file.test.ts holds the two equal. */
@@ -117,25 +117,25 @@ export function laneHostnames(lane, domain) {
  *  without one every origin stays on loopback and nothing is added to the host allowlist.
  *
  *  `repoDir` is the content sandbox (shared across lanes by default, #1053); `checkoutDir` is the
- *  worktree this lane runs, which is where its `setu.config.ts` lives. They are separate inputs
+ *  worktree this lane runs, which is where its `qudito.config.ts` lives. They are separate inputs
  *  because the two paths below genuinely come from different roots.
  *
- *  #1086 — SETU_CONTENT_DIR and SETU_CONFIG_PATH are derived here rather than left to their
+ *  #1086 — QUDITO_CONTENT_DIR and QUDITO_CONFIG_PATH are derived here rather than left to their
  *  consumers' fallbacks, because both fallbacks are silent and plausible-looking:
  *  `apps/site/src/content.config.ts` falls back to the tracked `content/` fixtures (so the dev
  *  site renders those instead of anything the admin published into the sandbox), and
- *  `resolveSetuConfigPath` falls back to `<repoDir>/setu.config.ts`, which the sandbox does not
+ *  `resolveQuditoConfigPath` falls back to `<repoDir>/qudito.config.ts`, which the sandbox does not
  *  have, so the api boots the write-path field gate on FALLBACK_CONFIG. The inline `dev` script
  *  this launcher replaced set both; 90cfae81 dropped them.
  *
- *  SETU_MEDIA_DIR was dropped by the same commit. Its OLD value was one uploads dir shared by
+ *  QUDITO_MEDIA_DIR was dropped by the same commit. Its OLD value was one uploads dir shared by
  *  every lane regardless of sandbox, which is why it was not restored as-is. It is derived here
- *  again (#1161) as the per-sandbox `<repoDir>/.setu/uploads` — the api's own default, so the api
+ *  again (#1161) as the per-sandbox `<repoDir>/.qudito/uploads` — the api's own default, so the api
  *  is unchanged — because the site has no fallback at all: without it the manifest reader
  *  (`packages/image-astro/src/lib/media-manifest.ts`) returns null and every uploaded image
  *  renders with no srcset/<picture>/dimensions. Lanes sharing a sandbox share its media, exactly
- *  as they share its content. `mediaDir` is the operator's `.env` SETU_MEDIA_DIR, which wins, the
- *  same way an `.env` SETU_REPO_DIR does. The rule restates `resolveMediaDir`
+ *  as they share its content. `mediaDir` is the operator's `.env` QUDITO_MEDIA_DIR, which wins, the
+ *  same way an `.env` QUDITO_REPO_DIR does. The rule restates `resolveMediaDir`
  *  (packages/storage-local/src/media-dir.ts), which this plain-JS file cannot import; the two are
  *  held equal by apps/api/test/media-dir-parity.test.ts.
  *
@@ -152,62 +152,67 @@ export function laneEnv({
   const hosts = laneHostnames(lane, domain)
 
   const env = {
-    SETU_API_PORT: String(ports.api),
-    SETU_ADMIN_PORT: String(ports.admin),
-    SETU_SITE_PORT: String(ports.site),
-    SETU_REPO_DIR: repoDir,
+    QUDITO_API_PORT: String(ports.api),
+    QUDITO_ADMIN_PORT: String(ports.admin),
+    QUDITO_SITE_PORT: String(ports.site),
+    QUDITO_REPO_DIR: repoDir,
     // Names this lane's sign-in link file in the shared sandbox (#1213, handshakeFileFor).
-    SETU_DEV_LANE: lane,
-    SETU_CONTENT_DIR: path.join(repoDir, 'content'),
-    SETU_CONFIG_PATH: path.join(checkoutDir, 'apps', 'site', 'setu.config.ts'),
-    SETU_MEDIA_DIR:
+    QUDITO_DEV_LANE: lane,
+    QUDITO_CONTENT_DIR: path.join(repoDir, 'content'),
+    QUDITO_CONFIG_PATH: path.join(
+      checkoutDir,
+      'apps',
+      'site',
+      'qudito.config.ts'
+    ),
+    QUDITO_MEDIA_DIR:
       mediaDir !== undefined && mediaDir.trim() !== ''
         ? mediaDir
-        : path.join(repoDir, '.setu', 'uploads')
+        : path.join(repoDir, '.qudito', 'uploads')
   }
 
   if (!hosts) {
     const api = `http://localhost:${ports.api}`
     return {
       ...env,
-      SETU_ADMIN_ORIGIN: `http://localhost:${ports.admin}`,
-      VITE_SETU_API: api,
-      VITE_SETU_SITE: `http://localhost:${ports.site}`,
+      QUDITO_ADMIN_ORIGIN: `http://localhost:${ports.admin}`,
+      VITE_QUDITO_API: api,
+      VITE_QUDITO_SITE: `http://localhost:${ports.site}`,
       // The Rebuild child's canonical origin (#1183) — see preferOperatorSiteUrl.
-      SETU_SITE_URL: `http://localhost:${ports.site}`,
-      SETU_API_URL: api,
-      PUBLIC_SETU_MEDIA: api,
+      QUDITO_SITE_URL: `http://localhost:${ports.site}`,
+      QUDITO_API_URL: api,
+      PUBLIC_QUDITO_MEDIA: api,
       // The contact block's form endpoint (blocks/contact/contact.astro) — unset, it falls back
       // to http://localhost:4444, i.e. the MAIN lane's api (#1200).
-      PUBLIC_SETU_API_BASE: api
+      PUBLIC_QUDITO_API_BASE: api
     }
   }
 
   const api = `https://${hosts.api}`
   return {
     ...env,
-    SETU_ADMIN_ORIGIN: `https://${hosts.admin}`,
-    VITE_SETU_API: api,
-    VITE_SETU_SITE: `https://${hosts.site}`,
-    SETU_SITE_URL: `https://${hosts.site}`,
-    SETU_API_URL: api,
-    PUBLIC_SETU_MEDIA: api,
-    PUBLIC_SETU_API_BASE: api,
+    QUDITO_ADMIN_ORIGIN: `https://${hosts.admin}`,
+    VITE_QUDITO_API: api,
+    VITE_QUDITO_SITE: `https://${hosts.site}`,
+    QUDITO_SITE_URL: `https://${hosts.site}`,
+    QUDITO_API_URL: api,
+    PUBLIC_QUDITO_MEDIA: api,
+    PUBLIC_QUDITO_API_BASE: api,
     // better-auth's baseURL (apps/api/src/server.ts) — unset, reset/verify links are built from
     // http://localhost:<port>, which is unreachable through the tunnel (#1200). On loopback that
     // fallback is already the right origin, so it is only set here.
-    SETU_BASE_URL: api,
-    SETU_MEDIA_PUBLIC_URL: `${api}/media`,
+    QUDITO_BASE_URL: api,
+    QUDITO_MEDIA_PUBLIC_URL: `${api}/media`,
     // Only this lane's own two browser-facing hosts. parseAllowedHosts still refuses `true`/`*`
     // (#1049), so nothing on this path can switch the DNS-rebinding guard off.
-    SETU_DEV_ALLOWED_HOSTS: `${hosts.admin},${hosts.site}`
+    QUDITO_DEV_ALLOWED_HOSTS: `${hosts.admin},${hosts.site}`
   }
 }
 
-/** `derived` with SETU_SITE_URL taken from the first operator source that sets it non-blank,
+/** `derived` with QUDITO_SITE_URL taken from the first operator source that sets it non-blank,
  *  else left as laneEnv derived it (#1183).
  *
- *  laneEnv sets SETU_SITE_URL to the lane's own site origin because, since #1118, `astro build`
+ *  laneEnv sets QUDITO_SITE_URL to the lane's own site origin because, since #1118, `astro build`
  *  refuses to run without it, and the api's Rebuild child (`makeBuildRunner`) inherits the lane
  *  env — without it Publish from a `pnpm dev` admin always failed. Unlike the other derived
  *  values, though, this one is a statement about where the site is served publicly, which an
@@ -217,9 +222,9 @@ export function laneEnv({
  *  Asserted in scripts/dev-lanes.test.mjs. */
 export function preferOperatorSiteUrl(derived, ...sources) {
   for (const source of sources) {
-    const value = source?.SETU_SITE_URL
+    const value = source?.QUDITO_SITE_URL
     if (typeof value === 'string' && value.trim() !== '')
-      return { ...derived, SETU_SITE_URL: value }
+      return { ...derived, QUDITO_SITE_URL: value }
   }
   return { ...derived }
 }

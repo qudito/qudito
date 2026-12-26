@@ -7,7 +7,7 @@ import type { StandardBlock } from './types'
  *  bounds (resolveControls lifts .min/.max into the control). */
 export const spacerBlock: StandardBlock = {
   tag: 'spacer',
-  renderer: '@setu/blocks/spacer.astro',
+  renderer: '@qudito/blocks/spacer.astro',
   contract: defineBlock({
     props: z.object({
       height: z.number().min(8).max(200).default(48)

@@ -6,8 +6,8 @@ import {
   resolveOembed,
   OEMBED_ENDPOINT_HOSTS,
   OEMBED_MAX_BODY_BYTES
-} from '@setu/core'
-import type { Actor, OembedResult } from '@setu/core'
+} from '@qudito/core'
+import type { Actor, OembedResult } from '@qudito/core'
 import { authMiddleware } from './auth/middleware'
 import { apiOnError } from './errors'
 import { createSafeFetchImpl } from './net'
@@ -34,7 +34,7 @@ export interface OembedApiOptions {
  *  (#260), what this route returns is limited to registered providers, so it is safe for
  *  authors. Two layers enforce that, and neither is this route alone:
  *   - resolve time: `resolveOembed` returns `unsupported` (→ 422 here) for any URL outside the
- *     `matchProvider` registry in @setu/core — packages/core/test/oembed/providers.test.ts and
+ *     `matchProvider` registry in @qudito/core — packages/core/test/oembed/providers.test.ts and
  *     apps/api/test/oembed.test.ts;
  *   - render time (#1246): content can be written without this route (raw source, the commit
  *     API), so blocks/embed/embed.astro re-checks the same registry — it frames `embedUrl`

@@ -1,7 +1,7 @@
 import { createAuthClient } from 'better-auth/react'
 import { adminClient } from 'better-auth/client/plugins'
 
-const apiBase = import.meta.env.VITE_SETU_API ?? ''
+const apiBase = import.meta.env.VITE_QUDITO_API ?? ''
 
 interface SessionUser {
   id: string
@@ -13,7 +13,7 @@ interface SessionUser {
 
 /** Minimal shape of a better-auth/better-fetch error this app actually reads (LoginScreen's error
  *  mapping — status + code + message). Deliberately NOT the real `BetterFetchError` type — see
- *  the SetuAuthClient comment below for why. */
+ *  the QuditoAuthClient comment below for why. */
 export interface AuthClientError {
   status?: number
   code?: string
@@ -30,7 +30,7 @@ interface SessionValue {
 
 /** A user row as returned by the admin plugin's `listUsers`/`createUser`/`setRole`/`banUser`
  *  endpoints (better-auth 1.6.23's `UserWithRole`, narrowed to the fields this app reads — see the
- *  SetuAuthClient comment below for why this file hand-narrows rather than inferring). Dates arrive
+ *  QuditoAuthClient comment below for why this file hand-narrows rather than inferring). Dates arrive
  *  as real `Date` instances: better-auth's client fetch plugin JSON-revives ISO date strings before
  *  handing the response back (see `dist/client/parser` in the installed package) — but callers of
  *  this type should not depend on that too tightly; formatting code should defend against a raw
@@ -94,13 +94,13 @@ export interface AdminClientSurface {
 /** The shape of the client this app actually consumes — SessionGate, LoginScreen, UserMenu.
  *  Deliberately narrow rather than `ReturnType<typeof createAuthClient<typeof options>>`: the
  *  `adminClient` plugin's full inferred type embeds zod-4 schema internals (admin's role/access-
- *  control option types), which the admin package (on zod 3 — the shared @setu/core Zod version)
+ *  control option types), which the admin package (on zod 3 — the shared @qudito/core Zod version)
  *  cannot NAME in a portable way; `tsc` errors with "cannot be named without a reference to
  *  .../zod/v4/core" if the export type is left to inference. This mirrors the same narrowing
  *  pattern apps/api/src/auth/resolve-session-actor.ts already uses for AuthInstance's session
  *  type, for the same underlying reason (plugin-inferred types leaking implementation details
  *  that don't survive a package boundary). */
-export interface SetuAuthClient {
+export interface QuditoAuthClient {
   useSession: () => SessionValue
   signIn: {
     // The second positional arg is a `@better-fetch/fetch` options object — better-auth docs and
@@ -183,7 +183,7 @@ export interface SetuAuthClient {
 /** The admin's Better Auth client (#248 Task 6). `baseURL` points at the api's mounted
  *  `/api/auth/*` handler (see apps/api/src/server.ts — createAuth's basePath). better-auth's
  *  client REQUIRES an absolute (http/https) URL when `baseURL` is a string at all — a relative
- *  path throws `BetterAuthError: Invalid base URL`. So when VITE_SETU_API is unset (the
+ *  path throws `BetterAuthError: Invalid base URL`. So when VITE_QUDITO_API is unset (the
  *  no-API in-browser topology — see Bootstrap.tsx — or a same-origin deployment), we omit
  *  `baseURL` entirely and let better-auth fall back to `window.location.origin` itself, rather
  *  than construct a relative string it would reject.
@@ -198,19 +198,19 @@ export interface SetuAuthClient {
  *  — better-fetch, which better-auth is built on, already sends credentials for same-site/cross-site
  *  requests appropriately for an auth flow; it is not routed through our apiFetch choke point.
  *
- *  `as unknown as SetuAuthClient` (rather than a plain type annotation): once `admin` in
- *  `SetuAuthClient` is given a concrete shape (Task 8), a plain annotation makes `tsc` structurally
+ *  `as unknown as QuditoAuthClient` (rather than a plain type annotation): once `admin` in
+ *  `QuditoAuthClient` is given a concrete shape (Task 8), a plain annotation makes `tsc` structurally
  *  compare our hand-written param types against the plugin-inferred ones — and the inferred
  *  `role` param is narrowed to better-auth's OWN default admin roles (`"user" | "admin"`, since
- *  `adminClient()` here isn't told about Setu's `roles` map), which is narrower than (and rejects)
- *  the real server contract (any of Setu's five role strings — see packages/auth/src/index.ts's
- *  `setuAdminRoles`). The assertion is the intentional escape hatch already implied by this
- *  comment block: SetuAuthClient IS the source of truth for what this app may call, verified
+ *  `adminClient()` here isn't told about Qudito's `roles` map), which is narrower than (and rejects)
+ *  the real server contract (any of Qudito's five role strings — see packages/auth/src/index.ts's
+ *  `quditoAdminRoles`). The assertion is the intentional escape hatch already implied by this
+ *  comment block: QuditoAuthClient IS the source of truth for what this app may call, verified
  *  against the installed better-auth 1.6.23 source/types directly (see AdminClientSurface's and
  *  UsersScreen.tsx's comments), not inferred. */
 export const authClient = createAuthClient({
   ...(apiBase ? { baseURL: `${apiBase}/api/auth` } : {}),
   plugins: [adminClient()]
-}) as unknown as SetuAuthClient
+}) as unknown as QuditoAuthClient
 
 export const useSession = authClient.useSession

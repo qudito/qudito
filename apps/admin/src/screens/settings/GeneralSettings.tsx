@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
-import { parseSettings, DEFAULT_SETTINGS } from '@setu/core'
-import type { GeneralSettings as GeneralValues } from '@setu/core'
+import { parseSettings, DEFAULT_SETTINGS } from '@qudito/core'
+import type { GeneralSettings as GeneralValues } from '@qudito/core'
 import { useServices, OWNER_AUTHOR } from '../../data/store'
 import { useNotify } from '../../ui/notify'
 import { connectionError } from '../../ui/error-message'
@@ -148,7 +148,7 @@ export function GeneralSettings() {
           id="set-title"
           value={values.title}
           onChange={(e) => set({ title: e.target.value })}
-          placeholder="Setu"
+          placeholder="Qudito"
         />
       </div>
       <div className="space-y-1.5">

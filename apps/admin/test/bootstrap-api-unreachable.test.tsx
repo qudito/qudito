@@ -4,13 +4,13 @@ import { render, screen, fireEvent, act } from '@testing-library/react'
 
 // #1181: when the API is down at page load, Bootstrap must show the same can't-reach card as
 // SessionGate (#1165) — plain-words cause, Retry, and a backoff auto-retry — and recover on its
-// own once the API is back. These tests use the REAL @setu/git-http port against a stubbed global
+// own once the API is back. These tests use the REAL @qudito/git-http port against a stubbed global
 // fetch, so the network / HTTP-status classification is the shipped one.
 
 // jsdom has no IndexedDB: stand the IDB ports in with memory ones (IDB resilience is
 // apps/admin/test/bootstrap.test.tsx's subject, not this file's).
-vi.mock('@setu/db-idb', async () => {
-  const mem = await import('@setu/db-memory')
+vi.mock('@qudito/db-idb', async () => {
+  const mem = await import('@qudito/db-memory')
   return {
     createIdbDataPort: vi.fn(async () => mem.createMemoryDataPort()),
     createIdbIndexPort: vi.fn(async () => mem.createMemoryIndexPort()),
@@ -20,8 +20,8 @@ vi.mock('@setu/db-idb', async () => {
 
 // The no-API branch's in-memory fallback is made to fail for the "not an API outage" case.
 const memoryFails = { value: false }
-vi.mock('@setu/db-memory', async (importOriginal) => {
-  const orig = await importOriginal<typeof import('@setu/db-memory')>()
+vi.mock('@qudito/db-memory', async (importOriginal) => {
+  const orig = await importOriginal<typeof import('@qudito/db-memory')>()
   return {
     ...orig,
     createMemoryDataPort: (
@@ -78,7 +78,7 @@ async function renderBootstrap() {
 
 async function expectUnreachable(detail: RegExp) {
   expect(
-    await screen.findByText(/can.t reach the setu api/i)
+    await screen.findByText(/can.t reach the qudito api/i)
   ).toBeInTheDocument()
   expect(
     screen.getByText(/needs the API to load your site/i)
@@ -92,7 +92,7 @@ async function expectUnreachable(detail: RegExp) {
 describe('Bootstrap — API unreachable at startup (#1181)', () => {
   let errorSpy: { mock: { calls: unknown[][] } }
   beforeEach(() => {
-    vi.stubEnv('VITE_SETU_API', 'http://localhost:4444')
+    vi.stubEnv('VITE_QUDITO_API', 'http://localhost:4444')
     errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {})
     memoryFails.value = false
   })
@@ -133,7 +133,7 @@ describe('Bootstrap — API unreachable at startup (#1181)', () => {
     fireEvent.click(screen.getByRole('button', { name: /^retry$/i }))
     expect(await screen.findByText('App rendered')).toBeInTheDocument()
     expect(
-      screen.queryByText(/can.t reach the setu api/i)
+      screen.queryByText(/can.t reach the qudito api/i)
     ).not.toBeInTheDocument()
   })
 
@@ -150,7 +150,7 @@ describe('Bootstrap — API unreachable at startup (#1181)', () => {
     })
     await renderBootstrap()
     await flush()
-    expect(screen.getByText(/can.t reach the setu api/i)).toBeInTheDocument()
+    expect(screen.getByText(/can.t reach the qudito api/i)).toBeInTheDocument()
     expect(screen.getByText(/didn.t respond/i)).toBeInTheDocument()
     expect(
       screen.getByText(/trying again automatically in 2 s/i)
@@ -178,7 +178,7 @@ describe('Bootstrap — API unreachable at startup (#1181)', () => {
 
 describe('Bootstrap — a startup failure that is not the API (#1181)', () => {
   beforeEach(() => {
-    vi.stubEnv('VITE_SETU_API', '')
+    vi.stubEnv('VITE_QUDITO_API', '')
     vi.spyOn(console, 'error').mockImplementation(() => {})
   })
   afterEach(() => {
@@ -187,17 +187,19 @@ describe('Bootstrap — a startup failure that is not the API (#1181)', () => {
     vi.restoreAllMocks()
   })
 
-  it("says Setu couldn't start — not that the API is unreachable — and Try again recovers", async () => {
+  it("says Qudito couldn't start — not that the API is unreachable — and Try again recovers", async () => {
     // No-API build: IndexedDB fails (degrade) AND the in-memory fallback fails too.
-    const idb = await import('@setu/db-idb')
+    const idb = await import('@qudito/db-idb')
     vi.mocked(idb.createIdbDataPort).mockRejectedValueOnce(
       new Error('IDB unavailable')
     )
     memoryFails.value = true
     await renderBootstrap()
-    expect(await screen.findByText(/setu couldn.t start/i)).toBeInTheDocument()
     expect(
-      screen.queryByText(/can.t reach the setu api/i)
+      await screen.findByText(/qudito couldn.t start/i)
+    ).toBeInTheDocument()
+    expect(
+      screen.queryByText(/can.t reach the qudito api/i)
     ).not.toBeInTheDocument()
     expect(
       screen.queryByText(/trying again automatically/i)

@@ -1,6 +1,6 @@
 import { describe, it, expect, vi } from 'vitest'
 import { createSubmissionService } from '../../src/submissions/submission-service'
-import { createMemorySubmissionPort } from '@setu/db-memory'
+import { createMemorySubmissionPort } from '@qudito/db-memory'
 import type { EmailMessage, EmailPort } from '../../src/email/email-port'
 
 const ok = { verify: async () => true }

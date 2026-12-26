@@ -2,7 +2,7 @@ import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach } from 'vitest'
-import { runStoragePortContract } from '@setu/storage-testing'
+import { runStoragePortContract } from '@qudito/storage-testing'
 import { createLocalStorage } from '../src/index'
 
 const dirs: string[] = []
@@ -11,7 +11,7 @@ afterEach(() => {
 })
 
 runStoragePortContract(() => {
-  const dir = mkdtempSync(join(tmpdir(), 'setu-storage-'))
+  const dir = mkdtempSync(join(tmpdir(), 'qudito-storage-'))
   dirs.push(dir)
   return createLocalStorage({ dir, baseUrl: '/uploads' })
 })

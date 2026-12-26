@@ -1,7 +1,7 @@
 /** CLI default-directory resolution (#512), mirroring how `pnpm dev` wires the
  *  stack (scripts/dev-lanes.mjs `laneEnv`):
  *
- *    SETU_REPO_DIR=<root>/.content-sandbox/dev   SETU_MEDIA_DIR=<SETU_REPO_DIR>/.setu/uploads
+ *    QUDITO_REPO_DIR=<root>/.content-sandbox/dev   QUDITO_MEDIA_DIR=<QUDITO_REPO_DIR>/.qudito/uploads
  *
  *  Env vars win (an explicitly pointed-at instance), then the defaults — the
  *  same precedence scripts/auth-login-link.mjs uses. The repo root is found by
@@ -10,7 +10,7 @@
 import { existsSync } from 'node:fs'
 import { stat } from 'node:fs/promises'
 import path from 'node:path'
-import { resolveMediaDir } from '@setu/storage-local'
+import { resolveMediaDir } from '@qudito/storage-local'
 
 export function resolveRepoRoot(start = process.cwd()): string {
   let dir = path.resolve(start)
@@ -26,12 +26,12 @@ export function defaultSandboxDir(
   root: string,
   env: NodeJS.ProcessEnv = process.env
 ): string {
-  return env['SETU_REPO_DIR'] ?? path.join(root, '.content-sandbox', 'dev')
+  return env['QUDITO_REPO_DIR'] ?? path.join(root, '.content-sandbox', 'dev')
 }
 
 /** The api's media dir for `sandboxDir` — the shared rule (`resolveMediaDir`, #1161), so seeded
  *  images land where the api serves and the site reads them. Before #1161 this defaulted to the
- *  REPO ROOT's `.setu/uploads`, a directory nothing else reads. Pinned by
+ *  REPO ROOT's `.qudito/uploads`, a directory nothing else reads. Pinned by
  *  packages/demo-data/test/engine/resolve-dirs.test.ts. */
 export function defaultMediaDir(
   sandboxDir: string,

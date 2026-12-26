@@ -15,7 +15,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 // content/page/en/gallery-demo.mdoc exercises the multi-image grid (columns, gap,
 // captions, wide width) through the real markdoc + theme pipeline. Own-build pattern
 // (like hero-block.test.ts): the responsive-srcset assertion needs a variant manifest
-// present in SETU_MEDIA_DIR at build time.
+// present in QUDITO_MEDIA_DIR at build time.
 
 const appDir = fileURLToPath(new URL('..', import.meta.url))
 const page = (route: string): string =>
@@ -61,8 +61,8 @@ beforeAll(() => {
     stdio: 'inherit',
     env: {
       ...process.env,
-      SETU_MEDIA_DIR: mediaDir,
-      PUBLIC_SETU_MEDIA: 'https://cdn.example.test'
+      QUDITO_MEDIA_DIR: mediaDir,
+      PUBLIC_QUDITO_MEDIA: 'https://cdn.example.test'
     }
   })
   html = page('page/gallery-demo')
@@ -92,7 +92,7 @@ describe('gallery block render (#177)', () => {
     expect(html).toContain('alt="Same cat again"')
   })
 
-  it('renders images responsively via @setu/image-astro (srcset from the manifest)', () => {
+  it('renders images responsively via @qudito/image-astro (srcset from the manifest)', () => {
     expect(html).toContain(
       'https://cdn.example.test/media/2026/06/test-cat-400w.webp 400w'
     )
@@ -152,7 +152,7 @@ describe('gallery block render (#177)', () => {
     // Count SCRIPT COPIES via the once-per-copy guard line (the bare identifier
     // appears twice inside a single copy: the guard check and the flag set).
     const copies =
-      html.match(/if \(window\.__setuGalleryLightbox\) return/g) ?? []
+      html.match(/if \(window\.__quditoGalleryLightbox\) return/g) ?? []
     expect(copies.length).toBe(1)
   })
 

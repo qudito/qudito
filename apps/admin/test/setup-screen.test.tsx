@@ -31,7 +31,7 @@ async function fillForm(
 ) {
   const values = {
     name: 'Ada Lovelace',
-    email: 'ada@setu.dev',
+    email: 'ada@qudito.com',
     password: 'a-strong-password-12',
     confirm: 'a-strong-password-12',
     token: 'setup-token-abc',
@@ -175,7 +175,7 @@ describe('SetupScreen', () => {
       credentials: 'include',
       body: JSON.stringify({
         name: 'Ada Lovelace',
-        email: 'ada@setu.dev',
+        email: 'ada@qudito.com',
         password: 'a-strong-password-12',
         token: 'setup-token-abc'
       })

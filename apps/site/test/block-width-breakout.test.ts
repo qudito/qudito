@@ -7,8 +7,8 @@ import {
   STANDARD_BLOCKS,
   markdocAttributesFor,
   mergeBlockSources
-} from '@setu/core'
-import type { BlockEntry } from '@setu/core'
+} from '@qudito/core'
+import type { BlockEntry } from '@qudito/core'
 import { loadEntries } from '../../../scripts/gen-blocks.mjs'
 
 // #1249 — a block whose contract offers a Wide / Full width only works on the site if the

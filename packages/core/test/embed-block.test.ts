@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest'
 import { markdocToTiptap, tiptapToMarkdoc } from '../src/index'
 
 // The embed block is bodyless (self-closing) and must round-trip as a dedicated leaf
-// `embedBlock` node — NOT the generic body-bearing setuBlock (which would inject an empty
+// `embedBlock` node — NOT the generic body-bearing quditoBlock (which would inject an empty
 // paragraph and re-emit a {% embed %}…{% /embed %} pair).
 
 const KNOWN = { knownBlockTags: new Set(['embed']) }

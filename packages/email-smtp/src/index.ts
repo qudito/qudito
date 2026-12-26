@@ -1,5 +1,5 @@
 import { createTransport } from 'nodemailer'
-import type { EmailPort, EmailMessage } from '@setu/core'
+import type { EmailPort, EmailMessage } from '@qudito/core'
 
 /** Minimal structural slice of nodemailer's Transporter — just the one call the
  *  adapter makes. Injected in tests so the contract suite runs without sockets
@@ -20,7 +20,7 @@ export interface SmtpEmailAdapterOptions {
    *  submission. Never logged by this adapter. */
   auth?: { user: string; pass: string }
   /** #928: bounded socket timeouts, all in ms, all optional — each falls back to the
-   *  SMTP_TIMEOUT_DEFAULTS below, never to nodemailer's own. Parsed from SETU_SMTP_*_TIMEOUT_MS
+   *  SMTP_TIMEOUT_DEFAULTS below, never to nodemailer's own. Parsed from QUDITO_SMTP_*_TIMEOUT_MS
    *  by apps/api/src/capabilities.ts's smtpConfigFromEnv and spread in here by server.ts. */
   connectionTimeout?: number
   greetingTimeout?: number
@@ -43,7 +43,7 @@ export interface SmtpEmailAdapterOptions {
  *  the values below bound it to well under one, while staying generous for a slow relay
  *  (a TLS handshake plus greeting on a congested link is single-digit seconds, and `socketTimeout`
  *  is an INACTIVITY timer, not a total-send budget, so a large attachment does not race it).
- *  An operator on a genuinely slow relay raises them via the SETU_SMTP_*_TIMEOUT_MS env vars.
+ *  An operator on a genuinely slow relay raises them via the QUDITO_SMTP_*_TIMEOUT_MS env vars.
  *  Pinned by packages/email-smtp/test/create-transport.test.ts. */
 export const SMTP_TIMEOUT_DEFAULTS = {
   /** TCP connect. */

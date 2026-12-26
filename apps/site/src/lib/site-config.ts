@@ -1,9 +1,9 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import config from '../../setu.config'
+import config from '../../qudito.config'
 import { contentRepoRoot } from './content-root'
 
-/** File (Customizer-published) values win over the setu.config defaults. Pure. */
+/** File (Customizer-published) values win over the qudito.config defaults. Pure. */
 export function mergeThemeOptions(
   configValues: Record<string, string>,
   fileValues: Record<string, string>
@@ -31,7 +31,7 @@ function readFileValues(): Record<string, string> {
 }
 
 /** Theme option values for the build. Read FRESH per call (so `astro dev` re-reads a freshly
- *  published file on refresh): the committed `theme-options.json` over the setu.config defaults. */
+ *  published file on refresh): the committed `theme-options.json` over the qudito.config defaults. */
 export function loadThemeOptions(): Record<string, string> {
   return mergeThemeOptions(config.themeOptions ?? {}, readFileValues())
 }

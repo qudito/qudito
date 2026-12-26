@@ -3,8 +3,8 @@ import { join } from 'node:path'
 
 const LANE_RE = /^[a-z0-9][a-z0-9-]*$/i
 
-/** The file name under `.setu/` (#1213). `pnpm dev` lanes share one sandbox, so the launcher
- *  passes each api its lane (SETU_DEV_LANE) and each writes `handshake-url.<lane>`; with no lane
+/** The file name under `.qudito/` (#1213). `pnpm dev` lanes share one sandbox, so the launcher
+ *  passes each api its lane (QUDITO_DEV_LANE) and each writes `handshake-url.<lane>`; with no lane
  *  it is the shared `handshake-url`. The lane becomes part of a path, so it must be one safe
  *  segment (the launcher's own rule, scripts/dev-lanes.mjs assertValidLaneName). Restates
  *  handshakeFileFor in scripts/dev-lanes.mjs; apps/api/test/handshake-file.test.ts holds the two
@@ -19,7 +19,7 @@ export function handshakeFileName(lane?: string): string {
 }
 
 /** #386: persists the local-mode handshake URL to the well-known path
- *  `${dir}/.setu/handshake-url` (or `handshake-url.<lane>`, #1213) (full URL + trailing newline) so a locked-out owner can always
+ *  `${dir}/.qudito/handshake-url` (or `handshake-url.<lane>`, #1213) (full URL + trailing newline) so a locked-out owner can always
  *  recover a valid login link from disk instead of restarting the API and grepping logs. Written
  *  at boot and rewritten on EVERY token rotation — local mode only (the caller, server.ts, is
  *  responsible for never calling this in other modes).
@@ -34,11 +34,11 @@ export function writeHandshakeFile(
   url: string,
   lane?: string
 ): void {
-  const setuDir = join(dir, '.setu')
+  const quditoDir = join(dir, '.qudito')
   // server.ts mkdirs this at boot; re-ensure defensively so a rotation can't fail because the
   // directory was removed mid-run.
-  mkdirSync(setuDir, { recursive: true })
-  const file = join(setuDir, handshakeFileName(lane))
+  mkdirSync(quditoDir, { recursive: true })
+  const file = join(quditoDir, handshakeFileName(lane))
   writeFileSync(file, `${url}\n`, { mode: 0o600 })
   chmodSync(file, 0o600)
 }

@@ -21,7 +21,7 @@ const tagOf = (name: string, attrs: Record<string, unknown>): string =>
   tagForNode(name, attrs, attrString)
 
 /** Pure: the inspectable block at the current selection, or null. Atom blocks surface via
- *  NodeSelection; body-bearing blocks (setuBlock) via the nearest ancestor of the cursor. */
+ *  NodeSelection; body-bearing blocks (quditoBlock) via the nearest ancestor of the cursor. */
 export function selectedBlockOf(state: EditorState): SelectedBlock | null {
   const sel = state.selection
   if (sel instanceof NodeSelection && INSPECTABLE.has(sel.node.type.name)) {

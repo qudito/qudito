@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import { SafeFetchError } from '@setu/core'
+import { SafeFetchError } from '@qudito/core'
 import { createSafeFetchImpl } from '../src/net'
 
 /** A transport stub that replays a scripted list of responses, recording the URLs it was

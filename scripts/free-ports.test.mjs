@@ -9,8 +9,8 @@ import {
   stop
 } from './free-ports.mjs'
 
-const SELF = '/Users/dev/setu'
-const OTHER = '/Users/dev/setu/.claude/worktrees/other'
+const SELF = '/Users/dev/qudito'
+const OTHER = '/Users/dev/qudito/.claude/worktrees/other'
 
 /** pid → worktree, the shape dev-status.mjs's `worktreeOf(cwdOf(pid))` returns. */
 const owners = {

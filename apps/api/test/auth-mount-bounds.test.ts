@@ -11,7 +11,7 @@ import {
   createAuth,
   PROVISIONING,
   type AuthEvent
-} from '@setu/auth'
+} from '@qudito/auth'
 import {
   AUTH_MAX_BODY_BYTES,
   mountAuthWithFailureEvents
@@ -24,8 +24,8 @@ import { resolveClientIp } from '../src/client-ip'
  *
  *  The socket peer is simulated through Hono's `env` (app.fetch's second argument), read by the
  *  same `resolveClientIp` server.ts uses with the header-blind default trust (no
- *  SETU_TRUSTED_PROXIES) — so every client-supplied address header in these tests is something
- *  Setu's trust model says must be ignored. */
+ *  QUDITO_TRUSTED_PROXIES) — so every client-supplied address header in these tests is something
+ *  Qudito's trust model says must be ignored. */
 type Env = { peer?: string }
 
 function makeApp(onAuthEvent: (e: AuthEvent) => void = () => {}) {
@@ -89,7 +89,7 @@ async function statuses(
   return out
 }
 
-describe('#1274 — better-auth rate limiter keys on the address Setu resolves', () => {
+describe('#1274 — better-auth rate limiter keys on the address Qudito resolves', () => {
   it('a client-supplied cf-connecting-ip cannot mint a fresh bucket: the 4th sign-in in 10s is 429', async () => {
     const { app } = build()
     const got = await statuses(

@@ -12,7 +12,7 @@ import { assertValidTag, loadEntries } from './gen-blocks.mjs'
 /** A minimal block folder: `<dir>/<tag>/block.ts` + `<tag>.astro`. The contract is imported via
  *  jiti, so it only has to be valid TS with a default export. */
 function makeBlocksDir(tags) {
-  const dir = mkdtempSync(path.join(tmpdir(), 'setu-blocks-'))
+  const dir = mkdtempSync(path.join(tmpdir(), 'qudito-blocks-'))
   for (const tag of tags) {
     const folder = path.join(dir, tag)
     mkdirSync(folder, { recursive: true })

@@ -26,8 +26,8 @@ import {
   parseCategories,
   serializeCategories,
   serializeMdoc
-} from '@setu/core'
-import type { FileChange, GitAuthor, GitPort } from '@setu/core'
+} from '@qudito/core'
+import type { FileChange, GitAuthor, GitPort } from '@qudito/core'
 import { buildPostFrontmatter } from './frontmatter'
 import { mediaAlreadyIngested, runImageBatch } from './images'
 import type { ImageTask } from './images'
@@ -50,8 +50,8 @@ import type { SeedDeps, SeedOptions, SeedSummary, UserStore } from './types'
 export const POSTS_PER_COMMIT = 200
 /** Neutral identity for commits not owned by a demo user (categories, removal). */
 export const DEMO_DATA_AUTHOR: GitAuthor = {
-  name: 'Setu Demo Data',
-  email: 'demo-data@setu.local'
+  name: 'Qudito Demo Data',
+  email: 'demo-data@qudito.local'
 }
 
 interface ResolvedDeps {
@@ -74,17 +74,17 @@ export async function resolveDeps(
 ): Promise<ResolvedDeps> {
   let git = deps.git
   if (!git) {
-    const { createLocalGitAdapter } = await import('@setu/git-local')
+    const { createLocalGitAdapter } = await import('@qudito/git-local')
     git = createLocalGitAdapter({ dir: sandboxDir })
   }
   let storage = deps.storage
   if (!storage) {
-    const { createLocalStorage } = await import('@setu/storage-local')
+    const { createLocalStorage } = await import('@qudito/storage-local')
     storage = createLocalStorage({ dir: mediaDir, baseUrl: '/media' })
   }
   let image = deps.image
   if (!image) {
-    const { createSharpImageAdapter } = await import('@setu/image-sharp')
+    const { createSharpImageAdapter } = await import('@qudito/image-sharp')
     image = createSharpImageAdapter()
   }
   let users = deps.users
@@ -107,7 +107,9 @@ export async function resolveDeps(
     probeApiLive:
       deps.probeApiLive ??
       (() =>
-        probeLocalPort(Number(process.env['SETU_API_PORT'] ?? '4444') || 4444)),
+        probeLocalPort(
+          Number(process.env['QUDITO_API_PORT'] ?? '4444') || 4444
+        )),
     now: deps.now ?? Date.now
   }
 }

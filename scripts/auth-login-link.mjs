@@ -1,16 +1,16 @@
 // Print the current admin sign-in (handshake) link — the lockout-recovery command (#386).
 //
 // In local mode the api process keeps ONE valid, unused handshake token and persists its full
-// URL to `${dir}/.setu/handshake-url` (0600, trailing newline) at boot and on every rotation —
+// URL to `${dir}/.qudito/handshake-url` (0600, trailing newline) at boot and on every rotation —
 // see apps/api/src/handshake-file.ts. This script reads that file back so a locked-out owner
 // runs `pnpm auth:login-link` instead of restarting the api and grepping its logs.
 //
-// Where `dir` is depends on how the api was started (server.ts: `SETU_REPO_DIR ?? cwd`), so the
+// Where `dir` is depends on how the api was started (server.ts: `QUDITO_REPO_DIR ?? cwd`), so the
 // lookup order here mirrors the ways this repo actually runs it:
-//   1. $SETU_REPO_DIR                — an explicitly pointed-at instance (env var first)
+//   1. $QUDITO_REPO_DIR                — an explicitly pointed-at instance (env var first)
 //   2. the `pnpm dev` lane sandbox   — resolved by scripts/lane-sandbox.mjs, the same rule the
 //                                      launcher uses: `<main>/.content-sandbox/dev` from ANY
-//                                      worktree (#1053, #1200), or the main `.env`'s SETU_REPO_DIR
+//                                      worktree (#1053, #1200), or the main `.env`'s QUDITO_REPO_DIR
 //   3. <root>                        — a bare api run from the content repo itself (cwd fallback)
 //
 // Every `pnpm dev` lane shares that sandbox, so each lane's api writes its own
@@ -43,12 +43,12 @@ export function readLoginLink(
   const { dir: sandbox, mainRoot } = laneSandboxFor(rootDir)
   const own = path.join(
     sandbox,
-    '.setu',
+    '.qudito',
     handshakeFileFor(laneForCwd(path.resolve(rootDir), mainRoot ?? rootDir))
   )
-  const shared = (dir) => path.join(dir, '.setu', handshakeFileFor(undefined))
-  const dirs = env.SETU_REPO_DIR
-    ? [env.SETU_REPO_DIR, sandbox, rootDir]
+  const shared = (dir) => path.join(dir, '.qudito', handshakeFileFor(undefined))
+  const dirs = env.QUDITO_REPO_DIR
+    ? [env.QUDITO_REPO_DIR, sandbox, rootDir]
     : [sandbox, rootDir]
   const files = [...new Set(dirs)].flatMap((dir) =>
     dir === sandbox ? [own, shared(dir)] : [shared(dir)]

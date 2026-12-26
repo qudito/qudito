@@ -1,4 +1,4 @@
-import type { RenameResult, ResolvedPermalinkConfig } from '@setu/core'
+import type { RenameResult, ResolvedPermalinkConfig } from '@qudito/core'
 import { CategoryField } from './CategoryField'
 import { TagField } from './TagField'
 import { FeaturedImageField } from './FeaturedImageField'
@@ -13,7 +13,7 @@ import { collectionHasTaxonomy } from '@/data/collections'
  *  `hasCategories`/`hasTags` in MetaPanel below.
  *
  *  #253: this is now the lookup the note here asked for — each collection
- *  declares its own `taxonomies` in setu.config, read from the collections store
+ *  declares its own `taxonomies` in qudito.config, read from the collections store
  *  rather than compared against a literal. The built-in defaults keep the
  *  WordPress-parity behaviour (post has category+tag, page has neither), so
  *  nothing changes for a site that declares nothing.
@@ -86,7 +86,7 @@ export function MetaPanel({
   apiBase: string
 }) {
   // Per-taxonomy, not one boolean: a collection declares `category` and `tag`
-  // independently in setu.config (#253).
+  // independently in qudito.config (#253).
   const { collections } = useCollections()
   const hasCategories = collectionHasTaxonomy(
     collections,

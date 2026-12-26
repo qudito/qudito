@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
-import { projectRow, selectIndexStats } from '@setu/core'
-import type { ContentRow, IndexQuery, IndexService, Lock } from '@setu/core'
+import { projectRow, selectIndexStats } from '@qudito/core'
+import type { ContentRow, IndexQuery, IndexService, Lock } from '@qudito/core'
 import {
   dashboardCountsFromStats,
   loadRecentEntries,

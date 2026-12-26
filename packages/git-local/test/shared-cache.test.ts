@@ -49,7 +49,7 @@ afterEach(() => {
 })
 
 async function makeRepo(): Promise<string> {
-  const dir = mkdtempSync(join(tmpdir(), 'setu-git-cache-'))
+  const dir = mkdtempSync(join(tmpdir(), 'qudito-git-cache-'))
   dirs.push(dir)
   await git.init({ fs: nodeFs, dir, defaultBranch: 'main' })
   return dir

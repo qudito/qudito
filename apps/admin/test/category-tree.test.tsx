@@ -6,7 +6,7 @@ import {
   within,
   waitFor
 } from '@testing-library/react'
-import type { CategoryNode } from '@setu/core'
+import type { CategoryNode } from '@qudito/core'
 import {
   CategoryTree,
   buildReparentIndex

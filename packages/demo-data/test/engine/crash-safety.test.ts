@@ -6,10 +6,10 @@ import { mkdtemp, readFile, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { createLocalGitAdapter } from '@setu/git-local'
-import { createLocalStorage } from '@setu/storage-local'
-import { manifestKey, parseMdoc } from '@setu/core'
-import type { GitPort } from '@setu/core'
+import { createLocalGitAdapter } from '@qudito/git-local'
+import { createLocalStorage } from '@qudito/storage-local'
+import { manifestKey, parseMdoc } from '@qudito/core'
+import type { GitPort } from '@qudito/core'
 import { removeSeeded, seedDemoData } from '../../src/engine'
 import type { SeedDeps, SeedOptions } from '../../src/engine'
 import { loadManifest } from '../../src/engine/state'
@@ -209,7 +209,7 @@ describe('fail-closed unseed', () => {
   it('refuses to run against a corrupt manifest and leaves the file intact', async () => {
     const rig = await makeRig(2)
     await seedDemoData(rig.options)
-    const file = path.join(rig.sandbox, '.setu', 'demo-seed-manifest.json')
+    const file = path.join(rig.sandbox, '.qudito', 'demo-seed-manifest.json')
     await writeFile(file, '{ not json', 'utf8')
 
     await expect(
@@ -226,7 +226,7 @@ describe('fail-closed unseed', () => {
     const rig = await makeRig(2)
     await seedDemoData(rig.options)
     // A hand-edited manifest names a real account.
-    const file = path.join(rig.sandbox, '.setu', 'demo-seed-manifest.json')
+    const file = path.join(rig.sandbox, '.qudito', 'demo-seed-manifest.json')
     const manifest = JSON.parse(await readFile(file, 'utf8')) as {
       users: Array<{ email: string; role: string }>
     }
@@ -270,16 +270,16 @@ describe('strict CLI flags', () => {
   })
 
   it("the media default follows the sandbox — the api stores a sandbox's media inside it (#1161)", () => {
-    const prev = process.env['SETU_MEDIA_DIR']
-    delete process.env['SETU_MEDIA_DIR']
+    const prev = process.env['QUDITO_MEDIA_DIR']
+    delete process.env['QUDITO_MEDIA_DIR']
     try {
       const flags = parseSeedFlags(
         ['--sandbox', '/tmp/x'],
         ['sandbox', 'media']
       )
-      expect(flags.media).toBe(path.join('/tmp/x', '.setu', 'uploads'))
+      expect(flags.media).toBe(path.join('/tmp/x', '.qudito', 'uploads'))
     } finally {
-      if (prev !== undefined) process.env['SETU_MEDIA_DIR'] = prev
+      if (prev !== undefined) process.env['QUDITO_MEDIA_DIR'] = prev
     }
   })
 })

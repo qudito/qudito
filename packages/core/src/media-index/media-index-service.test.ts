@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { createMemoryMediaIndexPort } from '@setu/db-memory'
+import { createMemoryMediaIndexPort } from '@qudito/db-memory'
 import { createMediaIndexService } from './media-index-service'
 import type { MediaRecord } from './types'
 

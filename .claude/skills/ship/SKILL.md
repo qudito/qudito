@@ -1,9 +1,9 @@
 ---
 name: ship
-description: Use when a Setu branch looks finished and is about to become a PR, when someone says "open a PR" / "ready for review" / "this is done", or when preparing the review-and-merge handoff for completed work.
+description: Use when a Qudito branch looks finished and is about to become a PR, when someone says "open a PR" / "ready for review" / "this is done", or when preparing the review-and-merge handoff for completed work.
 ---
 
-# Shipping a Setu branch
+# Shipping a Qudito branch
 
 ## Overview
 
@@ -52,7 +52,7 @@ pnpm lint && pnpm format:check
 - Touched auth, an admin journey, publish, or upload? Run the lane: `pnpm e2e` (chromium PR lane
   locally; CI runs the same). Remember `pnpm -r test` NEVER runs e2e.
 - Touched CI/affected-filtering/turbo config? Verify from a **real clone**
-  (`git clone file://$PWD /tmp/setu-verify`) — pnpm/turbo change-detection lies inside linked
+  (`git clone file://$PWD /tmp/qudito-verify`) — pnpm/turbo change-detection lies inside linked
   worktrees (returns 0 affected). Prove cache-config changes with a kill-shot (break an input →
   expect `cache miss`).
 

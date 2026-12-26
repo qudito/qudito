@@ -50,7 +50,7 @@ const page = (urlPath: string): string =>
   readFileSync(distFile(urlPath), 'utf8')
 
 beforeAll(() => {
-  root = mkdtempSync(join(tmpdir(), 'setu-entry-id-parity-'))
+  root = mkdtempSync(join(tmpdir(), 'qudito-entry-id-parity-'))
   contentDir = join(root, 'content')
   writeFileSync(join(root, 'settings.json'), JSON.stringify({}))
 
@@ -77,7 +77,7 @@ beforeAll(() => {
     '---\ntitle: Hidden Dotfile\ncid: cid-hidden\n---\n\nNever loaded.\n'
   )
 
-  const env = { ...process.env, SETU_CONTENT_DIR: contentDir }
+  const env = { ...process.env, QUDITO_CONTENT_DIR: contentDir }
   execSync('pnpm build', { cwd: appDir, stdio: 'inherit', env })
 }, 180_000)
 

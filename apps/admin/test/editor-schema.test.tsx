@@ -1,11 +1,11 @@
 import { describe, it, expect } from 'vitest'
 import { Editor } from '@tiptap/core'
 import StarterKit from '@tiptap/starter-kit'
-import type { TiptapDoc } from '@setu/core'
-import { markdocToTiptap, tiptapToMarkdoc } from '@setu/core'
+import type { TiptapDoc } from '@qudito/core'
+import { markdocToTiptap, tiptapToMarkdoc } from '@qudito/core'
 import { Callout } from '../src/editor/extensions/Callout'
 import { Passthrough } from '../src/editor/extensions/Passthrough'
-import { createSetuBlock } from '../src/editor/extensions/SetuBlock'
+import { createQuditoBlock } from '../src/editor/extensions/QuditoBlock'
 
 const SOURCE =
   '# Title\n\n' +
@@ -73,7 +73,7 @@ describe('editor schema round-trips through the Markdoc converter', () => {
  * #967 — the SCHEMA half of the single-line-tag fix. `markdocToTiptap` marks a tag whose
  * body was written on one line with `inlineBody`, and the writer gives that spelling back
  * verbatim; ProseMirror silently drops any attribute a node spec does not declare, so
- * without the declarations in Callout.tsx / SetuBlock.tsx the flag would survive the
+ * without the declarations in Callout.tsx / QuditoBlock.tsx the flag would survive the
  * converter and die on the first pass through the real editor — the file would be
  * rewritten by an autosave nobody asked for. The converter-level round trip is covered by
  * packages/core/test/single-line-tag-roundtrip.test.ts; this drives the actual Editor.
@@ -83,7 +83,7 @@ describe('the single-line tag shape survives a real ProseMirror round trip (#967
     StarterKit,
     Callout,
     Passthrough,
-    createSetuBlock([{ tag: 'button', props: {}, component: 'x' }] as never)
+    createQuditoBlock([{ tag: 'button', props: {}, component: 'x' }] as never)
   ]
   const known = new Set(['callout', 'button'])
 

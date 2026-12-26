@@ -5,7 +5,7 @@ import { useEditor, EditorContent } from '@tiptap/react'
 import StarterKit from '@tiptap/starter-kit'
 import type { Editor } from '@tiptap/core'
 import { NodeSelection } from '@tiptap/pm/state'
-import { blockCores } from '@setu/blocks'
+import { blockCores } from '@qudito/blocks'
 import { buildBlockExtensions } from '../src/editor/block-registry'
 import { useSelectedBlock } from '../src/editor/useSelectedBlock'
 import { BlockInspector } from '../src/editor/BlockInspector'
@@ -55,12 +55,12 @@ function Harness() {
       ]
     },
     editorProps: {
-      attributes: { class: 'setu-prose', 'aria-label': 'Content editor' }
+      attributes: { class: 'qudito-prose', 'aria-label': 'Content editor' }
     }
   })
   ;(
-    window as unknown as { __setuTestEditor?: Editor | null }
-  ).__setuTestEditor = editor
+    window as unknown as { __quditoTestEditor?: Editor | null }
+  ).__quditoTestEditor = editor
   const selected = useSelectedBlock(editor)
   return (
     <div style={{ display: 'flex' }}>
@@ -83,8 +83,8 @@ function Harness() {
 }
 
 const testEditor = (): Editor => {
-  const editor = (window as unknown as { __setuTestEditor?: Editor })
-    .__setuTestEditor
+  const editor = (window as unknown as { __quditoTestEditor?: Editor })
+    .__quditoTestEditor
   if (!editor) throw new Error('test editor was not exposed on window')
   return editor
 }
@@ -104,12 +104,12 @@ const embedAttrs = (editor: Editor): Record<string, unknown> =>
     unknown
   >
 
-/** The node view's outer wrapper — the direct `.setu-prose` child the canvas width
+/** The node view's outer wrapper — the direct `.qudito-prose` child the canvas width
  *  rules size. */
 const canvasWrapper = (): HTMLElement =>
   document
     .querySelector('[data-tag="embed"]')!
-    .closest('.setu-prose > *') as HTMLElement
+    .closest('.qudito-prose > *') as HTMLElement
 
 describe('embed block — inspector editing (#1249, real browser)', () => {
   it('selecting an embed opens the inspector with caption, aspect ratio and width', async () => {

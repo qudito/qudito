@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it } from 'vitest'
 import { mkdtempSync, rmSync, existsSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { createLocalStorage } from '@setu/storage-local'
+import { createLocalStorage } from '@qudito/storage-local'
 import { createUploadApi } from '../src/media'
 
 const dirs: string[] = []

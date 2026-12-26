@@ -75,8 +75,10 @@ describe('storage-local with dir = the filesystem root', () => {
   const s = createLocalStorage({ dir: '/', baseUrl: '/u' })
 
   it('does not reject an ordinary key as a path traversal', async () => {
-    await expect(s.exists('setu-nonexistent-probe/x.png')).resolves.toBe(false)
-    await expect(s.get('setu-nonexistent-probe/x.png')).resolves.toBeNull()
+    await expect(s.exists('qudito-nonexistent-probe/x.png')).resolves.toBe(
+      false
+    )
+    await expect(s.get('qudito-nonexistent-probe/x.png')).resolves.toBeNull()
   })
 
   it('still rejects traversal keys', async () => {

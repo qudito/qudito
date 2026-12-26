@@ -1,5 +1,5 @@
-import { openSqliteDb } from '@setu/db-sqlite'
-import { openInternalAuthContext, PROVISIONING } from '@setu/auth'
+import { openSqliteDb } from '@qudito/db-sqlite'
+import { openInternalAuthContext, PROVISIONING } from '@qudito/auth'
 
 /** The password test users the e2e auth harness signs in as.
  *
@@ -10,13 +10,13 @@ import { openInternalAuthContext, PROVISIONING } from '@setu/auth'
  *  `/sign-in/email` unchanged, and the harness then logs in through the real UI. */
 export const E2E_USERS = {
   admin: {
-    email: 'admin-e2e@setu.test',
+    email: 'admin-e2e@qudito.test',
     name: 'E2E Admin',
     role: 'admin',
     password: 'e2e-Password-123456'
   },
   author: {
-    email: 'author-e2e@setu.test',
+    email: 'author-e2e@qudito.test',
     name: 'E2E Author',
     role: 'author',
     password: 'e2e-Password-123456'
@@ -28,7 +28,7 @@ export const E2E_USERS = {
   // both directions. `auth.setup.ts` loops over every key here, so this one entry mints the
   // storage state too. Asserted both ways in auth-editor-rung.spec.ts.
   editor: {
-    email: 'editor-e2e@setu.test',
+    email: 'editor-e2e@qudito.test',
     name: 'E2E Editor',
     role: 'editor',
     password: 'e2e-Password-123456'
@@ -37,7 +37,7 @@ export const E2E_USERS = {
   // maintainer session — maintainer outranks editor/author but not admin, the exact middle rung
   // the rank guard exists to enforce.
   maintainer: {
-    email: 'maintainer-e2e@setu.test',
+    email: 'maintainer-e2e@qudito.test',
     name: 'E2E Maintainer',
     role: 'maintainer',
     password: 'e2e-Password-123456'
@@ -47,7 +47,7 @@ export const E2E_USERS = {
 export type E2ERole = keyof typeof E2E_USERS
 
 /** Idempotently create the e2e password users in the api's own sqlite auth db — the file the
- *  running `@setu/api` process opened as `SETU_SUBMISSIONS_DB` (`<SETU_REPO_DIR>/.setu/
+ *  running `@qudito/api` process opened as `QUDITO_SUBMISSIONS_DB` (`<QUDITO_REPO_DIR>/.qudito/
  *  submissions.db`), reached via the shared `openSqliteDb` seam (same handle + migrations
  *  `createAuth` itself uses). Safe to call on every run: users that already exist are left
  *  untouched. Runs during Playwright's setup project, when the api is up but idle. */

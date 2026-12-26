@@ -1,9 +1,9 @@
-import { postSiteverify, type CaptchaPort } from '@setu/core'
+import { postSiteverify, type CaptchaPort } from '@qudito/core'
 
 const SITEVERIFY = 'https://challenges.cloudflare.com/turnstile/v0/siteverify'
 
 /** Cloudflare Turnstile CaptchaPort. Fail-closed, including when siteverify does not answer within
- *  `SITEVERIFY_TIMEOUT_MS` (@setu/core `postSiteverify`). `fetchImpl` injectable for tests. */
+ *  `SITEVERIFY_TIMEOUT_MS` (@qudito/core `postSiteverify`). `fetchImpl` injectable for tests. */
 export function createTurnstileCaptcha(opts: {
   secret: string
   fetchImpl?: typeof fetch

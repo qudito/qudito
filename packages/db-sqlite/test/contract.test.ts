@@ -1,4 +1,4 @@
-import { runDataPortContract } from '@setu/db-testing'
+import { runDataPortContract } from '@qudito/db-testing'
 import { createSqliteAdapter } from '../src/index'
 
 runDataPortContract(() => createSqliteAdapter(':memory:'))

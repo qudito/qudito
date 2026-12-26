@@ -2,8 +2,8 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import type { Actor, DeployJobStore } from '@setu/core'
-import { createSqliteDeployJobStore } from '@setu/db-sqlite'
+import type { Actor, DeployJobStore } from '@qudito/core'
+import { createSqliteDeployJobStore } from '@qudito/db-sqlite'
 import { createDeployApi } from '../src/deploy'
 import {
   INTERRUPTED_BY_RESTART,
@@ -12,7 +12,7 @@ import {
 
 let dir: string
 beforeEach(() => {
-  dir = mkdtempSync(join(tmpdir(), 'setu-deployjobs-'))
+  dir = mkdtempSync(join(tmpdir(), 'qudito-deployjobs-'))
 })
 afterEach(() => {
   rmSync(dir, { recursive: true, force: true })

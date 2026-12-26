@@ -14,13 +14,13 @@ describe('countUsers', () => {
   })
 
   it('is 0 on a freshly migrated db', () => {
-    dir = mkdtempSync(join(tmpdir(), 'setu-count-users-'))
+    dir = mkdtempSync(join(tmpdir(), 'qudito-count-users-'))
     const db = openSqliteDb(join(dir, 'auth.db'))
     expect(countUsers(db)).toBe(0)
   })
 
   it('counts rows inserted into the user table', () => {
-    dir = mkdtempSync(join(tmpdir(), 'setu-count-users-'))
+    dir = mkdtempSync(join(tmpdir(), 'qudito-count-users-'))
     const db = openSqliteDb(join(dir, 'auth.db'))
     const now = new Date()
     db.insert(user)

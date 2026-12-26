@@ -44,7 +44,7 @@ afterEach(() => vi.unstubAllEnvs())
 
 describe('EditorScreen preview', () => {
   it('hides the Preview button without a bridge api (pure in-browser mode)', async () => {
-    vi.stubEnv('VITE_SETU_API', '')
+    vi.stubEnv('VITE_QUDITO_API', '')
     renderEditor()
     await screen.findByDisplayValue('Release notes')
     expect(
@@ -55,8 +55,8 @@ describe('EditorScreen preview', () => {
   })
 
   it('compiles the current draft, POSTs it to the api, and opens the site preview', async () => {
-    vi.stubEnv('VITE_SETU_API', 'http://localhost:4444')
-    vi.stubEnv('VITE_SETU_SITE', 'http://localhost:4321')
+    vi.stubEnv('VITE_QUDITO_API', 'http://localhost:4444')
+    vi.stubEnv('VITE_QUDITO_SITE', 'http://localhost:4321')
     const fetchMock = vi
       .fn()
       .mockResolvedValue({ ok: true, json: async () => ({ ok: true }) })
@@ -98,7 +98,7 @@ describe('EditorScreen preview', () => {
     expect(openMock.mock.calls[0]![0] as string).toContain(
       'http://localhost:4321/preview'
     )
-    expect(openMock.mock.calls[0]![1]).toBe('setu-preview')
+    expect(openMock.mock.calls[0]![1]).toBe('qudito-preview')
   })
 })
 
@@ -131,8 +131,8 @@ describe('#804 a failed preview is never silent', () => {
     )
 
   async function readyEditor() {
-    vi.stubEnv('VITE_SETU_API', 'http://localhost:4444')
-    vi.stubEnv('VITE_SETU_SITE', 'http://localhost:4321')
+    vi.stubEnv('VITE_QUDITO_API', 'http://localhost:4444')
+    vi.stubEnv('VITE_QUDITO_SITE', 'http://localhost:4321')
     renderEditor()
     await screen.findByDisplayValue('Release notes')
   }

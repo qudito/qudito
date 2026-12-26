@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { GitApiError } from '@setu/git-http'
+import { GitApiError } from '@qudito/git-http'
 import { writeError } from '../src/ui/error-message'
 
 const validation = (fields: string[]) =>

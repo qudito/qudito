@@ -55,7 +55,7 @@ beforeAll(async () => {
   )
   api = await startStubApi()
   apiOrigin = `http://127.0.0.1:${(api.address() as AddressInfo).port}`
-  server = await startDevServer({ SETU_API_URL: apiOrigin })
+  server = await startDevServer({ QUDITO_API_URL: apiOrigin })
   await waitForResponse(`${server.origin}/preview`, (res) => res.status !== 0, {
     describe: 'the dev server to serve /preview',
     timeoutMs: 90_000,
