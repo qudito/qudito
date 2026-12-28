@@ -53,6 +53,12 @@ beforeAll(() => {
     ['-xzf', tarball, '-C', installed, '--strip-components=1'],
     workDir
   )
+  // The project's own manifest. Without it TypeScript takes core's as the nearest one and resolves
+  // '@qudito/core' to this package's source instead of the installed copy.
+  writeFileSync(
+    path.join(workDir, 'package.json'),
+    JSON.stringify({ name: 'consumer', private: true, type: 'module' })
+  )
   manifest = JSON.parse(
     readFileSync(path.join(installed, 'package.json'), 'utf8')
   ) as PackedManifest
@@ -158,6 +164,9 @@ export const wrongConfig = defineConfig({ collections: [{}] })
       noEmit: true,
       types: ['node']
     })
+    const files = program.getSourceFiles().map((f) => f.fileName)
+    expect(files).toContain(path.join(installed, 'dist', 'index.d.ts'))
+    expect(files).not.toContain(path.join(pkgDir, 'src', 'index.ts'))
     // Declarations are checked too (no skipLibCheck), but only this package's own: a problem in a
     // dependency's types is not ours to fail on.
     const problems = ts
