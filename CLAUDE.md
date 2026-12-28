@@ -11,7 +11,7 @@ everything else restates standing practice.
 
 ## The card — non-negotiables
 
-1. **Issue first.** No dev work without a GitHub issue on `withsetu/setu`. Branch, commits, PR all
+1. **Issue first.** No dev work without a GitHub issue on `qudito/qudito`. Branch, commits, PR all
    cite it. (§3.1)
 2. **Green tests are never "done".** Done = driven in the running app + matches the agreed design
    + reuses what exists + no skeletons. (Definition of Done, below)
@@ -124,7 +124,7 @@ The full standard with the worked "good vs. skeleton" case study: [docs/quality-
    The `gh` token has `repo` scope but NOT `project` scope.
    **⊕ Public issue or private advisory? Route by exploitability, never by topic** (the repo has
    been public since 2026-07-14, so this is a live decision on every security-labelled finding):
-   - **Private [security advisory](https://github.com/withsetu/setu/security/advisories) — draft it,
+   - **Private [security advisory](https://github.com/qudito/qudito/security/advisories) — draft it,
      don't open an issue** — when publishing the description would hand someone a working probe
      against a **deployed or released Qudito**: reachable by an actor who isn't already trusted, and
      affecting people who *run* Qudito rather than this repo's own pipeline. Fix in the advisory's

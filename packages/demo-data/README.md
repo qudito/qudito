@@ -1,9 +1,9 @@
 # @qudito/demo-data
 
 Content packs and the seed engine for Qudito's dev-mode demo-data add-on (epic
-[#509](https://github.com/withsetu/setu/issues/509); increments
-[#511](https://github.com/withsetu/setu/issues/511) — packs — and
-[#512](https://github.com/withsetu/setu/issues/512) — the engine).
+[#509](https://github.com/qudito/qudito/issues/509); increments
+[#511](https://github.com/qudito/qudito/issues/511) — packs — and
+[#512](https://github.com/qudito/qudito/issues/512) — the engine).
 
 **Node-only by design.** This is dev tooling: it reads/writes the filesystem,
 shells out to `tar`, and does bulk work no edge topology should ever run. Nothing

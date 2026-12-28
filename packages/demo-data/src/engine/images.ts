@@ -29,7 +29,7 @@ export const IMAGE_WIDTHS: number[] = [400, 800, 1200, 1600]
  *  to identify themselves, and their CDN 403s Node's default UA (verified
  *  live 2026-07-16: default UA → HTTP 403, descriptive UA → 200). */
 export const IMAGE_USER_AGENT =
-  'qudito-demo-data (Qudito CMS dev seeding tool; +https://github.com/withsetu/setu)'
+  'qudito-demo-data (Qudito CMS dev seeding tool; +https://github.com/qudito/qudito)'
 /** Per-image download cap. IIIF full-width JPEGs run single-digit MiB; 15 MiB
  *  leaves headroom while bounding a hostile/broken response. */
 export const IMAGE_MAX_BYTES = 15 * 1024 * 1024

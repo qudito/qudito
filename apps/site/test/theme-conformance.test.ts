@@ -132,7 +132,7 @@ describe('the check catches a broken theme', () => {
       /\[conformance-fixture-minimal\] does not export "\.\/ArchiveList\.astro"\. The site needs it because the posts archive and every category and tag archive/
     )
     expect(findings[0]).toContain('ArchiveListProps')
-    expect(findings[0]).toContain('https://github.com/withsetu/setu/issues/342')
+    expect(findings[0]).toContain('https://github.com/qudito/qudito/issues/342')
   })
 
   it('names an export whose file is missing', async () => {

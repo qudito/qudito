@@ -19,7 +19,7 @@ import {
 } from '@qudito/core'
 
 export const CONTRACT_REF =
-  'Theme contract: https://github.com/withsetu/setu/issues/342'
+  'Theme contract: https://github.com/qudito/qudito/issues/342'
 
 /** A route component apps/site imports from the active theme as `@theme/<file>`. */
 export interface RequiredExport {

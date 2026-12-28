@@ -6,7 +6,7 @@
 >
 > **Status:** this describes what is **actually built today**, and flags what is **planned**.
 > This file is the source of truth for *current reality*; the target system and unbuilt
-> increments are tracked as GitHub issues/epics on `withsetu/setu`.
+> increments are tracked as GitHub issues/epics on `qudito/qudito`.
 
 ---
 
@@ -242,7 +242,7 @@ style axes it's themeable on (`BlockEditorMeta.style.themeable`) — carried as 
 We deliberately **defer** the second layer: an auto-CSS generator that would turn a declared
 "themeable on `accent`" into generated CSS the way Gutenberg's `supports` does. Its only real
 payoff is an MCP agent that can introspect and act on that data, and there's no MCP consumer yet
-([#301](https://github.com/withsetu/setu/issues/301)) — building the generator first would be
+([#301](https://github.com/qudito/qudito/issues/301)) — building the generator first would be
 building for a consumer that doesn't exist.
 
 We **decline** the third layer outright: a `theme.json`-style config or a Global-Styles
@@ -259,12 +259,12 @@ carries the shared Wide/Full width primitives and post-card internals (#1296) �
 (`packages/blocks/test/token-contract.test.ts`) that fails the build on an undeclared token read
 or a hardcoded brand color. Full vocabulary, authoring rules, and the three theme-override hatches
 are in [docs/block-styling-contract.md](block-styling-contract.md); the design rationale behind
-sequencing is in [issue #369](https://github.com/withsetu/setu/issues/369).
+sequencing is in [issue #369](https://github.com/qudito/qudito/issues/369).
 
 ---
 
 ## Where to go next
 
 - The product roadmap, per-increment design decisions, and the target system:
-  the [GitHub issues and epics](https://github.com/withsetu/setu/issues) on `withsetu/setu`
+  the [GitHub issues and epics](https://github.com/qudito/qudito/issues) on `qudito/qudito`
 - The operating manual for how work happens here: [../CLAUDE.md](../CLAUDE.md)
