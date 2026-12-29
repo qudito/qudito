@@ -1,16 +1,54 @@
 {
   "name": "@qudito/core",
-  "version": "0.0.0",
+  "version": "0.1.0",
+  "description": "The engine of Qudito, an open-source, Git-backed CMS: Markdoc round-tripping, content types, permalinks and permissions.",
+  "keywords": [
+    "cms",
+    "headless-cms",
+    "git",
+    "markdoc",
+    "astro",
+    "qudito"
+  ],
+  "homepage": "https://github.com/qudito/qudito/tree/main/packages/core#readme",
+  "bugs": "https://github.com/qudito/qudito/issues",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/qudito/qudito.git",
+    "directory": "packages/core"
+  },
+  "license": "AGPL-3.0-only",
   "type": "module",
   "sideEffects": false,
-  "license": "AGPL-3.0-only",
+  "engines": {
+    "node": ">=22"
+  },
+  "files": [
+    "dist"
+  ],
   "main": "./src/index.ts",
   "types": "./src/index.ts",
   "exports": {
     ".": "./src/index.ts",
     "./node": "./src/node.ts"
   },
+  "publishConfig": {
+    "access": "public",
+    "main": "./dist/index.js",
+    "types": "./dist/index.d.ts",
+    "exports": {
+      ".": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "./node": {
+        "types": "./dist/node.d.ts",
+        "default": "./dist/node.js"
+      }
+    }
+  },
   "scripts": {
+    "prepack": "node scripts/build-package.mjs",
     "test": "vitest run",
     "test:watch": "vitest",
     "typecheck": "tsc --noEmit && tsc -p tsconfig.edge.json --noEmit",
