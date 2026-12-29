@@ -17,12 +17,12 @@
     "@qudito/core": "workspace:*"
   },
   "devDependencies": {
-    "@types/node": "^22.10.2",
+    "@types/node": "^22.20.8",
     "@qudito/api": "workspace:*",
     "@qudito/core": "workspace:*",
     "@qudito/db-memory": "workspace:*",
     "@qudito/db-testing": "workspace:*",
     "typescript": "^5.6.3",
-    "vitest": "^5.0.4"
+    "vitest": "^5.1.2"
   }
 }
