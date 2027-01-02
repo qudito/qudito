@@ -1,12 +1,12 @@
 import { describe, it, expect, afterEach, beforeEach, vi } from 'vitest'
 import { act, cleanup, fireEvent, render, screen, waitFor } from './lib/render'
 import { useLocation, useNavigate } from '@tanstack/react-router'
-import { Fragment } from 'react'
+import { Fragment, lazy } from 'react'
 import type { ComponentType, ReactNode } from 'react'
 import type { Actor } from '@qudito/core'
 import { createMemoryDataPort } from '@qudito/db-memory'
 import { createMemoryGitPort } from '@qudito/git-memory'
-import { AdminTestRouter, Matches } from './lib/router'
+import { AdminTestRouter, Matches, TestRouter } from './lib/router'
 import { ActorProvider } from '../src/auth/actor'
 import { ServicesProvider, servicesFor } from '../src/data/store'
 import { DeployProvider } from '../src/deploy/deploy'
@@ -142,6 +142,32 @@ describe('admin routes', () => {
       await screen.findByRole('heading', { name: 'Dashboard', level: 1 })
     ).toBeInTheDocument()
     expect(url()).toBe('/dashboard')
+  })
+
+  it('says a screen could not be loaded when its code never arrives, and recovers on the next one', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {})
+    const Broken = lazy(() => Promise.reject(new Error('chunk gone')))
+    function Go() {
+      const navigate = useNavigate()
+      return (
+        <button onClick={() => void navigate({ to: '/elsewhere' as '/' })}>
+          go
+        </button>
+      )
+    }
+    render(
+      <TestRouter
+        initialEntries={['/broken']}
+        routes={{ '/broken': <Broken />, '/elsewhere': <p>recovered</p> }}
+      >
+        <Go />
+        <Matches />
+      </TestRouter>
+    )
+    expect(await screen.findByText(/couldn't be loaded/i)).toBeInTheDocument()
+    fireEvent.click(screen.getByText('go'))
+    expect(await screen.findByText('recovered')).toBeInTheDocument()
+    expect(screen.queryByText(/couldn't be loaded/i)).toBeNull()
   })
 
   it('marks only the current screen in the sidebar, filters or not', async () => {

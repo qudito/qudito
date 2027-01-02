@@ -2,7 +2,7 @@ import { createRouter } from '@tanstack/react-router'
 import type { RouterHistory } from '@tanstack/react-router'
 import type { JSX, ReactNode } from 'react'
 import { routeTree } from './routes'
-import { RouteFallback } from './shell/RouteBoundary'
+import { RouteFallback, ScreenLoadFailed } from './shell/RouteBoundary'
 import { parseSearch, stringifySearch } from './search'
 
 export interface AdminRouterOptions {
@@ -13,14 +13,22 @@ export interface AdminRouterOptions {
   history?: RouterHistory
 }
 
+/** How every route behaves unless it says otherwise. Shared with the tests' throwaway router
+ *  (apps/admin/test/lib/router.tsx) so they run under the admin's real settings. */
+export const routerDefaults = {
+  parseSearch,
+  stringifySearch,
+  // The router wraps each screen in its own Suspense and error boundaries, inside ours. Without
+  // these it would show a blank area while a lazy screen's chunk loads, and its own bare
+  // "Something went wrong!" when the chunk never arrives, instead of the frames #597 added.
+  defaultPendingComponent: RouteFallback,
+  defaultErrorComponent: ScreenLoadFailed
+}
+
 export function createAdminRouter(options: AdminRouterOptions = {}) {
   return createRouter({
     routeTree,
-    parseSearch,
-    stringifySearch,
-    // The router wraps each screen in its own Suspense boundary. Without this it would
-    // show a blank area while a lazy screen's chunk loads, instead of the frame #597 added.
-    defaultPendingComponent: RouteFallback,
+    ...routerDefaults,
     ...options
   })
 }

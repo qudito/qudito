@@ -8,8 +8,7 @@ import {
   createRoute,
   createRouter
 } from '@tanstack/react-router'
-import { createAdminRouter } from '../../src/router'
-import { parseSearch, stringifySearch } from '../../src/search'
+import { createAdminRouter, routerDefaults } from '../../src/router'
 
 // Renders the matching route, wherever a test puts it inside its providers.
 export { Matches }
@@ -47,8 +46,7 @@ export function TestRouter({
           })
         )
       ),
-      parseSearch,
-      stringifySearch,
+      ...routerDefaults,
       history: createMemoryHistory({ initialEntries })
     })
   })

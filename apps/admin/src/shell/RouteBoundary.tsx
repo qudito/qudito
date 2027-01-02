@@ -25,6 +25,28 @@ export function RouteFallback() {
   )
 }
 
+/** What a screen that couldn't load shows in its place. The router catches a screen's error before
+ *  the boundary below can, so src/router.ts makes this its default error screen too; the
+ *  router's own says only "Something went wrong!". Enforced by apps/admin/test/router.test.tsx
+ *  and apps/admin/test-browser/lazy-routes.test.tsx. */
+export function ScreenLoadFailed() {
+  return (
+    <PageBody className="mx-auto max-w-lg pt-16 text-center">
+      <h2 className="text-[19px] font-bold tracking-tight text-foreground">
+        This screen couldn&apos;t be loaded
+      </h2>
+      <p className="mt-2.5 text-[13.5px] leading-relaxed text-muted-foreground">
+        Part of the admin failed to download. That usually means the connection
+        dropped, or Qudito was updated while this tab was open. Reloading picks
+        up the current version.
+      </p>
+      <Button className="mt-6" onClick={() => window.location.reload()}>
+        Reload the admin
+      </Button>
+    </PageBody>
+  )
+}
+
 /** Honest failure for a chunk that never arrives (#597). A lazy route rejects for
  *  real reasons — the network dropped, or a redeploy replaced the hashed chunk this
  *  still-open tab is asking for — and React's default for a rejected lazy import is
@@ -64,21 +86,7 @@ class RouteErrorBoundary extends Component<
 
   render() {
     if (!this.state.failed) return this.props.children
-    return (
-      <PageBody className="mx-auto max-w-lg pt-16 text-center">
-        <h2 className="text-[19px] font-bold tracking-tight text-foreground">
-          This screen couldn&apos;t be loaded
-        </h2>
-        <p className="mt-2.5 text-[13.5px] leading-relaxed text-muted-foreground">
-          Part of the admin failed to download. That usually means the
-          connection dropped, or Qudito was updated while this tab was open.
-          Reloading picks up the current version.
-        </p>
-        <Button className="mt-6" onClick={() => window.location.reload()}>
-          Reload the admin
-        </Button>
-      </PageBody>
-    )
+    return <ScreenLoadFailed />
   }
 }
 
