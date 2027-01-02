@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeAll, afterEach } from 'vitest'
 import { render, screen, fireEvent, cleanup } from '@testing-library/react'
-import { MemoryRouter } from 'react-router-dom'
+import { TestRouter } from './lib/router'
 import { CommandRegistryProvider } from '../src/command/registry'
 import { ActorProvider } from '../src/auth/actor'
 import { NotificationProvider } from '../src/ui/notify'
@@ -57,7 +57,7 @@ afterEach(cleanup)
  */
 function renderShell() {
   return render(
-    <MemoryRouter>
+    <TestRouter>
       <ActorProvider>
         <NotificationProvider>
           <CommandRegistryProvider>
@@ -67,7 +67,7 @@ function renderShell() {
           </CommandRegistryProvider>
         </NotificationProvider>
       </ActorProvider>
-    </MemoryRouter>
+    </TestRouter>
   )
 }
 

@@ -1,6 +1,6 @@
 import { beforeEach, describe, it, expect, vi } from 'vitest'
 import { render, screen, waitFor, fireEvent } from '@testing-library/react'
-import { MemoryRouter, Route, Routes } from 'react-router-dom'
+import { Matches, TestRouter } from './lib/router'
 import type { Services } from '../src/data/store'
 import { ActorProvider } from '../src/auth/actor'
 import { ServicesProvider, createServices } from '../src/data/store'
@@ -31,26 +31,24 @@ function renderEditor(
   render(
     <TooltipProvider>
       <NotificationProvider>
-        <MemoryRouter initialEntries={[path]}>
+        <TestRouter
+          initialEntries={[path]}
+          routes={{ '/edit/$collection/$locale/$slug': <EditorScreen /> }}
+        >
           <ActorProvider>
             <ServicesProvider services={services}>
               <DeployProvider>
                 <IndexProvider>
                   <TaxonomyProvider>
                     <CommandRegistryProvider>
-                      <Routes>
-                        <Route
-                          path="/edit/:collection/:locale/:slug"
-                          element={<EditorScreen />}
-                        />
-                      </Routes>
+                      <Matches />
                     </CommandRegistryProvider>
                   </TaxonomyProvider>
                 </IndexProvider>
               </DeployProvider>
             </ServicesProvider>
           </ActorProvider>
-        </MemoryRouter>
+        </TestRouter>
       </NotificationProvider>
     </TooltipProvider>
   )

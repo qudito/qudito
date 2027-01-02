@@ -1,6 +1,6 @@
 import { describe, it, expect, vi } from 'vitest'
 import { render, screen, fireEvent } from '@testing-library/react'
-import { MemoryRouter } from 'react-router-dom'
+import { AdminTestRouter, Matches } from './lib/router'
 import { createMemoryDataPort } from '@qudito/db-memory'
 import { createMemoryGitPort } from '@qudito/git-memory'
 import { ServicesProvider, servicesFor } from '../src/data/store'
@@ -11,7 +11,6 @@ import { TaxonomyProvider } from '../src/data/taxonomy-store'
 import { TagsProvider } from '../src/data/tags-store'
 import { NotificationProvider } from '../src/ui/notify'
 import { CommandRegistryProvider } from '../src/command/registry'
-import { App } from '../src/app'
 import { Taxonomies } from '../src/screens/taxonomies/Taxonomies'
 
 vi.mock('../src/deploy/deploy', async (orig) => ({
@@ -27,7 +26,7 @@ vi.mock('../src/deploy/deploy', async (orig) => ({
 function wrap(initialPath = '/taxonomies') {
   const services = servicesFor(createMemoryDataPort(), createMemoryGitPort())
   return render(
-    <MemoryRouter initialEntries={[initialPath]}>
+    <AdminTestRouter initialEntries={[initialPath]}>
       <ActorProvider>
         <ServicesProvider services={services}>
           <DeployProvider>
@@ -36,7 +35,7 @@ function wrap(initialPath = '/taxonomies') {
                 <TagsProvider>
                   <NotificationProvider>
                     <CommandRegistryProvider>
-                      <App />
+                      <Matches />
                     </CommandRegistryProvider>
                   </NotificationProvider>
                 </TagsProvider>
@@ -45,14 +44,14 @@ function wrap(initialPath = '/taxonomies') {
           </DeployProvider>
         </ServicesProvider>
       </ActorProvider>
-    </MemoryRouter>
+    </AdminTestRouter>
   )
 }
 
 function wrapDirect() {
   const services = servicesFor(createMemoryDataPort(), createMemoryGitPort())
   return render(
-    <MemoryRouter>
+    <AdminTestRouter>
       <ServicesProvider services={services}>
         <DeployProvider>
           <IndexProvider>
@@ -66,7 +65,7 @@ function wrapDirect() {
           </IndexProvider>
         </DeployProvider>
       </ServicesProvider>
-    </MemoryRouter>
+    </AdminTestRouter>
   )
 }
 

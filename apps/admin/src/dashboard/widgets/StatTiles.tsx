@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom'
+import { Link } from '@tanstack/react-router'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Skeleton } from '@/components/ui/skeleton'
 import { STATUS_FILTER_MENU } from '@/lib/status-filter-vocab'
@@ -113,12 +113,20 @@ export function StatTiles({
             <Link to="/pages" className={tileLink}>
               <Stat value={pages} label="Pages" />
             </Link>
-            <Link to={`/content?status=${LIVE.value}`} className={tileLink}>
+            <Link
+              to="/content"
+              search={{ status: LIVE.value }}
+              className={tileLink}
+            >
               <Stat value={live} label={LIVE.label} hint={LIVE.hint} />
             </Link>
             {/* Emphasised like Drafts: staged entries are unfinished business —
                 work that needs a deploy before anyone can see it. */}
-            <Link to={`/content?status=${STAGED.value}`} className={tileLink}>
+            <Link
+              to="/content"
+              search={{ status: STAGED.value }}
+              className={tileLink}
+            >
               <Stat
                 value={staged}
                 label={STAGED.label}
@@ -132,7 +140,11 @@ export function StatTiles({
                 The hint is "Not published", not "Not on the site" (#598 UAT):
                 a STAGED entry is also not on the site, so location can't be what
                 separates these tiles — intent is. */}
-            <Link to={`/content?status=${DRAFTS.value}`} className={tileLink}>
+            <Link
+              to="/content"
+              search={{ status: DRAFTS.value }}
+              className={tileLink}
+            >
               <Stat
                 value={drafts}
                 label={DRAFTS.label}

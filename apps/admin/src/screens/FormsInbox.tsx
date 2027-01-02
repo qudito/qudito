@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
-import { useSearchParams } from 'react-router-dom'
+import { useNavigate, useSearch } from '@tanstack/react-router'
+import type { FormsSearch } from '../search'
 import type { Submission, FormSummary } from '@qudito/core'
 import { listAllSubmissions, submissionsToCsv } from '@qudito/core'
 import { useServices } from '../data/store'
@@ -64,7 +65,8 @@ const pageOf = (s: Submission): string => {
 export function FormsInbox() {
   const { submissions } = useServices()
   const notify = useNotify()
-  const [params, setParams] = useSearchParams()
+  const filters = useSearch({ from: '/forms' })
+  const navigate = useNavigate()
   const [page, setPage] = useState(0)
   const [rows, setRows] = useState<Submission[] | null>(null)
   const [total, setTotal] = useState(0)
@@ -77,20 +79,16 @@ export function FormsInbox() {
   // offline api are different things to tell someone (#912).
   const [listError, setListError] = useState<string | null>(null)
 
-  const form = params.get('form') ?? ''
-  const readParam = params.get('read') ?? '' // '', 'true', 'false'
-  const q = params.get('q') ?? ''
+  const form = filters.form ?? ''
+  const readParam = filters.read ?? '' // '', 'true', 'false'
+  const q = filters.q ?? ''
 
-  const setParam = (key: string, value: string) =>
-    setParams(
-      (prev) => {
-        const next = new URLSearchParams(prev)
-        if (value) next.set(key, value)
-        else next.delete(key)
-        return next
-      },
-      { replace: true }
-    )
+  const setParam = (key: keyof FormsSearch, value: string) =>
+    void navigate({
+      to: '/forms',
+      search: (prev) => ({ ...prev, [key]: value || undefined }),
+      replace: true
+    })
 
   // Debounced search: local input → URL `q`.
   const [search, setSearch] = useState(q)

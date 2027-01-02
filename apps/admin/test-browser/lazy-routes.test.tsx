@@ -1,12 +1,12 @@
 import { describe, it, expect, afterEach, beforeEach, vi } from 'vitest'
 import { render, cleanup } from '@testing-library/react'
 import { page } from 'vitest/browser'
-import { MemoryRouter, Route, Routes, useNavigate } from 'react-router-dom'
+import { useNavigate } from '@tanstack/react-router'
+import { AdminTestRouter, Matches, TestRouter } from '../test/lib/router'
 import { lazy, type ReactElement } from 'react'
 import type { Actor } from '@qudito/core'
 import { createMemoryDataPort } from '@qudito/db-memory'
 import { createMemoryGitPort } from '@qudito/git-memory'
-import { App } from '../src/app'
 import { RouteBoundary } from '../src/shell/RouteBoundary'
 import { ActorProvider } from '../src/auth/actor'
 import { ServicesProvider, servicesFor } from '../src/data/store'
@@ -61,7 +61,7 @@ function renderAt(path: string) {
   const services = servicesFor(createMemoryDataPort(), createMemoryGitPort())
   return render(
     <TooltipProvider>
-      <MemoryRouter initialEntries={[path]}>
+      <AdminTestRouter initialEntries={[path]}>
         <ActorProvider actor={ADMIN}>
           <ServicesProvider services={services}>
             <NotificationProvider>
@@ -72,7 +72,7 @@ function renderAt(path: string) {
                       <TagsProvider>
                         <CommandRegistryProvider>
                           <SettingsProvider>
-                            <App />
+                            <Matches />
                           </SettingsProvider>
                         </CommandRegistryProvider>
                       </TagsProvider>
@@ -83,7 +83,7 @@ function renderAt(path: string) {
             </NotificationProvider>
           </ServicesProvider>
         </ActorProvider>
-      </MemoryRouter>
+      </AdminTestRouter>
     </TooltipProvider>
   )
 }
@@ -134,11 +134,11 @@ describe('RouteBoundary (#597)', () => {
         })
     )
     render(
-      <MemoryRouter>
+      <TestRouter>
         <RouteBoundary>
           <Never />
         </RouteBoundary>
-      </MemoryRouter>
+      </TestRouter>
     )
     // Real paint, real element: the frame is on screen while the import is pending.
     await expect
@@ -156,11 +156,11 @@ describe('RouteBoundary (#597)', () => {
       Promise.reject(new Error('Failed to fetch dynamically imported module'))
     )
     render(
-      <MemoryRouter>
+      <TestRouter>
         <RouteBoundary>
           <Broken />
         </RouteBoundary>
-      </MemoryRouter>
+      </TestRouter>
     )
     await expect
       .element(page.getByText(/couldn't be loaded/i))
@@ -183,21 +183,26 @@ describe('RouteBoundary (#597)', () => {
       const navigate = useNavigate()
       return (
         <>
-          <button onClick={() => void navigate('/elsewhere')}>go</button>
+          <button onClick={() => void navigate({ to: '/elsewhere' as '/' })}>
+            go
+          </button>
           <RouteBoundary>
-            <Routes>
-              <Route path="/broken" element={<Broken />} />
-              <Route path="/elsewhere" element={<p>recovered screen</p>} />
-            </Routes>
+            <Matches />
           </RouteBoundary>
         </>
       )
     }
 
     render(
-      <MemoryRouter initialEntries={['/broken']}>
+      <TestRouter
+        initialEntries={['/broken']}
+        routes={{
+          '/broken': <Broken />,
+          '/elsewhere': <p>recovered screen</p>
+        }}
+      >
         <Harness />
-      </MemoryRouter>
+      </TestRouter>
     )
     await expect
       .element(page.getByText(/couldn't be loaded/i))

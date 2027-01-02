@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import type { FormEvent } from 'react'
 import * as z from 'zod'
-import { useNavigate, useSearchParams } from 'react-router-dom'
+import { useLocation, useNavigate } from '@tanstack/react-router'
 import {
   Card,
   CardContent,
@@ -60,7 +60,10 @@ export function ResetPasswordScreen() {
   // branches on this: telling a still-signed-in user to "sign in with your new password" would
   // be false. Covered by apps/admin/test/reset-password-screen.test.tsx ("signed-in visitor…").
   const session = authClient.useSession()
-  const [params] = useSearchParams()
+  // Read from the location, not a route's search: this screen renders outside the routes.
+  const params = new URLSearchParams(
+    useLocation({ select: (location) => location.searchStr })
+  )
   const token = params.get('token')
   // #453: better-auth's `/reset-password/:token` callback 302s an expired/used link here as
   // `?error=INVALID_TOKEN` with NO token param (1.6.24 dist/api/routes/password.mjs's
@@ -106,7 +109,7 @@ export function ResetPasswordScreen() {
       )
       // Drops the token off the URL; "/" resolves through SessionGate — the LoginScreen for a
       // signed-out visitor, the dashboard for a still-signed-in one.
-      void navigate('/')
+      void navigate({ to: '/' })
     } catch {
       // Network-level failure REJECTS rather than returning `{ error }` — silent before (#836).
       // Same generic fallback mapResetError gives an unknown error.
@@ -185,7 +188,7 @@ export function ResetPasswordScreen() {
               variant="outline"
               className="w-full"
               onClick={() => {
-                void navigate('/')
+                void navigate({ to: '/' })
               }}
             >
               Back to sign in

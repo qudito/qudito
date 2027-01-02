@@ -1,6 +1,6 @@
 import { describe, it, expect, vi } from 'vitest'
 import { render, screen, fireEvent, waitFor } from '@testing-library/react'
-import { MemoryRouter } from 'react-router-dom'
+import { TestRouter } from './lib/router'
 import type { Actor, DeployStatus } from '@qudito/core'
 import { ActorProvider } from '../src/auth/actor'
 import { NotificationProvider } from '../src/ui/notify'
@@ -42,7 +42,7 @@ vi.mock('../src/deploy/deploy', () => ({
 
 function wrap(actor?: Actor) {
   return render(
-    <MemoryRouter>
+    <TestRouter>
       <ActorProvider {...(actor ? { actor } : {})}>
         <NotificationProvider>
           <SidebarProvider>
@@ -50,7 +50,7 @@ function wrap(actor?: Actor) {
           </SidebarProvider>
         </NotificationProvider>
       </ActorProvider>
-    </MemoryRouter>
+    </TestRouter>
   )
 }
 

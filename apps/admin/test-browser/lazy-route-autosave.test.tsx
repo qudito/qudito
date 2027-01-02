@@ -1,11 +1,11 @@
 import { describe, it, expect, afterEach, beforeEach, vi } from 'vitest'
 import { render, cleanup } from '@testing-library/react'
 import { page, userEvent } from 'vitest/browser'
-import { MemoryRouter, useLocation } from 'react-router-dom'
+import { useLocation } from '@tanstack/react-router'
+import { AdminTestRouter, Matches } from '../test/lib/router'
 import type { Actor } from '@qudito/core'
 import { createMemoryDataPort } from '@qudito/db-memory'
 import { createMemoryGitPort } from '@qudito/git-memory'
-import { App } from '../src/app'
 import { ActorProvider } from '../src/auth/actor'
 import { ServicesProvider, servicesFor } from '../src/data/store'
 import { DeployProvider } from '../src/deploy/deploy'
@@ -64,7 +64,7 @@ function renderEditorRoute() {
   const services = servicesFor(createMemoryDataPort(), createMemoryGitPort())
   return render(
     <TooltipProvider>
-      <MemoryRouter initialEntries={['/edit/post/en/new']}>
+      <AdminTestRouter initialEntries={['/edit/post/en/new']}>
         <ActorProvider actor={ADMIN}>
           <ServicesProvider services={services}>
             <NotificationProvider>
@@ -76,7 +76,7 @@ function renderEditorRoute() {
                         <CommandRegistryProvider>
                           <SettingsProvider>
                             <LocationProbe />
-                            <App />
+                            <Matches />
                           </SettingsProvider>
                         </CommandRegistryProvider>
                       </TagsProvider>
@@ -87,7 +87,7 @@ function renderEditorRoute() {
             </NotificationProvider>
           </ServicesProvider>
         </ActorProvider>
-      </MemoryRouter>
+      </AdminTestRouter>
     </TooltipProvider>
   )
 }

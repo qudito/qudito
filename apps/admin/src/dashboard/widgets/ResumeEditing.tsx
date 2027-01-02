@@ -1,4 +1,5 @@
-import { Link } from 'react-router-dom'
+import { Link } from '@tanstack/react-router'
+import { entryLink, newEntryLink } from '@/links'
 import { motion, useReducedMotion } from 'motion/react'
 import type { ContentRow } from '@qudito/core'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
@@ -51,7 +52,7 @@ export function ResumeEditing({
           <p className="py-2 text-sm text-muted-foreground">
             No edits yet —{' '}
             <Link
-              to="/edit/post/en/new"
+              {...newEntryLink('post')}
               className="text-primary hover:underline"
             >
               create your first post
@@ -70,10 +71,7 @@ export function ResumeEditing({
                   transition={{ duration: 0.18, delay: reduce ? 0 : i * 0.04 }}
                   className="flex items-center justify-between gap-3 border-t border-border py-2.5 first:border-t-0"
                 >
-                  <Link
-                    to={`/edit/${r.ref.collection}/${r.ref.locale}/${r.ref.slug}`}
-                    className="group min-w-0"
-                  >
+                  <Link {...entryLink(r.ref)} className="group min-w-0">
                     <span
                       title={r.title}
                       className="block truncate text-sm font-medium group-hover:underline"

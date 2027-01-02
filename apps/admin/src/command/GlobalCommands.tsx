@@ -1,4 +1,5 @@
-import { useNavigate } from 'react-router-dom'
+import { useNavigate } from '@tanstack/react-router'
+import { newEntryLink } from '@/links'
 import {
   LayoutDashboard,
   FileText,
@@ -29,7 +30,7 @@ export function GlobalCommands() {
       group: 'Create',
       icon: Plus,
       run: () => {
-        void navigate('/edit/post/en/new')
+        void navigate(newEntryLink('post'))
       }
     },
     {
@@ -38,7 +39,7 @@ export function GlobalCommands() {
       group: 'Create',
       icon: Plus,
       run: () => {
-        void navigate('/edit/page/en/new')
+        void navigate(newEntryLink('page'))
       }
     },
     {
@@ -47,7 +48,7 @@ export function GlobalCommands() {
       group: 'Go to',
       icon: LayoutDashboard,
       run: () => {
-        void navigate('/dashboard')
+        void navigate({ to: '/dashboard' })
       }
     },
     {
@@ -56,7 +57,7 @@ export function GlobalCommands() {
       group: 'Go to',
       icon: FileText,
       run: () => {
-        void navigate('/posts')
+        void navigate({ to: '/posts' })
       }
     },
     {
@@ -65,7 +66,7 @@ export function GlobalCommands() {
       group: 'Go to',
       icon: Files,
       run: () => {
-        void navigate('/pages')
+        void navigate({ to: '/pages' })
       }
     },
     {
@@ -75,7 +76,7 @@ export function GlobalCommands() {
       icon: Folders,
       keywords: 'categories tags',
       run: () => {
-        void navigate('/taxonomies')
+        void navigate({ to: '/taxonomies' })
       }
     },
     {
@@ -84,7 +85,7 @@ export function GlobalCommands() {
       group: 'Go to',
       icon: Image,
       run: () => {
-        void navigate('/media')
+        void navigate({ to: '/media' })
       }
     },
     {
@@ -98,7 +99,7 @@ export function GlobalCommands() {
       // only stops the palette advertising an action the role can't take.
       enabled: () => can('theme.manage'),
       run: () => {
-        void navigate('/appearance')
+        void navigate({ to: '/appearance' })
       }
     },
     {
@@ -109,7 +110,7 @@ export function GlobalCommands() {
       // #855: gate to match AppSidebar.tsx (settings.view). See nav.appearance.
       enabled: () => can('settings.view'),
       run: () => {
-        void navigate('/settings')
+        void navigate({ to: '/settings' })
       }
     },
     {
@@ -122,7 +123,7 @@ export function GlobalCommands() {
       // AppSidebar.tsx (sitehealth.view) — the route lives at /health.
       enabled: () => can('sitehealth.view'),
       run: () => {
-        void navigate('/health')
+        void navigate({ to: '/health' })
       }
     },
     {

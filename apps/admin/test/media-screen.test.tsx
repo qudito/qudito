@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, afterEach } from 'vitest'
 import { render, screen, fireEvent, waitFor } from '@testing-library/react'
 import type { ReactNode } from 'react'
-import { MemoryRouter } from 'react-router-dom'
+import { Matches, TestRouter } from './lib/router'
 import {
   createMemoryDataPort,
   createMemoryIndexPort,
@@ -129,19 +129,21 @@ function wrapper(
 ) {
   return function Wrapper({ children }: { children: ReactNode }) {
     return (
-      <MemoryRouter>
+      <TestRouter initialEntries={['/media']} routes={{ '/media': children }}>
         <ActorProvider>
           <ServicesProvider services={services}>
             <DeployProvider>
               <IndexProvider>
                 <MediaIndexProvider service={mediaIndex}>
-                  <NotificationProvider>{children}</NotificationProvider>
+                  <NotificationProvider>
+                    <Matches />
+                  </NotificationProvider>
                 </MediaIndexProvider>
               </IndexProvider>
             </DeployProvider>
           </ServicesProvider>
         </ActorProvider>
-      </MemoryRouter>
+      </TestRouter>
     )
   }
 }
@@ -152,7 +154,9 @@ describe('Media screen', () => {
   it('renders the media library heading and toolbar', async () => {
     const { services, mediaIndex } = await buildProviders()
     render(<Media />, { wrapper: wrapper(services, mediaIndex) })
-    expect(screen.getByRole('heading', { name: /Media/i })).toBeInTheDocument()
+    expect(
+      await screen.findByRole('heading', { name: /Media/i })
+    ).toBeInTheDocument()
     expect(screen.getByRole('combobox', { name: /Sort/i })).toBeInTheDocument()
     expect(
       screen.getByRole('combobox', { name: /Filter by type/i })

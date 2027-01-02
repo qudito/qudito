@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeAll } from 'vitest'
 import { render, screen, fireEvent, waitFor } from '@testing-library/react'
-import { MemoryRouter, Route, Routes } from 'react-router-dom'
+import { Matches, TestRouter } from './lib/router'
 import type { Actor } from '@qudito/core'
 import { contentPath, parseMdoc, serializeMdoc } from '@qudito/core'
 import { createMemoryDataPort } from '@qudito/db-memory'
@@ -56,26 +56,24 @@ function renderEditor(
   return render(
     <TooltipProvider>
       <NotificationProvider>
-        <MemoryRouter initialEntries={[path]}>
+        <TestRouter
+          initialEntries={[path]}
+          routes={{ '/edit/$collection/$locale/$slug': <EditorScreen /> }}
+        >
           <ActorProvider actor={actor}>
             <ServicesProvider services={services}>
               <DeployProvider>
                 <IndexProvider>
                   <TaxonomyProvider>
                     <CommandRegistryProvider>
-                      <Routes>
-                        <Route
-                          path="/edit/:collection/:locale/:slug"
-                          element={<EditorScreen />}
-                        />
-                      </Routes>
+                      <Matches />
                     </CommandRegistryProvider>
                   </TaxonomyProvider>
                 </IndexProvider>
               </DeployProvider>
             </ServicesProvider>
           </ActorProvider>
-        </MemoryRouter>
+        </TestRouter>
       </NotificationProvider>
     </TooltipProvider>
   )

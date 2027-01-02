@@ -6,7 +6,7 @@ import {
   waitFor,
   cleanup
 } from '@testing-library/react'
-import { MemoryRouter } from 'react-router-dom'
+import { Matches, TestRouter } from './lib/router'
 import type { TiptapDoc } from '@qudito/core'
 import { createMemoryGitPort } from '@qudito/git-memory'
 import { createMemoryDataPort } from '@qudito/db-memory'
@@ -59,19 +59,22 @@ function setup(initialEntries = ['/posts']) {
     }
   ])
   render(
-    <MemoryRouter initialEntries={initialEntries}>
+    <TestRouter
+      initialEntries={initialEntries}
+      routes={{ $: <ContentList collection="post" title="Posts" /> }}
+    >
       <ServicesProvider services={servicesFor(data, git)}>
         <DeployProvider>
           <IndexProvider>
             <TaxonomyProvider>
               <ActorProvider>
-                <ContentList collection="post" title="Posts" />
+                <Matches />
               </ActorProvider>
             </TaxonomyProvider>
           </IndexProvider>
         </DeployProvider>
       </ServicesProvider>
-    </MemoryRouter>
+    </TestRouter>
   )
 }
 

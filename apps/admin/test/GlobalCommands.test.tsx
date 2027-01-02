@@ -1,6 +1,6 @@
 import { describe, it, expect, vi } from 'vitest'
 import { render } from '@testing-library/react'
-import { MemoryRouter } from 'react-router-dom'
+import { TestRouter } from './lib/router'
 import type { ReactNode } from 'react'
 import type { Actor } from '@qudito/core'
 import {
@@ -57,7 +57,7 @@ function CommandProbe() {
 
 function wrap(actor?: Actor) {
   return ({ children }: { children: ReactNode }) => (
-    <MemoryRouter>
+    <TestRouter>
       <ActorProvider {...(actor ? { actor } : {})}>
         <NotificationProvider>
           <CommandRegistryProvider>
@@ -66,7 +66,7 @@ function wrap(actor?: Actor) {
           </CommandRegistryProvider>
         </NotificationProvider>
       </ActorProvider>
-    </MemoryRouter>
+    </TestRouter>
   )
 }
 
@@ -135,7 +135,7 @@ describe('GlobalCommands', () => {
 
   it('renders null (no DOM output from GlobalCommands itself)', () => {
     const { container } = render(
-      <MemoryRouter>
+      <TestRouter>
         <ActorProvider>
           <NotificationProvider>
             <CommandRegistryProvider>
@@ -143,7 +143,7 @@ describe('GlobalCommands', () => {
             </CommandRegistryProvider>
           </NotificationProvider>
         </ActorProvider>
-      </MemoryRouter>
+      </TestRouter>
     )
     // GlobalCommands should not add any DOM elements beyond what providers add
     // The component itself renders null — the container should have only the notification region

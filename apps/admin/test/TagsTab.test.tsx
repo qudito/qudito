@@ -12,7 +12,7 @@ beforeAll(() => {
   }
 })
 
-import { MemoryRouter } from 'react-router-dom'
+import { TestRouter } from './lib/router'
 import { createMemoryDataPort, createMemoryIndexPort } from '@qudito/db-memory'
 import { createMemoryGitPort } from '@qudito/git-memory'
 import { createIndexService } from '@qudito/core'
@@ -79,7 +79,7 @@ async function makeWrapper() {
 
   function Wrapper({ children }: { children: ReactNode }) {
     return (
-      <MemoryRouter>
+      <TestRouter>
         <ServicesProvider services={services}>
           <DeployProvider>
             <IndexProvider>
@@ -89,7 +89,7 @@ async function makeWrapper() {
             </IndexProvider>
           </DeployProvider>
         </ServicesProvider>
-      </MemoryRouter>
+      </TestRouter>
     )
   }
 
@@ -232,7 +232,7 @@ describe('TagsTab', () => {
     const services = servicesFor(data, git, indexPort)
 
     render(
-      <MemoryRouter>
+      <TestRouter>
         <ServicesProvider services={services}>
           <DeployProvider>
             <IndexProvider>
@@ -244,7 +244,7 @@ describe('TagsTab', () => {
             </IndexProvider>
           </DeployProvider>
         </ServicesProvider>
-      </MemoryRouter>
+      </TestRouter>
     )
 
     expect(
@@ -285,7 +285,7 @@ describe('TagsTab', () => {
     const services = servicesFor(data, git, indexPort)
 
     const { container } = render(
-      <MemoryRouter>
+      <TestRouter>
         <ServicesProvider services={services}>
           <DeployProvider>
             <IndexProvider>
@@ -297,7 +297,7 @@ describe('TagsTab', () => {
             </IndexProvider>
           </DeployProvider>
         </ServicesProvider>
-      </MemoryRouter>
+      </TestRouter>
     )
 
     // Still loading: skeletons, and the empty state must NOT flash early.

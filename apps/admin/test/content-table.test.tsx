@@ -1,6 +1,6 @@
 import { describe, it, expect, vi } from 'vitest'
 import { render, screen, fireEvent } from '@testing-library/react'
-import { MemoryRouter } from 'react-router-dom'
+import { TestRouter } from './lib/router'
 import type { ContentRow } from '@qudito/core'
 import { ContentTable } from '../src/screens/content-list/ContentTable'
 
@@ -43,7 +43,7 @@ const base = {
   sort: { key: 'updatedAt' as const, dir: 'desc' as const },
   onSort: () => {}
 }
-const wrap = (ui: React.ReactNode) => render(<MemoryRouter>{ui}</MemoryRouter>)
+const wrap = (ui: React.ReactNode) => render(<TestRouter>{ui}</TestRouter>)
 
 describe('ContentTable', () => {
   it('renders title link, status badge, tag chips (2 + overflow), category name', () => {

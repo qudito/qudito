@@ -1,5 +1,8 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Link, useSearchParams } from 'react-router-dom'
+import { Link, useNavigate, useSearch } from '@tanstack/react-router'
+import { newEntryLink } from '@/links'
+import { contentListSearch, parseContentSort } from '../search'
+import type { ContentListSearch } from '../search'
 import { Plus } from 'lucide-react'
 import type {
   CategoryNode,
@@ -7,7 +10,7 @@ import type {
   IndexQuery,
   SortKey
 } from '@qudito/core'
-import { buildTree, isIndexStatusFilter } from '@qudito/core'
+import { buildTree } from '@qudito/core'
 import { useIndex } from '../data/index-store'
 import { useTaxonomy } from '../data/taxonomy-store'
 import { useCan } from '../auth/actor'
@@ -22,8 +25,6 @@ import { Pager } from './content-list/Pager'
 import { useColumnPrefs } from './content-list/useColumnPrefs'
 import { useSettings } from '../data/settings-store'
 
-const SORT_KEYS: SortKey[] = ['updatedAt', 'title', 'status', 'locale']
-
 function flatten(
   nodes: CategoryNode[],
   out: CategoryNode[] = []
@@ -37,19 +38,6 @@ function flatten(
 
 const keyOf = (r: ContentRow) =>
   `${r.ref.collection}/${r.ref.locale}/${r.ref.slug}`
-
-function parseSort(raw: string | null): { key: SortKey; dir: 'asc' | 'desc' } {
-  if (raw) {
-    const [key, dir] = raw.split('-')
-    if (
-      SORT_KEYS.includes(key as SortKey) &&
-      (dir === 'asc' || dir === 'desc')
-    ) {
-      return { key: key as SortKey, dir }
-    }
-  }
-  return { key: 'updatedAt', dir: 'desc' }
-}
 
 /** The content list. `collection` scopes it to one collection (/posts, /pages);
  *  OMIT it for the cross-collection view at /content, which lists every
@@ -76,7 +64,10 @@ export function ContentList({
   // (git-write is content.edit).
   const canEdit = can('content.edit')
   const pageSize = useSettings().reading.listPageSize
-  const [params, setParams] = useSearchParams()
+  // Four routes render this list (/posts, /pages, /content, /content/$collection) with the
+  // same filters, so read the nearest match instead of naming one.
+  const search = contentListSearch(useSearch({ strict: false }))
+  const navigate = useNavigate()
   const [page, setPage] = useState(0)
   const [rows, setRows] = useState<ContentRow[] | null>(null)
   const [total, setTotal] = useState(0)
@@ -84,24 +75,19 @@ export function ContentList({
   const [selected, setSelected] = useState<Set<string>>(new Set())
   const [refreshKey, setRefreshKey] = useState(0)
 
-  const q = params.get('q') ?? ''
-  // Validated against the index's own filter vocabulary (draft|staged|live|
-  // unpublished|published, #579): junk in the URL falls back to "all status"
-  // rather than silently producing an empty list the toolbar can't explain.
-  const statusRaw = params.get('status') ?? ''
-  const status = isIndexStatusFilter(statusRaw) ? statusRaw : ''
-  const locale = params.get('locale') ?? ''
-  const category = params.get('category') ?? ''
-  const tag = params.get('tag') ?? ''
-  // 'has' | 'none' | '' — anything else in the URL is ignored (#576).
-  const featuredRaw = params.get('featured') ?? ''
-  const featured =
-    featuredRaw === 'has' || featuredRaw === 'none' ? featuredRaw : ''
-  // 'custom' | 'none' | '' — anything else in the URL is ignored (#577).
-  const seoRaw = params.get('seo') ?? ''
-  const seo = seoRaw === 'custom' || seoRaw === 'none' ? seoRaw : ''
-  const sortRaw = params.get('sort')
-  const sort = parseSort(sortRaw)
+  // Already validated against the index's own filter vocabulary by search.ts (#576, #577,
+  // #579), so junk in the URL reads as "no filter" here.
+  const {
+    q = '',
+    status = '',
+    locale = '',
+    category = '',
+    tag = '',
+    featured = '',
+    seo = '',
+    sort: sortParam
+  } = search
+  const sort = parseContentSort(sortParam)
   const hasFilters = Boolean(
     q || status || locale || category || tag || featured || seo
   )
@@ -126,36 +112,33 @@ export function ContentList({
     setGen((g) => g + 1)
   }, [page])
 
-  const setParam = (key: string, value: string) => {
-    setParams(
-      (prev) => {
-        const next = new URLSearchParams(prev)
-        if (value) next.set(key, value)
-        else next.delete(key)
-        return next
-      },
-      { replace: true }
-    )
+  /** Change one filter and keep the rest. An empty value clears it. */
+  const setFilter = (key: keyof ContentListSearch, value: string) => {
+    void navigate({
+      to: '.',
+      search: (prev) => ({ ...prev, [key]: value || undefined }),
+      replace: true
+    })
   }
 
   // Debounced search: local input → URL `q`.
-  const [search, setSearch] = useState(q)
+  const [searchText, setSearchText] = useState(q)
   useEffect(() => {
-    setSearch(q)
+    setSearchText(q)
   }, [q])
   useEffect(() => {
     const timer = setTimeout(() => {
-      if (search !== q) setParam('q', search)
+      if (searchText !== q) setFilter('q', searchText)
     }, 200)
     return () => clearTimeout(timer)
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [search])
+  }, [searchText])
 
   // Reset to page 0 when collection or any filter/sort changes.
   useEffect(() => {
     setPage(0)
     setSelected(new Set())
-  }, [collection, q, status, locale, category, tag, featured, seo, sortRaw])
+  }, [collection, q, status, locale, category, tag, featured, seo, sortParam])
 
   // Reset to page 0 when the page size changes.
   useEffect(() => {
@@ -231,10 +214,11 @@ export function ContentList({
 
   const toggleSort = (key: SortKey) => {
     const dir = sort.key === key && sort.dir === 'asc' ? 'desc' : 'asc'
-    setParam('sort', `${key}-${dir}`)
+    setFilter('sort', `${key}-${dir}`)
   }
 
-  const clearFilters = () => setParams({}, { replace: true })
+  const clearFilters = () =>
+    void navigate({ to: '.', search: {}, replace: true })
 
   const toggleRow = (k: string) =>
     setSelected((prev) => {
@@ -283,7 +267,7 @@ export function ContentList({
           // sending the user to Posts or Pages, where the button is unambiguous.
           collection !== undefined && can('content.create') ? (
             <Button asChild>
-              <Link to={`/edit/${collection}/en/new`}>
+              <Link {...newEntryLink(collection)}>
                 <Plus className="size-4" />
                 New {noun}
               </Link>
@@ -294,19 +278,19 @@ export function ContentList({
       <PageBody>
         <ListToolbar
           title={title}
-          search={search}
-          onSearch={setSearch}
+          search={searchText}
+          onSearch={setSearchText}
           status={status}
-          onStatus={(v) => setParam('status', v)}
+          onStatus={(v) => setFilter('status', v)}
           category={category}
-          onCategory={(v) => setParam('category', v)}
+          onCategory={(v) => setFilter('category', v)}
           catRows={catRows}
           tag={tag}
-          onTag={(t) => setParam('tag', t)}
+          onTag={(t) => setFilter('tag', t)}
           featured={featured}
-          onFeatured={(v) => setParam('featured', v)}
+          onFeatured={(v) => setFilter('featured', v)}
           seo={seo}
-          onSeo={(v) => setParam('seo', v)}
+          onSeo={(v) => setFilter('seo', v)}
           hasFilters={hasFilters && (rows === null || rows.length > 0)}
           onClear={clearFilters}
           columnsMenu={

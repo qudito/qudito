@@ -1,4 +1,5 @@
-import { Link } from 'react-router-dom'
+import { Link } from '@tanstack/react-router'
+import { entryLink } from '@/links'
 import { motion, useReducedMotion } from 'motion/react'
 import {
   AlertTriangle,
@@ -227,7 +228,7 @@ export function ContentTable({
               <TableCell className="w-full min-w-48 max-w-0">
                 <div className="flex items-center gap-1.5">
                   <Link
-                    to={`/edit/${r.ref.collection}/${r.ref.locale}/${r.ref.slug}`}
+                    {...entryLink(r.ref)}
                     title={r.title}
                     className="min-w-0 truncate text-[15px] font-medium text-foreground hover:underline"
                   >

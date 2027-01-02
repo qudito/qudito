@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { render, screen, fireEvent, waitFor } from '@testing-library/react'
-import { MemoryRouter } from 'react-router-dom'
+import { Matches, TestRouter } from './lib/router'
 import type { TiptapDoc } from '@qudito/core'
 import { createMemoryGitPort } from '@qudito/git-memory'
 import { createMemoryDataPort } from '@qudito/db-memory'
@@ -36,7 +36,10 @@ function setup() {
     }
   ])
   render(
-    <MemoryRouter initialEntries={['/posts']}>
+    <TestRouter
+      initialEntries={['/posts']}
+      routes={{ $: <ContentList collection="post" title="Posts" /> }}
+    >
       <ServicesProvider services={servicesFor(data, createMemoryGitPort())}>
         <DeployProvider>
           <IndexProvider>
@@ -44,7 +47,7 @@ function setup() {
               <TagsProvider>
                 <NotificationProvider>
                   <ActorProvider>
-                    <ContentList collection="post" title="Posts" />
+                    <Matches />
                   </ActorProvider>
                 </NotificationProvider>
               </TagsProvider>
@@ -52,7 +55,7 @@ function setup() {
           </IndexProvider>
         </DeployProvider>
       </ServicesProvider>
-    </MemoryRouter>
+    </TestRouter>
   )
 }
 

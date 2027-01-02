@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import { render, screen, fireEvent } from '@testing-library/react'
-import { MemoryRouter } from 'react-router-dom'
+import { Matches, TestRouter } from './lib/router'
 import { createMemoryDataPort } from '@qudito/db-memory'
 import type { DataPort, DraftInput, TiptapDoc } from '@qudito/core'
 import { DeployProvider } from '../src/deploy/deploy'
@@ -42,19 +42,22 @@ const seed: DraftInput[] = [
 
 const renderList = (adapter: DataPort, collection: string, title: string) =>
   render(
-    <MemoryRouter>
+    <TestRouter
+      initialEntries={['/posts']}
+      routes={{ $: <ContentList collection={collection} title={title} /> }}
+    >
       <ServicesProvider services={servicesFor(adapter, createMemoryGitPort())}>
         <DeployProvider>
           <IndexProvider>
             <TaxonomyProvider>
               <ActorProvider>
-                <ContentList collection={collection} title={title} />
+                <Matches />
               </ActorProvider>
             </TaxonomyProvider>
           </IndexProvider>
         </DeployProvider>
       </ServicesProvider>
-    </MemoryRouter>
+    </TestRouter>
   )
 
 describe('ContentList', () => {
@@ -151,7 +154,10 @@ describe('ContentList', () => {
     expect(await screen.findByText(/26–30 of 30/)).toBeInTheDocument()
     // switch to pages collection — same component instance (rerender preserves it)
     rerender(
-      <MemoryRouter>
+      <TestRouter
+        initialEntries={['/pages']}
+        routes={{ $: <ContentList collection="page" title="Pages" /> }}
+      >
         <ServicesProvider
           services={servicesFor(adapter, createMemoryGitPort())}
         >
@@ -159,13 +165,13 @@ describe('ContentList', () => {
             <IndexProvider>
               <TaxonomyProvider>
                 <ActorProvider>
-                  <ContentList collection="page" title="Pages" />
+                  <Matches />
                 </ActorProvider>
               </TaxonomyProvider>
             </IndexProvider>
           </DeployProvider>
         </ServicesProvider>
-      </MemoryRouter>
+      </TestRouter>
     )
     // must show page 1 range for 3 pages, NOT a stale "26–3 of 3" or similar
     expect(await screen.findByText(/1–3 of 3/)).toBeInTheDocument()
@@ -184,19 +190,22 @@ describe('ContentList — Git-only (published, no draft) entries', () => {
     ])
     const services = servicesFor(createMemoryDataPort([]), git)
     return render(
-      <MemoryRouter>
+      <TestRouter
+        initialEntries={['/posts']}
+        routes={{ $: <ContentList collection="post" title="Posts" /> }}
+      >
         <ServicesProvider services={services}>
           <DeployProvider>
             <IndexProvider>
               <TaxonomyProvider>
                 <ActorProvider>
-                  <ContentList collection="post" title="Posts" />
+                  <Matches />
                 </ActorProvider>
               </TaxonomyProvider>
             </IndexProvider>
           </DeployProvider>
         </ServicesProvider>
-      </MemoryRouter>
+      </TestRouter>
     )
   }
 

@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, afterEach, beforeAll } from 'vitest'
 import { render, screen, fireEvent, waitFor } from '@testing-library/react'
-import { MemoryRouter, useLocation } from 'react-router-dom'
+import { useLocation } from '@tanstack/react-router'
+import { TestRouter } from './lib/router'
 import { SidebarProvider } from '@/components/ui/sidebar'
 import { NotificationProvider } from '../src/ui/notify'
 import { UserMenu } from '../src/shell/UserMenu'
@@ -39,14 +40,14 @@ function LocationProbe() {
 
 const renderMenu = () =>
   render(
-    <MemoryRouter>
+    <TestRouter>
       <NotificationProvider>
         <SidebarProvider>
           <UserMenu />
         </SidebarProvider>
         <LocationProbe />
       </NotificationProvider>
-    </MemoryRouter>
+    </TestRouter>
   )
 
 afterEach(() => {

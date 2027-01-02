@@ -18,7 +18,7 @@ import {
   waitFor,
   within
 } from '@testing-library/react'
-import { MemoryRouter } from 'react-router-dom'
+import { TestRouter } from './lib/router'
 import { ActorProvider } from '../src/auth/actor'
 import { NotificationProvider } from '../src/ui/notify'
 import { SettingsProvider } from '../src/data/settings-store'
@@ -109,7 +109,7 @@ function mockApi(statusResponses: Json[]) {
 
 const renderScreen = () =>
   render(
-    <MemoryRouter>
+    <TestRouter>
       <ActorProvider>
         <NotificationProvider>
           <SettingsProvider>
@@ -117,7 +117,7 @@ const renderScreen = () =>
           </SettingsProvider>
         </NotificationProvider>
       </ActorProvider>
-    </MemoryRouter>
+    </TestRouter>
   )
 
 beforeEach(() => {

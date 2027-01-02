@@ -1,4 +1,5 @@
-import { NavLink } from 'react-router-dom'
+import { Link } from '@tanstack/react-router'
+import type { LinkOptions } from '@tanstack/react-router'
 import {
   LayoutDashboard,
   FileText,
@@ -29,7 +30,7 @@ import {
 import type { Action } from '@qudito/core'
 import { DeployControl } from '../deploy/DeployControl'
 import { useCollections } from '@/data/collections-store'
-import { pathForCollection } from '@/data/collections'
+import { collectionLink } from '@/links'
 import { useCan } from '../auth/actor'
 import { siteUrl } from './site-url'
 import { DevBadge } from './DevBadge'
@@ -42,7 +43,8 @@ import { UserMenu } from './UserMenu'
 // users.view, Appearance → theme.manage, Settings → settings.view, Site Health → sitehealth.view —
 // all Maintainer+/Admin. The server re-enforces each of these; this hiding is UX only.
 type Item = {
-  to: string
+  /** Type-checked against routes.tsx, so a nav item can't point at a screen that isn't there. */
+  link: LinkOptions
   label: string
   icon: React.ComponentType<{ className?: string }>
   can?: Action
@@ -50,33 +52,47 @@ type Item = {
 type Group = { label?: string; items: Item[] }
 
 const BASE_NAV: Group[] = [
-  { items: [{ to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard }] },
+  {
+    items: [
+      { link: { to: '/dashboard' }, label: 'Dashboard', icon: LayoutDashboard }
+    ]
+  },
   // The Content group's items are built per-render from the DECLARED collections
   // (#253) — see `contentGroup` below. Only the non-collection entries are static.
   {
     label: 'Content',
-    items: [{ to: '/taxonomies', label: 'Taxonomies', icon: Tags }]
+    items: [{ link: { to: '/taxonomies' }, label: 'Taxonomies', icon: Tags }]
   },
   {
     label: 'Workspace',
     items: [
-      { to: '/media', label: 'Media', icon: Image },
-      { to: '/forms', label: 'Forms', icon: ClipboardList, can: 'forms.view' },
-      { to: '/users', label: 'Users', icon: Users, can: 'users.view' },
+      { link: { to: '/media' }, label: 'Media', icon: Image },
       {
-        to: '/appearance',
+        link: { to: '/forms' },
+        label: 'Forms',
+        icon: ClipboardList,
+        can: 'forms.view'
+      },
+      {
+        link: { to: '/users' },
+        label: 'Users',
+        icon: Users,
+        can: 'users.view'
+      },
+      {
+        link: { to: '/appearance' },
         label: 'Appearance',
         icon: Palette,
         can: 'theme.manage'
       },
       {
-        to: '/settings',
+        link: { to: '/settings' },
         label: 'Settings',
         icon: Settings,
         can: 'settings.view'
       },
       {
-        to: '/health',
+        link: { to: '/health' },
         label: 'Site Health',
         icon: Activity,
         can: 'sitehealth.view'
@@ -93,7 +109,7 @@ const BASE_NAV: Group[] = [
           label: 'Developer',
           items: [
             {
-              to: '/demo-data',
+              link: { to: '/demo-data' },
               label: 'Demo Data',
               icon: FlaskConical,
               can: 'users.delete'
@@ -119,12 +135,12 @@ export function AppSidebar() {
   // how gated groups disappear rather than render-then-hide). Route-level guards in app.tsx
   // re-check the same capability for direct-URL visits; the server is the real enforcement boundary.
   // One nav entry per declared collection, ahead of Taxonomies. `post`/`page` keep their
-  // original paths (pathForCollection) so existing links and bookmarks still resolve; a
+  // original paths (collectionLink) so existing links and bookmarks still resolve; a
   // collection declared in qudito.config gets `/content/<name>`. Ordering follows the config,
   // which puts the built-ins first. Richer control — grouping, ordering, hiding a system
   // collection — is #406; this is the zero-config default it builds on.
   const collectionItems: Item[] = collections.map((c) => ({
-    to: pathForCollection(c.name),
+    link: collectionLink(c.name),
     label: c.labelPlural,
     icon: COLLECTION_ICONS[c.name] ?? FileStack
   }))
@@ -185,8 +201,9 @@ export function AppSidebar() {
             {g.label && <SidebarGroupLabel>{g.label}</SidebarGroupLabel>}
             <SidebarMenu>
               {g.items.map((it) => (
-                <SidebarMenuItem key={it.to}>
-                  <NavLink to={it.to} end={it.to === '/dashboard'}>
+                <SidebarMenuItem key={it.label}>
+                  {/* Filters in the URL don't change which screen you are on. */}
+                  <Link {...it.link} activeOptions={{ includeSearch: false }}>
                     {({ isActive }) => (
                       <SidebarMenuButton
                         asChild
@@ -199,7 +216,7 @@ export function AppSidebar() {
                         </span>
                       </SidebarMenuButton>
                     )}
-                  </NavLink>
+                  </Link>
                 </SidebarMenuItem>
               ))}
             </SidebarMenu>

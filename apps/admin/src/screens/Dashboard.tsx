@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link } from '@tanstack/react-router'
+import { newEntryLink } from '@/links'
 import { Plus } from 'lucide-react'
 import type { ContentRow, Lock } from '@qudito/core'
 import { useServices } from '../data/store'
@@ -33,13 +34,13 @@ function HeaderActions() {
   return (
     <div className="flex items-center gap-2">
       <Button asChild>
-        <Link to="/edit/post/en/new">
+        <Link {...newEntryLink('post')}>
           <Plus className="size-4" />
           New post
         </Link>
       </Button>
       <Button asChild variant="outline">
-        <Link to="/edit/page/en/new">New page</Link>
+        <Link {...newEntryLink('page')}>New page</Link>
       </Button>
     </div>
   )

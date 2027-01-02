@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
-import { Navigate, useLocation } from 'react-router-dom'
+import { Navigate, useLocation } from '@tanstack/react-router'
 import { canonicalRoleOf, type Role } from '@qudito/core'
 import { authClient } from './auth-client'
 import { ActorProvider } from './actor'
@@ -116,7 +116,7 @@ export function SessionGate({ children }: { children: ReactNode }) {
   // or landed from an expired one (`?error=INVALID_TOKEN`) must still see the reset screen.
   // Covered by apps/admin/test/session-gate.test.tsx.
   if (location.pathname === '/reset-password') {
-    const params = new URLSearchParams(location.search)
+    const params = new URLSearchParams(location.searchStr)
     const hasResetPayload = params.has('token') || params.has('error')
     if (user && !hasResetPayload) return <Navigate to="/" replace />
     return <ResetPasswordScreen />

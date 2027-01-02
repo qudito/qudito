@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate } from '@tanstack/react-router'
 import { authClient } from '../auth/auth-client'
 import { useHasPassword } from '../auth/use-has-password'
 import { useNotify } from '../ui/notify'
@@ -148,7 +148,7 @@ export function UserMenu() {
             <AlertDialogCancel>Cancel</AlertDialogCancel>
             <AlertDialogAction
               onClick={() => {
-                void navigate('/users')
+                void navigate({ to: '/users' })
               }}
             >
               Set password

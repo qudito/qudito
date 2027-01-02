@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, afterEach, beforeAll } from 'vitest'
 import { render, screen, fireEvent, waitFor } from '@testing-library/react'
 import type { ReactNode } from 'react'
-import { MemoryRouter } from 'react-router-dom'
+import { Matches, TestRouter } from './lib/router'
 import type { SubmissionPort } from '@qudito/core'
 import { SUBMISSIONS_PAGE_DEFAULT, SUBMISSIONS_PAGE_MAX } from '@qudito/core'
 import {
@@ -64,11 +64,13 @@ function renderInbox(submissions: SubmissionPort) {
     submissions
   )
   const wrapper = (children: ReactNode) => (
-    <MemoryRouter>
+    <TestRouter initialEntries={['/forms']} routes={{ '/forms': children }}>
       <NotificationProvider>
-        <ServicesProvider services={services}>{children}</ServicesProvider>
+        <ServicesProvider services={services}>
+          <Matches />
+        </ServicesProvider>
       </NotificationProvider>
-    </MemoryRouter>
+    </TestRouter>
   )
   render(wrapper(<FormsInbox />))
 }
