@@ -1,16 +1,12 @@
 import { lazy } from 'react'
 import type { ReactNode } from 'react'
-import {
-  Navigate,
-  createRootRoute,
-  createRoute,
-  redirect
-} from '@tanstack/react-router'
+import { createRootRoute, createRoute, redirect } from '@tanstack/react-router'
 import { App } from './app'
 import { Placeholder } from './screens/Placeholder'
 import { ContentList } from './screens/ContentList'
 import { CollectionList } from './screens/CollectionList'
 import { Dashboard } from './screens/Dashboard'
+import { Redirect } from './shell/Redirect'
 import { useCan } from './auth/actor'
 import { contentListSearch, formsSearch, mediaSearch } from './search'
 import type { Action } from '@qudito/core'
@@ -81,7 +77,7 @@ function RequireCan({
   children: ReactNode
 }) {
   const can = useCan()
-  if (!can(action)) return <Navigate to="/dashboard" replace />
+  if (!can(action)) return <Redirect to="/dashboard" />
   return <>{children}</>
 }
 

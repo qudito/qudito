@@ -526,6 +526,10 @@ describe('UsersScreen', () => {
       expect(mockBanUser).toHaveBeenCalledWith({ userId: 'editor-1' })
     )
     await waitFor(() => expect(mockListUsers).toHaveBeenCalledTimes(2))
+    // The menu and its dialog are gone, so the table is reachable again and shows the change.
+    const row = await screen.findByRole('row', { name: /eve editor/i })
+    expect(await within(row).findByText('Disabled')).toBeInTheDocument()
+    expect(screen.queryByRole('menu')).toBeNull()
   })
 
   it('cannot disable yourself: the disable action is guarded on your own row', async () => {

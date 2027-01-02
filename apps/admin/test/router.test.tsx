@@ -1,7 +1,8 @@
 import { describe, it, expect, afterEach, beforeEach, vi } from 'vitest'
 import { act, cleanup, fireEvent, render, screen, waitFor } from './lib/render'
 import { useLocation, useNavigate } from '@tanstack/react-router'
-import type { ReactNode } from 'react'
+import { Fragment } from 'react'
+import type { ComponentType, ReactNode } from 'react'
 import type { Actor } from '@qudito/core'
 import { createMemoryDataPort } from '@qudito/db-memory'
 import { createMemoryGitPort } from '@qudito/git-memory'
@@ -41,33 +42,40 @@ function LocationProbe() {
 }
 const url = () => screen.getByTestId('url').textContent
 
-function renderAt(path: string, actor: Actor = ADMIN, extra?: ReactNode) {
+function renderAt(
+  path: string,
+  actor: Actor = ADMIN,
+  extra?: ReactNode,
+  Session: ComponentType<{ children: ReactNode }> = Fragment
+) {
   const services = servicesFor(createMemoryDataPort(), createMemoryGitPort())
   return render(
     <TooltipProvider>
       <AdminTestRouter initialEntries={[path]}>
         <ActorProvider actor={actor}>
-          <ServicesProvider services={services}>
-            <NotificationProvider>
-              <DeployProvider>
-                <IndexProvider>
-                  <AppMediaIndexProvider>
-                    <TaxonomyProvider>
-                      <TagsProvider>
-                        <CommandRegistryProvider>
-                          <SettingsProvider>
-                            <LocationProbe />
-                            {extra}
-                            <Matches />
-                          </SettingsProvider>
-                        </CommandRegistryProvider>
-                      </TagsProvider>
-                    </TaxonomyProvider>
-                  </AppMediaIndexProvider>
-                </IndexProvider>
-              </DeployProvider>
-            </NotificationProvider>
-          </ServicesProvider>
+          <Session>
+            <ServicesProvider services={services}>
+              <NotificationProvider>
+                <DeployProvider>
+                  <IndexProvider>
+                    <AppMediaIndexProvider>
+                      <TaxonomyProvider>
+                        <TagsProvider>
+                          <CommandRegistryProvider>
+                            <SettingsProvider>
+                              <LocationProbe />
+                              {extra}
+                              <Matches />
+                            </SettingsProvider>
+                          </CommandRegistryProvider>
+                        </TagsProvider>
+                      </TaxonomyProvider>
+                    </AppMediaIndexProvider>
+                  </IndexProvider>
+                </DeployProvider>
+              </NotificationProvider>
+            </ServicesProvider>
+          </Session>
         </ActorProvider>
       </AdminTestRouter>
     </TooltipProvider>
@@ -121,6 +129,20 @@ describe('admin routes', () => {
       await waitFor(() => expect(url()).toBe('/dashboard'))
     }
   )
+
+  // SessionGate sits above every screen, re-renders on each address change and hands down a new
+  // actor object. That once re-fired the redirect before it could finish, so the page locked up.
+  it('finishes sending an author away while the signed-in user is re-provided on every address change', async () => {
+    function LikeSessionGate({ children }: { children: ReactNode }) {
+      useLocation()
+      return <ActorProvider actor={{ ...AUTHOR }}>{children}</ActorProvider>
+    }
+    renderAt('/users', AUTHOR, undefined, LikeSessionGate)
+    expect(
+      await screen.findByRole('heading', { name: 'Dashboard', level: 1 })
+    ).toBeInTheDocument()
+    expect(url()).toBe('/dashboard')
+  })
 
   it('marks only the current screen in the sidebar, filters or not', async () => {
     renderAt('/posts?status=live')

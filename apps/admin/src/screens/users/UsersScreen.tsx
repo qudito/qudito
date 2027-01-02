@@ -514,6 +514,7 @@ function UserRowActions({
   const notify = useNotify()
   const [changingRole, setChangingRole] = useState(false)
   const [banning, setBanning] = useState(false)
+  const [menuOpen, setMenuOpen] = useState(false)
   const [resetting, setResetting] = useState(false)
   const roleGuard = roleChangeGuard(user, selfId, users)
   const disableGuardResult = disableGuard(user, selfId, users)
@@ -593,6 +594,9 @@ function UserRowActions({
           ? `${user.name || user.email} re-enabled`
           : `${user.name || user.email} disabled`
       )
+      // The item keeps the menu open for its confirm dialog (below), so close it once the change
+      // is made: an open menu hides the table it belongs to from keyboard and screen reader.
+      setMenuOpen(false)
       onChanged()
     } catch (err) {
       // Network-level failure REJECTS rather than returning `{ error }` (#836).
@@ -696,7 +700,7 @@ function UserRowActions({
           </Select>
         </GuardedTrigger>
 
-        <DropdownMenu>
+        <DropdownMenu open={menuOpen} onOpenChange={setMenuOpen}>
           <DropdownMenuTrigger asChild>
             <Button
               variant="ghost"

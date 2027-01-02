@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
-import { Navigate, useLocation } from '@tanstack/react-router'
+import { useLocation } from '@tanstack/react-router'
 import { canonicalRoleOf, type Role } from '@qudito/core'
 import { authClient } from './auth-client'
 import { ActorProvider } from './actor'
@@ -12,6 +12,7 @@ import { SetupScreen } from './SetupScreen'
 import { ResetPasswordScreen } from './ResetPasswordScreen'
 import { AuthNotConfigured } from './AuthNotConfigured'
 import { ApiUnreachable } from './ApiUnreachable'
+import { Redirect } from '../shell/Redirect'
 import { Skeleton } from '@/components/ui/skeleton'
 
 const apiBase = import.meta.env.VITE_QUDITO_API ?? ''
@@ -119,7 +120,7 @@ export function SessionGate({ children }: { children: ReactNode }) {
   if (location.pathname === '/reset-password') {
     const params = new URLSearchParams(location.searchStr)
     const hasResetPayload = params.has('token') || params.has('error')
-    if (user && !hasResetPayload) return <Navigate to="/" replace />
+    if (user && !hasResetPayload) return <Redirect to="/" />
     return <ResetPasswordScreen />
   }
   if (user) {
