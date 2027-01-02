@@ -7,13 +7,7 @@ import {
   beforeAll,
   beforeEach
 } from 'vitest'
-import {
-  render,
-  screen,
-  fireEvent,
-  waitFor,
-  within
-} from '@testing-library/react'
+import { render, screen, fireEvent, waitFor, within } from './lib/render'
 import type { ReactNode } from 'react'
 import { ActorProvider } from '../src/auth/actor'
 import { NotificationProvider } from '../src/ui/notify'

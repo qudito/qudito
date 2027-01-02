@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { render, screen, fireEvent } from '@testing-library/react'
+import { render, screen, fireEvent } from './lib/render'
 import { Matches, TestRouter } from './lib/router'
 import { createMemoryDataPort } from '@qudito/db-memory'
 import type { DataPort, DraftInput, TiptapDoc } from '@qudito/core'
@@ -10,6 +10,7 @@ import { createMemoryGitPort } from '@qudito/git-memory'
 import { ServicesProvider, servicesFor } from '../src/data/store'
 import { IndexProvider } from '../src/data/index-store'
 import { TaxonomyProvider } from '../src/data/taxonomy-store'
+import { NotificationProvider } from '../src/ui/notify'
 import { ActorProvider } from '../src/auth/actor'
 
 const doc = (t: string): TiptapDoc => ({
@@ -51,7 +52,9 @@ const renderList = (adapter: DataPort, collection: string, title: string) =>
           <IndexProvider>
             <TaxonomyProvider>
               <ActorProvider>
-                <Matches />
+                <NotificationProvider>
+                  <Matches />
+                </NotificationProvider>
               </ActorProvider>
             </TaxonomyProvider>
           </IndexProvider>
@@ -165,7 +168,9 @@ describe('ContentList', () => {
             <IndexProvider>
               <TaxonomyProvider>
                 <ActorProvider>
-                  <Matches />
+                  <NotificationProvider>
+                    <Matches />
+                  </NotificationProvider>
                 </ActorProvider>
               </TaxonomyProvider>
             </IndexProvider>
@@ -199,7 +204,9 @@ describe('ContentList — Git-only (published, no draft) entries', () => {
             <IndexProvider>
               <TaxonomyProvider>
                 <ActorProvider>
-                  <Matches />
+                  <NotificationProvider>
+                    <Matches />
+                  </NotificationProvider>
                 </ActorProvider>
               </TaxonomyProvider>
             </IndexProvider>

@@ -1,5 +1,5 @@
 import { describe, it, expect, afterEach } from 'vitest'
-import { render, cleanup } from '@testing-library/react'
+import { render, cleanup } from '../test/lib/render'
 import { page, userEvent } from 'vitest/browser'
 import { Matches, TestRouter } from '../test/lib/router'
 import type { Actor, TiptapDoc } from '@qudito/core'

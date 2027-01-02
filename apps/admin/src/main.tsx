@@ -3,6 +3,7 @@ import type { ReactNode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { RouterProvider } from '@tanstack/react-router'
 import { createAdminRouter } from './router'
+import { QueryProvider } from './lib/query'
 import { Bootstrap } from './data/Bootstrap'
 import { ActorProvider } from './auth/actor'
 import { SessionGate } from './auth/SessionGate'
@@ -47,32 +48,34 @@ function AuthBoundary({ children }: { children: ReactNode }) {
  *  signed-out visitor gets the sign-in page and no screen is mounted at all. */
 function Providers({ children }: { children: ReactNode }) {
   return (
-    <Bootstrap>
-      <NotificationProvider>
-        {/* Outside AuthBoundary so it is listening before the session
+    <QueryProvider>
+      <Bootstrap>
+        <NotificationProvider>
+          {/* Outside AuthBoundary so it is listening before the session
             resolves — a failing sign-in exchange is exactly the kind of
             rejection nothing else reports. */}
-        <UnhandledRejectionReporter />
-        <AuthBoundary>
-          <DeployProvider enabled={hasApi}>
-            <IndexProvider>
-              <CollectionsProvider>
-                <AppMediaIndexProvider>
-                  <TaxonomyProvider>
-                    <TagsProvider>
-                      <CommandRegistryProvider>
-                        <SettingsProvider>{children}</SettingsProvider>
-                      </CommandRegistryProvider>
-                    </TagsProvider>
-                  </TaxonomyProvider>
-                </AppMediaIndexProvider>
-              </CollectionsProvider>
-            </IndexProvider>
-          </DeployProvider>
-        </AuthBoundary>
-        <Toaster position="bottom-right" />
-      </NotificationProvider>
-    </Bootstrap>
+          <UnhandledRejectionReporter />
+          <AuthBoundary>
+            <DeployProvider enabled={hasApi}>
+              <IndexProvider>
+                <CollectionsProvider>
+                  <AppMediaIndexProvider>
+                    <TaxonomyProvider>
+                      <TagsProvider>
+                        <CommandRegistryProvider>
+                          <SettingsProvider>{children}</SettingsProvider>
+                        </CommandRegistryProvider>
+                      </TagsProvider>
+                    </TaxonomyProvider>
+                  </AppMediaIndexProvider>
+                </CollectionsProvider>
+              </IndexProvider>
+            </DeployProvider>
+          </AuthBoundary>
+          <Toaster position="bottom-right" />
+        </NotificationProvider>
+      </Bootstrap>
+    </QueryProvider>
   )
 }
 

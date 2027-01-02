@@ -1,9 +1,10 @@
-import { useEffect, useState } from 'react'
+import { useQuery } from '@tanstack/react-query'
 import type { CSSProperties } from 'react'
 import { resolveThemeTokens } from '@qudito/core'
 import { useServices } from '../data/store'
 import { useCan } from '../auth/actor'
 import { useNotify } from '../ui/notify'
+import { instanceKey, useQueryError } from '../lib/query'
 import {
   fetchThemeDeclaration,
   readPublishedThemeValues
@@ -33,36 +34,31 @@ export function useThemeMeasure(): CSSProperties | undefined {
   const can = useCan()
   const notify = useNotify()
   const canReadTheme = can('theme.manage')
-  const [style, setStyle] = useState<CSSProperties | undefined>(undefined)
-
-  useEffect(() => {
-    if (!canReadTheme) return
-    let live = true
-    void (async () => {
-      try {
-        const options = await fetchThemeDeclaration()
-        const values = await readPublishedThemeValues(git, options)
-        const tokens = resolveThemeTokens(options, values)
-        const measures: Record<string, string> = {}
-        for (const t of MEASURE_TOKENS) {
-          const v = tokens[t]
-          if (v !== undefined) measures[t] = v
-        }
-        if (live) setStyle(measures)
-      } catch (err) {
-        if (!live) return
-        // Not a blocking failure — the canvas still edits at the default width — but the author
-        // is composing Wide/Full blocks against a measure that may not be the site's, so say so.
-        console.error('[editor] reading the theme content width failed', err)
-        notify.error(
-          "Couldn't read your theme's content width, so the editor is showing the default width."
-        )
+  const query = useQuery({
+    queryKey: ['theme-measure', instanceKey(git)],
+    enabled: canReadTheme,
+    // Read once per editor visit: a failure here interrupts someone who is writing.
+    refetchOnWindowFocus: false,
+    queryFn: async () => {
+      const options = await fetchThemeDeclaration()
+      const values = await readPublishedThemeValues(git, options)
+      const tokens = resolveThemeTokens(options, values)
+      const measures: Record<string, string> = {}
+      for (const t of MEASURE_TOKENS) {
+        const v = tokens[t]
+        if (v !== undefined) measures[t] = v
       }
-    })()
-    return () => {
-      live = false
+      return measures
     }
-  }, [canReadTheme, git, notify])
+  })
+  useQueryError(query, (err) => {
+    // Not a blocking failure — the canvas still edits at the default width — but the author
+    // is composing Wide/Full blocks against a measure that may not be the site's, so say so.
+    console.error('[editor] reading the theme content width failed', err)
+    notify.error(
+      "Couldn't read your theme's content width, so the editor is showing the default width."
+    )
+  })
 
-  return style
+  return canReadTheme ? query.data : undefined
 }

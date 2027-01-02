@@ -1,11 +1,12 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef } from 'react'
+import { useQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
 import { newEntryLink } from '@/links'
 import { Plus } from 'lucide-react'
-import type { ContentRow, Lock } from '@qudito/core'
 import { useServices } from '../data/store'
 import { useIndex } from '../data/index-store'
 import { useCan } from '../auth/actor'
+import { instanceKey } from '../lib/query'
 import { useDeploy } from '../deploy/deploy'
 import { siteUrl } from '../shell/site-url'
 import { PageHeader } from '../shell/PageHeader'
@@ -59,38 +60,42 @@ export function Dashboard() {
   const index = useIndex()
   const can = useCan()
   const { status: deployStatus, loadError: deployLoadError } = useDeploy()
-  const [counts, setCounts] = useState<DashboardCounts | null>(null)
-  const [recent, setRecent] = useState<ContentRow[]>([])
-  const [locks, setLocks] = useState<Lock[]>([])
-  const [error, setError] = useState(false)
 
   // #587: the dashboard reads the CONTENT INDEX, not all of git. Three constant
   // calls — per-collection lifecycle counts (stats), the few newest entries for
   // "Resume editing" (limited query), and all held locks — instead of the old
   // fetch-every-body + N-getLock loops. O(1) round-trips, no bodies, at any scale.
-  useEffect(() => {
-    let live = true
-    void (async () => {
-      setError(false)
-      try {
-        await index.ensureBuilt()
-        const [stats, recentRows, allLocks] = await Promise.all([
-          index.stats(),
-          loadRecentEntries(index, 5),
-          data.listLocks()
-        ])
-        if (!live) return
-        setCounts(dashboardCountsFromStats(stats))
-        setRecent(recentRows)
-        setLocks(orderLocksByRecency(allLocks))
-      } catch {
-        if (live) setError(true)
+  const {
+    data: overview,
+    isError: error,
+    refetch
+  } = useQuery({
+    queryKey: ['content', instanceKey(index), 'dashboard', instanceKey(data)],
+    queryFn: async () => {
+      await index.ensureBuilt()
+      const [stats, recentRows, allLocks] = await Promise.all([
+        index.stats(),
+        loadRecentEntries(index, 5),
+        data.listLocks()
+      ])
+      return {
+        counts: dashboardCountsFromStats(stats),
+        recent: recentRows,
+        locks: orderLocksByRecency(allLocks)
       }
-    })()
-    return () => {
-      live = false
     }
-  }, [index, data, deployStatus])
+  })
+  const counts = overview?.counts ?? null
+  const recent = overview?.recent ?? []
+  const locks = overview?.locks ?? []
+
+  // A deploy moves entries between staged and live, so count again when its status changes.
+  const countedFor = useRef(deployStatus)
+  useEffect(() => {
+    if (countedFor.current === deployStatus) return
+    countedFor.current = deployStatus
+    void refetch()
+  }, [deployStatus, refetch])
 
   const shownCounts = counts ?? ZERO_COUNTS
   const hasDeployed = deployStatus !== null && deployStatus.deployedSha !== null

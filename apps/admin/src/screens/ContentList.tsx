@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
+import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { Link, useNavigate, useSearch } from '@tanstack/react-router'
 import { newEntryLink } from '@/links'
 import { contentListSearch, parseContentSort } from '../search'
@@ -14,6 +15,8 @@ import { buildTree } from '@qudito/core'
 import { useIndex } from '../data/index-store'
 import { useTaxonomy } from '../data/taxonomy-store'
 import { useCan } from '../auth/actor'
+import { useNotify } from '../ui/notify'
+import { instanceKey, useQueryError } from '../lib/query'
 import { PageHeader } from '../shell/PageHeader'
 import { PageBody } from '../shell/PageBody'
 import { Button } from '@/components/ui/button'
@@ -24,6 +27,9 @@ import { ContentTable } from './content-list/ContentTable'
 import { Pager } from './content-list/Pager'
 import { useColumnPrefs } from './content-list/useColumnPrefs'
 import { useSettings } from '../data/settings-store'
+
+const LIST_FAILED_MESSAGE =
+  "Couldn't load this list. Check your connection and try again."
 
 function flatten(
   nodes: CategoryNode[],
@@ -56,6 +62,7 @@ export function ContentList({
   title: string
 }) {
   const index = useIndex()
+  const notify = useNotify()
   const { categories } = useTaxonomy()
   const can = useCan()
   // #362: an actor without content.edit gets no selection column or bulk bar, and no "New"
@@ -69,11 +76,14 @@ export function ContentList({
   const search = contentListSearch(useSearch({ strict: false }))
   const navigate = useNavigate()
   const [page, setPage] = useState(0)
-  const [rows, setRows] = useState<ContentRow[] | null>(null)
-  const [total, setTotal] = useState(0)
-  const [locales, setLocales] = useState<string[]>([])
   const [selected, setSelected] = useState<Set<string>>(new Set())
-  const [refreshKey, setRefreshKey] = useState(0)
+  const source = instanceKey(index)
+  // Only feeds the locale filter and column, which stay hidden without it; an outage shows
+  // in the list itself.
+  const { data: locales = [] } = useQuery({
+    queryKey: ['content', source, 'locales'],
+    queryFn: () => index.distinctLocales()
+  })
 
   // Already validated against the index's own filter vocabulary by search.ts (#576, #577,
   // #579), so junk in the URL reads as "no filter" here.
@@ -150,67 +160,36 @@ export function ContentList({
     setSelected(new Set())
   }, [page])
 
-  // Locale dropdown options.
-  useEffect(() => {
-    let live = true
-    void index
-      .distinctLocales()
-      .then((ls) => {
-        if (live) setLocales(ls)
-      })
-      .catch(() => {})
-    return () => {
-      live = false
-    }
-  }, [index])
-
-  // Run the query.
-  // NB: intentionally no setRows(null) here — keep prior results visible while a
-  // re-filter query resolves (no loading flicker on filter change). Only the
-  // initial mount shows "Loading…".
-  useEffect(() => {
-    let live = true
-    void (async () => {
+  const query: IndexQuery = {
+    // Absent collection = every collection (#604).
+    ...(collection !== undefined ? { collection } : {}),
+    offset: page * pageSize,
+    limit: pageSize,
+    sort
+  }
+  if (q) query.q = q
+  if (status) query.status = status
+  if (locale) query.locale = locale
+  if (category) query.category = category
+  if (tag) query.tag = tag
+  if (featured) query.hasFeaturedImage = featured === 'has'
+  if (seo) query.hasSeoOverrides = seo === 'custom'
+  const list = useQuery({
+    queryKey: ['content', source, 'list', query],
+    queryFn: async () => {
       await index.ensureBuilt()
-      const query: IndexQuery = {
-        // Absent collection = every collection (#604).
-        ...(collection !== undefined ? { collection } : {}),
-        offset: page * pageSize,
-        limit: pageSize,
-        sort
-      }
-      if (q) query.q = q
-      if (status) query.status = status
-      if (locale) query.locale = locale
-      if (category) query.category = category
-      if (tag) query.tag = tag
-      if (featured) query.hasFeaturedImage = featured === 'has'
-      if (seo) query.hasSeoOverrides = seo === 'custom'
-      const r = await index.query(query)
-      if (live) {
-        setRows(r.rows)
-        setTotal(r.total)
-      }
-    })()
-    return () => {
-      live = false
-    }
-  }, [
-    index,
-    collection,
-    page,
-    pageSize,
-    q,
-    status,
-    locale,
-    category,
-    tag,
-    featured,
-    seo,
-    sort.key,
-    sort.dir,
-    refreshKey
-  ])
+      return index.query(query)
+    },
+    // The previous rows stay up while a new filter or page loads (no flicker); only a
+    // first visit shows "Loading…".
+    placeholderData: keepPreviousData
+  })
+  const rows = list.data?.rows ?? null
+  const total = list.data?.total ?? 0
+  useQueryError(list, (err) => {
+    console.error('[content] loading the list failed', err)
+    notify.error(LIST_FAILED_MESSAGE)
+  })
 
   const toggleSort = (key: SortKey) => {
     const dir = sort.key === key && sort.dir === 'asc' ? 'desc' : 'asc'
@@ -301,7 +280,20 @@ export function ContentList({
             />
           }
         />
-        {rows === null ? (
+        {rows === null && list.isError ? (
+          <div role="alert" className="flex flex-col items-start gap-3 py-8">
+            <p className="text-sm text-muted-foreground">
+              {LIST_FAILED_MESSAGE}
+            </p>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => void list.refetch()}
+            >
+              Try again
+            </Button>
+          </div>
+        ) : rows === null ? (
           <p className="text-sm text-muted-foreground">Loading…</p>
         ) : rows.length === 0 ? (
           hasFilters ? (
@@ -323,7 +315,7 @@ export function ContentList({
                 onClear={() => setSelected(new Set())}
                 onDone={() => {
                   setSelected(new Set())
-                  setRefreshKey((k) => k + 1)
+                  void list.refetch()
                 }}
               />
             )}

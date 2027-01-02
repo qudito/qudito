@@ -1,10 +1,16 @@
 import { useEffect, useState } from 'react'
+import {
+  keepPreviousData,
+  useQuery,
+  useQueryClient
+} from '@tanstack/react-query'
 import { useNavigate, useSearch } from '@tanstack/react-router'
 import type { FormsSearch } from '../search'
-import type { Submission, FormSummary } from '@qudito/core'
+import type { Submission } from '@qudito/core'
 import { listAllSubmissions, submissionsToCsv } from '@qudito/core'
 import { useServices } from '../data/store'
 import { useNotify } from '../ui/notify'
+import { instanceKey, useQueryError } from '../lib/query'
 import { submissionError } from '../ui/error-message'
 import { PageHeader } from '../shell/PageHeader'
 import { PageBody } from '../shell/PageBody'
@@ -68,16 +74,10 @@ export function FormsInbox() {
   const filters = useSearch({ from: '/forms' })
   const navigate = useNavigate()
   const [page, setPage] = useState(0)
-  const [rows, setRows] = useState<Submission[] | null>(null)
-  const [total, setTotal] = useState(0)
-  const [forms, setForms] = useState<FormSummary[]>([])
   const [selected, setSelected] = useState<Set<string>>(new Set())
   const [active, setActive] = useState<Submission | null>(null)
-  const [refreshKey, setRefreshKey] = useState(0)
   const [pendingDelete, setPendingDelete] = useState<string[] | null>(null)
-  // The message to show in place of the list, not just a flag: a 403 and an
-  // offline api are different things to tell someone (#912).
-  const [listError, setListError] = useState<string | null>(null)
+  const queryClient = useQueryClient()
 
   const form = filters.form ?? ''
   const readParam = filters.read ?? '' // '', 'true', 'false'
@@ -109,53 +109,48 @@ export function FormsInbox() {
     setSelected(new Set())
   }, [form, readParam, q])
 
-  // Load distinct forms for the filter dropdown. Auxiliary to the list query below: on failure
-  // the filter just shows no options, and the list effect's own error state + toast already
-  // surfaces the outage (both share `refreshKey`, so Try again recovers them together) — so this
-  // logs rather than firing a second toast for the same root cause.
-  useEffect(() => {
-    void submissions
-      .distinctForms()
-      .then(setForms)
-      .catch((err: unknown) => {
-        console.error('[forms] loading the forms filter failed', err)
-      })
-  }, [submissions, refreshKey])
+  const inboxKey = ['submissions', instanceKey(submissions)]
 
-  // Run the query.
-  useEffect(() => {
-    let live = true
-    void (async () => {
-      const filter: Parameters<typeof submissions.listSubmissions>[0] = {
-        offset: page * PAGE_SIZE,
-        limit: PAGE_SIZE
-      }
-      if (form) filter.formId = form
-      if (readParam === 'true') filter.read = true
-      if (readParam === 'false') filter.read = false
-      if (q) filter.q = q
-      try {
-        const r = await submissions.listSubmissions(filter)
-        if (!live) return
-        setRows(r.rows)
-        setTotal(r.total)
-        setListError(null)
-      } catch (err) {
-        // `rows` is only ever set on success, so an escaping rejection used to park the inbox on
-        // "Loading…" forever (#835). Show a retryable error in its place instead.
-        if (!live) return
-        console.error('[forms] loading submissions failed', err)
-        const message = submissionError(err, 'load submissions')
-        setListError(message)
-        notify.error(message)
-      }
-    })()
-    return () => {
-      live = false
-    }
-  }, [submissions, page, form, readParam, q, refreshKey, notify])
+  // Distinct forms for the filter dropdown. Auxiliary to the list below: on failure the filter
+  // just shows no options, and the list's own error state + toast already surfaces the outage
+  // (`refresh` re-reads both, so Try again recovers them together) — so this logs rather than
+  // firing a second toast for the same root cause.
+  const formsQuery = useQuery({
+    queryKey: [...inboxKey, 'forms'],
+    queryFn: () => submissions.distinctForms()
+  })
+  const forms = formsQuery.data ?? []
+  useQueryError(formsQuery, (err) =>
+    console.error('[forms] loading the forms filter failed', err)
+  )
 
-  const refresh = () => setRefreshKey((k) => k + 1)
+  const filter: Parameters<typeof submissions.listSubmissions>[0] = {
+    offset: page * PAGE_SIZE,
+    limit: PAGE_SIZE
+  }
+  if (form) filter.formId = form
+  if (readParam === 'true') filter.read = true
+  if (readParam === 'false') filter.read = false
+  if (q) filter.q = q
+  const list = useQuery({
+    queryKey: [...inboxKey, 'list', filter],
+    queryFn: () => submissions.listSubmissions(filter),
+    placeholderData: keepPreviousData
+  })
+  const rows = list.data?.rows ?? null
+  const total = list.data?.total ?? 0
+  // The message to show in place of the list, not just a flag: a 403 and an
+  // offline api are different things to tell someone (#912).
+  const listError = list.isError
+    ? submissionError(list.error, 'load submissions')
+    : null
+  useQueryError(list, (err) => {
+    console.error('[forms] loading submissions failed', err)
+    notify.error(submissionError(err, 'load submissions'))
+  })
+
+  const refresh = () =>
+    void queryClient.invalidateQueries({ queryKey: inboxKey })
 
   const openDetail = async (s: Submission) => {
     setActive(s)
@@ -321,14 +316,7 @@ export function FormsInbox() {
         {rows === null && listError !== null ? (
           <div role="alert" className="flex flex-col items-start gap-3 py-8">
             <p className="text-sm text-muted-foreground">{listError}</p>
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => {
-                setListError(null)
-                refresh()
-              }}
-            >
+            <Button variant="outline" size="sm" onClick={refresh}>
               Try again
             </Button>
           </div>

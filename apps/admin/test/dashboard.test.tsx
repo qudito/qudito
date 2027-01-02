@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest'
-import { render, screen, within } from '@testing-library/react'
+import { render, screen, within } from './lib/render'
 import { AdminTestRouter, Matches } from './lib/router'
 import { createMemoryDataPort } from '@qudito/db-memory'
 import { createMemoryGitPort } from '@qudito/git-memory'
@@ -210,7 +210,7 @@ describe('Dashboard', () => {
       '[data-slot="card"]'
     ) as HTMLElement
     expect(
-      within(glance).getByRole('link', { name: /Posts/ })
+      await within(glance).findByRole('link', { name: /Posts/ })
     ).toHaveTextContent('12')
     expect(
       within(glance).getByRole('link', { name: /Pages/ })

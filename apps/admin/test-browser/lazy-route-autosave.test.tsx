@@ -1,5 +1,5 @@
 import { describe, it, expect, afterEach, beforeEach, vi } from 'vitest'
-import { render, cleanup } from '@testing-library/react'
+import { render, cleanup } from '../test/lib/render'
 import { page, userEvent } from 'vitest/browser'
 import { useLocation } from '@tanstack/react-router'
 import { AdminTestRouter, Matches } from '../test/lib/router'

@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, afterEach, beforeEach } from 'vitest'
-import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor } from './lib/render'
 import { StrictMode } from 'react'
 import { TestRouter } from './lib/router'
 import { NotificationProvider } from '../src/ui/notify'

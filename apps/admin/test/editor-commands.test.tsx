@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest'
-import { render, screen, waitFor } from '@testing-library/react'
+import { render, screen, waitFor } from './lib/render'
 import { Matches, TestRouter } from './lib/router'
 import type { Draft, TiptapDoc } from '@qudito/core'
 import { createBulkService, createMediaIndexService } from '@qudito/core'

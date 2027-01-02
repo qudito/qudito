@@ -1,9 +1,11 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useEffect, useEffectEvent, useRef } from 'react'
+import { keepPreviousData, useInfiniteQuery } from '@tanstack/react-query'
 import type { MediaIndexQuery, MediaIndexRow } from '@qudito/core'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Button } from '@/components/ui/button'
 import { useMediaIndex } from '../data/media-index-store'
 import { useNotify } from '../ui/notify'
+import { instanceKey, useQueryError } from '../lib/query'
 import { resolveMediaSrc } from '../editor/media-src'
 
 /** Items per page; the grid owns paging (Load more), ignoring any offset/limit
@@ -70,75 +72,55 @@ export function MediaGrid({
 }: MediaGridProps) {
   const index = useMediaIndex()
   const notify = useNotify()
-  const [rows, setRows] = useState<MediaIndexRow[] | null>(null)
-  const [total, setTotal] = useState(0)
-  const [loadingMore, setLoadingMore] = useState(false)
-  const [loadFailed, setLoadFailed] = useState(false)
-  const [retryKey, setRetryKey] = useState(0)
-  const refreshedRef = useRef(false)
+  const { q, type, sort } = query
 
-  // Query one page (PAGE_SIZE rows from `offset`), overriding any offset/limit the
-  // caller put on `query` so the grid is the single source of paging.
-  const pageAt = useCallback(
-    (offset: number) =>
-      index.query({ ...query, offset, limit: MEDIA_PAGE_SIZE }),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [index, query.q, query.type, query.sort?.key, query.sort?.dir]
-  )
+  // The grid is the single source of paging: one page is MEDIA_PAGE_SIZE rows from the
+  // number already loaded, overriding any offset/limit the caller put on `query`.
+  const library = useInfiniteQuery({
+    queryKey: ['media', instanceKey(index), { q, type, sort }],
+    queryFn: async ({ pageParam: offset }) => {
+      await index.ensureBuilt()
+      return index.query({ ...query, offset, limit: MEDIA_PAGE_SIZE })
+    },
+    initialPageParam: 0,
+    getNextPageParam: (last, pages) => {
+      const loaded = pages.reduce((n, p) => n + p.rows.length, 0)
+      return last.rows.length > 0 && loaded < last.total ? loaded : undefined
+    },
+    // Keep the tiles on screen while a new filter loads.
+    placeholderData: keepPreviousData
+  })
+  const rows = library.data?.pages.flatMap((p) => p.rows) ?? null
+  const total = library.data?.pages.at(-1)?.total ?? 0
 
-  // (Re)load the first page whenever the filter changes. SWR: query the cache, then
-  // refresh from the feed once on mount and re-query.
-  //
-  // #833: every await here is inside the try. `rows` is only ever set on the
-  // success path, so an escaping rejection used to leave the grid on its loading
-  // skeleton forever — a broken library looked exactly like a slow one.
-  useEffect(() => {
-    let live = true
-    void (async () => {
-      try {
-        await index.ensureBuilt()
-        const r = await pageAt(0)
-        if (!live) return
-        setRows(r.rows)
-        setTotal(r.total)
-        setLoadFailed(false)
-        if (!refreshedRef.current) {
-          refreshedRef.current = true
-          await index.refresh()
-          const r2 = await pageAt(0)
-          if (!live) return
-          setRows(r2.rows)
-          setTotal(r2.total)
-        }
-      } catch (err) {
-        if (!live) return
-        console.error('[media] loading the media library failed', err)
-        setLoadFailed(true)
-        notify.error(LOAD_FAILED_MESSAGE)
-      }
-    })()
-    return () => {
-      live = false
-    }
-  }, [index, pageAt, notify, retryKey])
-
-  const loadMore = async () => {
-    setLoadingMore(true)
-    try {
-      const r = await pageAt(rows?.length ?? 0)
-      setRows((prev) => [...(prev ?? []), ...r.rows])
-      setTotal(r.total)
-    } catch (err) {
-      // Keeps the rows already on screen: only the extra page is missing, and
-      // the button re-enables so the reader can just try again.
-      console.error('[media] loading another page of media failed', err)
-      notify.error(
-        "Couldn't load more media. Check your connection and try again."
-      )
-    } finally {
-      setLoadingMore(false)
-    }
+  const reportFailure = (err: unknown) => {
+    console.error('[media] loading the media library failed', err)
+    notify.error(LOAD_FAILED_MESSAGE)
   }
+  // A failed "Load more" keeps the tiles already on screen: only the extra page is
+  // missing, and the button re-enables so the reader can just try again.
+  useQueryError(library, (err) => {
+    if (!library.isFetchNextPageError) return reportFailure(err)
+    console.error('[media] loading another page of media failed', err)
+    notify.error(
+      "Couldn't load more media. Check your connection and try again."
+    )
+  })
+
+  // The first page comes from the local copy, so it is quick; then catch that copy up with
+  // the server once per visit and re-read.
+  const { refetch } = library
+  const loaded = library.data !== undefined
+  const onCatchUpFailed = useEffectEvent(reportFailure)
+  const caughtUp = useRef<typeof index | null>(null)
+  useEffect(() => {
+    if (!loaded || caughtUp.current === index) return
+    caughtUp.current = index
+    void index
+      .refresh()
+      .then(() => refetch())
+      .catch(onCatchUpFailed)
+  }, [loaded, index, refetch])
 
   const handleTileClick = (row: MediaIndexRow) => {
     if (mode === 'pick') {
@@ -152,7 +134,7 @@ export function MediaGrid({
   // place: an honest, retryable state the reader can tell apart from "empty".
   // A later failure (the SWR refresh, or Load more) keeps the rows it already
   // has and reports through the toast alone.
-  if (rows === null && loadFailed) {
+  if (rows === null && library.isError) {
     return (
       <div
         role="alert"
@@ -162,10 +144,7 @@ export function MediaGrid({
         <Button
           variant="outline"
           size="sm"
-          onClick={() => {
-            setLoadFailed(false)
-            setRetryKey((k) => k + 1)
-          }}
+          onClick={() => void library.refetch()}
         >
           Try again
         </Button>
@@ -244,15 +223,15 @@ export function MediaGrid({
           )
         })}
       </div>
-      {rows.length < total && (
+      {library.hasNextPage && (
         <div className="flex justify-center pt-4">
           <Button
             variant="outline"
             size="sm"
-            onClick={() => void loadMore()}
-            disabled={loadingMore}
+            onClick={() => void library.fetchNextPage()}
+            disabled={library.isFetchingNextPage}
           >
-            {loadingMore
+            {library.isFetchingNextPage
               ? 'Loading…'
               : `Load more (${total - rows.length} more)`}
           </Button>

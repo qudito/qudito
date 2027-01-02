@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, afterEach } from 'vitest'
-import { render, screen, fireEvent } from '@testing-library/react'
+import { render, screen, fireEvent } from './lib/render'
 import { Matches, TestRouter } from './lib/router'
 import type { Actor } from '@qudito/core'
 import { contentPath, serializeMdoc } from '@qudito/core'

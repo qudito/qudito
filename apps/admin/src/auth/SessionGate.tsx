@@ -6,6 +6,7 @@ import { authClient } from './auth-client'
 import { ActorProvider } from './actor'
 import { useCapabilities } from '../lib/useCapabilities'
 import { apiFetch } from '../lib/api-fetch'
+import { QueryProvider } from '../lib/query'
 import { LoginScreen } from './LoginScreen'
 import { SetupScreen } from './SetupScreen'
 import { ResetPasswordScreen } from './ResetPasswordScreen'
@@ -133,7 +134,9 @@ export function SessionGate({ children }: { children: ReactNode }) {
     // highest known component, keeping the UX gate and the server gate telling the same story.
     const role: Role = canonicalRoleOf(user.role) ?? 'author'
     return (
-      <ActorProvider actor={{ id: user.id, role }}>{children}</ActorProvider>
+      <ActorProvider actor={{ id: user.id, role }}>
+        <QueryProvider key={user.id}>{children}</QueryProvider>
+      </ActorProvider>
     )
   }
 

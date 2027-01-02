@@ -1,12 +1,5 @@
 import { describe, it, expect, afterEach, beforeEach, vi } from 'vitest'
-import {
-  act,
-  cleanup,
-  fireEvent,
-  render,
-  screen,
-  waitFor
-} from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen, waitFor } from './lib/render'
 import { useLocation, useNavigate } from '@tanstack/react-router'
 import type { ReactNode } from 'react'
 import type { Actor } from '@qudito/core'

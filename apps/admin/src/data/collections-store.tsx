@@ -1,11 +1,5 @@
-import {
-  createContext,
-  useCallback,
-  useContext,
-  useEffect,
-  useMemo,
-  useState
-} from 'react'
+import { createContext, useCallback, useContext, useMemo } from 'react'
+import { useQuery } from '@tanstack/react-query'
 import type { ReactNode } from 'react'
 import { apiFetch } from '@/lib/api-fetch'
 import { BUILT_IN_COLLECTIONS } from './collections'
@@ -16,13 +10,13 @@ const apiBase = import.meta.env.VITE_QUDITO_API ?? ''
 // Function-property syntax (not method syntax): consumers destructure `reload`; method
 // syntax trips unbound-method at every call site. Same reason as taxonomy-store.tsx.
 export interface CollectionsContextValue {
-  /** The site's declared collections. Falls back to the two built-ins while loading and
-   *  after a failed read, so no consumer ever renders an empty content sidebar. */
+  /** The site's declared collections. The two built-ins stand in until a read succeeds, so
+   *  no consumer ever renders an empty content sidebar; a later failed read keeps the last
+   *  set it got. */
   collections: CollectionDescriptor[]
   /** True until the first read settles — loading is not the same as "only the built-ins". */
   loading: boolean
-  /** True when the LAST read rejected, so `collections` is the built-in fallback rather
-   *  than the site's real set. Lets a consumer tell "this site declares only post/page"
+  /** True when the LAST read rejected, so `collections` may not be the site's real set. Lets a consumer tell "this site declares only post/page"
    *  from "we could not find out" (§4 row 22).
    *  Enforced by apps/admin/test/collections-store.test.tsx. */
   failed: boolean
@@ -38,43 +32,33 @@ export const CollectionsContext = createContext<CollectionsContextValue | null>(
   null
 )
 
+async function fetchCollections(): Promise<CollectionDescriptor[]> {
+  const res = await apiFetch(`${apiBase}/api/collections`)
+  if (!res.ok) throw new Error(`HTTP ${res.status}`)
+  const data = (await res.json()) as { collections?: CollectionDescriptor[] }
+  // An empty array is a real answer only if the server sent one; a malformed body
+  // is a failure rather than a blank sidebar.
+  if (!Array.isArray(data.collections)) throw new Error('malformed response')
+  return data.collections
+}
+
 export function CollectionsProvider({ children }: { children: ReactNode }) {
-  const [collections, setCollections] =
-    useState<CollectionDescriptor[]>(BUILT_IN_COLLECTIONS)
-  const [loading, setLoading] = useState(true)
-  const [failed, setFailed] = useState(false)
-
+  const { data, isLoading, isError, refetch } = useQuery({
+    queryKey: ['collections'],
+    queryFn: fetchCollections
+  })
   const reload = useCallback(async () => {
-    setLoading(true)
-    try {
-      const res = await apiFetch(`${apiBase}/api/collections`)
-      if (!res.ok) throw new Error(`HTTP ${res.status}`)
-      const data = (await res.json()) as {
-        collections?: CollectionDescriptor[]
-      }
-      // An empty array is a real answer only if the server sent one; a malformed body
-      // falls back rather than blanking the sidebar.
-      if (!Array.isArray(data.collections))
-        throw new Error('malformed response')
-      setCollections(data.collections)
-      setFailed(false)
-    } catch {
-      setCollections(BUILT_IN_COLLECTIONS)
-      setFailed(true)
-    } finally {
-      setLoading(false)
-    }
-  }, [])
-
-  useEffect(() => {
-    // The rejection is handled inside `reload` (it sets `failed`, which AppSidebar
-    // surfaces) — this catch only keeps a re-throw from escaping the effect unreported.
-    void reload().catch(() => setFailed(true))
-  }, [reload])
+    await refetch()
+  }, [refetch])
 
   const value = useMemo(
-    () => ({ collections, loading, failed, reload }),
-    [collections, loading, failed, reload]
+    () => ({
+      collections: data ?? BUILT_IN_COLLECTIONS,
+      loading: isLoading,
+      failed: isError,
+      reload
+    }),
+    [data, isLoading, isError, reload]
   )
   return (
     <CollectionsContext.Provider value={value}>

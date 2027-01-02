@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { act, renderHook, waitFor } from '@testing-library/react'
+import { act, renderHook, waitFor } from './lib/render'
 import { useCapabilities } from '../src/lib/useCapabilities'
 
 beforeEach(() => {
@@ -204,7 +204,7 @@ describe('useCapabilities', () => {
           )
       )
       await act(() => result.current.refetch())
-      expect(result.current.error).toBeNull()
+      await waitFor(() => expect(result.current.error).toBeNull())
       expect(result.current.caps?.imageProcessing).toBe(true)
     })
 
@@ -228,7 +228,7 @@ describe('useCapabilities', () => {
       )
       const { result } = renderHook(() => useCapabilities())
       await act(() => result.current.refetch())
-      expect(result.current.mode).toBe('local')
+      await waitFor(() => expect(result.current.mode).toBe('local'))
       await act(async () => {
         releaseFirst()
         await Promise.resolve()

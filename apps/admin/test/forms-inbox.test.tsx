@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, afterEach, beforeAll } from 'vitest'
-import { render, screen, fireEvent, waitFor } from '@testing-library/react'
+import { render, screen, fireEvent, waitFor } from './lib/render'
 import type { ReactNode } from 'react'
 import { Matches, TestRouter } from './lib/router'
 import type { SubmissionPort } from '@qudito/core'

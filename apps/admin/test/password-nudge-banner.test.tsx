@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, afterEach, beforeEach } from 'vitest'
-import { render, screen, fireEvent, waitFor } from '@testing-library/react'
+import { render, screen, fireEvent, waitFor } from './lib/render'
 import { TestRouter } from './lib/router'
 import type { Role } from '@qudito/core'
 import { ActorProvider } from '../src/auth/actor'

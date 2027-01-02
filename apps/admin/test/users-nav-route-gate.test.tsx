@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, afterEach } from 'vitest'
-import { render, screen } from '@testing-library/react'
+import { render, screen } from './lib/render'
 import { Navigate } from '@tanstack/react-router'
 import { Matches, TestRouter } from './lib/router'
 import type { ReactNode } from 'react'

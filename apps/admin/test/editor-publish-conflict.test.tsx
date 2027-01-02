@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest'
-import { render, screen, waitFor, fireEvent } from '@testing-library/react'
+import { render, screen, waitFor, fireEvent } from './lib/render'
 import { Matches, TestRouter } from './lib/router'
 import type { Services } from '../src/data/store'
 import { ActorProvider } from '../src/auth/actor'
