@@ -1,5 +1,9 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Link, useSearchParams } from 'react-router-dom'
+import { keepPreviousData, useQuery } from '@tanstack/react-query'
+import { Link, useNavigate, useSearch } from '@tanstack/react-router'
+import { newEntryLink } from '@/links'
+import { contentListSearch, parseContentSort } from '../search'
+import type { ContentListSearch } from '../search'
 import { Plus } from 'lucide-react'
 import type {
   CategoryNode,
@@ -7,10 +11,12 @@ import type {
   IndexQuery,
   SortKey
 } from '@qudito/core'
-import { buildTree, isIndexStatusFilter } from '@qudito/core'
+import { buildTree } from '@qudito/core'
 import { useIndex } from '../data/index-store'
 import { useTaxonomy } from '../data/taxonomy-store'
 import { useCan } from '../auth/actor'
+import { useNotify } from '../ui/notify'
+import { instanceKey, useQueryError } from '../lib/query'
 import { PageHeader } from '../shell/PageHeader'
 import { PageBody } from '../shell/PageBody'
 import { Button } from '@/components/ui/button'
@@ -22,7 +28,8 @@ import { Pager } from './content-list/Pager'
 import { useColumnPrefs } from './content-list/useColumnPrefs'
 import { useSettings } from '../data/settings-store'
 
-const SORT_KEYS: SortKey[] = ['updatedAt', 'title', 'status', 'locale']
+const LIST_FAILED_MESSAGE =
+  "Couldn't load this list. Check your connection and try again."
 
 function flatten(
   nodes: CategoryNode[],
@@ -37,19 +44,6 @@ function flatten(
 
 const keyOf = (r: ContentRow) =>
   `${r.ref.collection}/${r.ref.locale}/${r.ref.slug}`
-
-function parseSort(raw: string | null): { key: SortKey; dir: 'asc' | 'desc' } {
-  if (raw) {
-    const [key, dir] = raw.split('-')
-    if (
-      SORT_KEYS.includes(key as SortKey) &&
-      (dir === 'asc' || dir === 'desc')
-    ) {
-      return { key: key as SortKey, dir }
-    }
-  }
-  return { key: 'updatedAt', dir: 'desc' }
-}
 
 /** The content list. `collection` scopes it to one collection (/posts, /pages);
  *  OMIT it for the cross-collection view at /content, which lists every
@@ -68,6 +62,7 @@ export function ContentList({
   title: string
 }) {
   const index = useIndex()
+  const notify = useNotify()
   const { categories } = useTaxonomy()
   const can = useCan()
   // #362: an actor without content.edit gets no selection column or bulk bar, and no "New"
@@ -76,32 +71,33 @@ export function ContentList({
   // (git-write is content.edit).
   const canEdit = can('content.edit')
   const pageSize = useSettings().reading.listPageSize
-  const [params, setParams] = useSearchParams()
+  // Four routes render this list (/posts, /pages, /content, /content/$collection) with the
+  // same filters, so read the nearest match instead of naming one.
+  const search = contentListSearch(useSearch({ strict: false }))
+  const navigate = useNavigate()
   const [page, setPage] = useState(0)
-  const [rows, setRows] = useState<ContentRow[] | null>(null)
-  const [total, setTotal] = useState(0)
-  const [locales, setLocales] = useState<string[]>([])
   const [selected, setSelected] = useState<Set<string>>(new Set())
-  const [refreshKey, setRefreshKey] = useState(0)
+  const source = instanceKey(index)
+  // Only feeds the locale filter and column, which stay hidden without it; an outage shows
+  // in the list itself.
+  const { data: locales = [] } = useQuery({
+    queryKey: ['content', source, 'locales'],
+    queryFn: () => index.distinctLocales()
+  })
 
-  const q = params.get('q') ?? ''
-  // Validated against the index's own filter vocabulary (draft|staged|live|
-  // unpublished|published, #579): junk in the URL falls back to "all status"
-  // rather than silently producing an empty list the toolbar can't explain.
-  const statusRaw = params.get('status') ?? ''
-  const status = isIndexStatusFilter(statusRaw) ? statusRaw : ''
-  const locale = params.get('locale') ?? ''
-  const category = params.get('category') ?? ''
-  const tag = params.get('tag') ?? ''
-  // 'has' | 'none' | '' — anything else in the URL is ignored (#576).
-  const featuredRaw = params.get('featured') ?? ''
-  const featured =
-    featuredRaw === 'has' || featuredRaw === 'none' ? featuredRaw : ''
-  // 'custom' | 'none' | '' — anything else in the URL is ignored (#577).
-  const seoRaw = params.get('seo') ?? ''
-  const seo = seoRaw === 'custom' || seoRaw === 'none' ? seoRaw : ''
-  const sortRaw = params.get('sort')
-  const sort = parseSort(sortRaw)
+  // Already validated against the index's own filter vocabulary by search.ts (#576, #577,
+  // #579), so junk in the URL reads as "no filter" here.
+  const {
+    q = '',
+    status = '',
+    locale = '',
+    category = '',
+    tag = '',
+    featured = '',
+    seo = '',
+    sort: sortParam
+  } = search
+  const sort = parseContentSort(sortParam)
   const hasFilters = Boolean(
     q || status || locale || category || tag || featured || seo
   )
@@ -126,36 +122,33 @@ export function ContentList({
     setGen((g) => g + 1)
   }, [page])
 
-  const setParam = (key: string, value: string) => {
-    setParams(
-      (prev) => {
-        const next = new URLSearchParams(prev)
-        if (value) next.set(key, value)
-        else next.delete(key)
-        return next
-      },
-      { replace: true }
-    )
+  /** Change one filter and keep the rest. An empty value clears it. */
+  const setFilter = (key: keyof ContentListSearch, value: string) => {
+    void navigate({
+      to: '.',
+      search: (prev) => ({ ...prev, [key]: value || undefined }),
+      replace: true
+    })
   }
 
   // Debounced search: local input → URL `q`.
-  const [search, setSearch] = useState(q)
+  const [searchText, setSearchText] = useState(q)
   useEffect(() => {
-    setSearch(q)
+    setSearchText(q)
   }, [q])
   useEffect(() => {
     const timer = setTimeout(() => {
-      if (search !== q) setParam('q', search)
+      if (searchText !== q) setFilter('q', searchText)
     }, 200)
     return () => clearTimeout(timer)
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [search])
+  }, [searchText])
 
   // Reset to page 0 when collection or any filter/sort changes.
   useEffect(() => {
     setPage(0)
     setSelected(new Set())
-  }, [collection, q, status, locale, category, tag, featured, seo, sortRaw])
+  }, [collection, q, status, locale, category, tag, featured, seo, sortParam])
 
   // Reset to page 0 when the page size changes.
   useEffect(() => {
@@ -167,74 +160,44 @@ export function ContentList({
     setSelected(new Set())
   }, [page])
 
-  // Locale dropdown options.
-  useEffect(() => {
-    let live = true
-    void index
-      .distinctLocales()
-      .then((ls) => {
-        if (live) setLocales(ls)
-      })
-      .catch(() => {})
-    return () => {
-      live = false
-    }
-  }, [index])
-
-  // Run the query.
-  // NB: intentionally no setRows(null) here — keep prior results visible while a
-  // re-filter query resolves (no loading flicker on filter change). Only the
-  // initial mount shows "Loading…".
-  useEffect(() => {
-    let live = true
-    void (async () => {
+  const query: IndexQuery = {
+    // Absent collection = every collection (#604).
+    ...(collection !== undefined ? { collection } : {}),
+    offset: page * pageSize,
+    limit: pageSize,
+    sort
+  }
+  if (q) query.q = q
+  if (status) query.status = status
+  if (locale) query.locale = locale
+  if (category) query.category = category
+  if (tag) query.tag = tag
+  if (featured) query.hasFeaturedImage = featured === 'has'
+  if (seo) query.hasSeoOverrides = seo === 'custom'
+  const list = useQuery({
+    queryKey: ['content', source, 'list', query],
+    queryFn: async () => {
       await index.ensureBuilt()
-      const query: IndexQuery = {
-        // Absent collection = every collection (#604).
-        ...(collection !== undefined ? { collection } : {}),
-        offset: page * pageSize,
-        limit: pageSize,
-        sort
-      }
-      if (q) query.q = q
-      if (status) query.status = status
-      if (locale) query.locale = locale
-      if (category) query.category = category
-      if (tag) query.tag = tag
-      if (featured) query.hasFeaturedImage = featured === 'has'
-      if (seo) query.hasSeoOverrides = seo === 'custom'
-      const r = await index.query(query)
-      if (live) {
-        setRows(r.rows)
-        setTotal(r.total)
-      }
-    })()
-    return () => {
-      live = false
-    }
-  }, [
-    index,
-    collection,
-    page,
-    pageSize,
-    q,
-    status,
-    locale,
-    category,
-    tag,
-    featured,
-    seo,
-    sort.key,
-    sort.dir,
-    refreshKey
-  ])
+      return index.query(query)
+    },
+    // The previous rows stay up while a new filter or page loads (no flicker); only a
+    // first visit shows "Loading…".
+    placeholderData: keepPreviousData
+  })
+  const rows = list.data?.rows ?? null
+  const total = list.data?.total ?? 0
+  useQueryError(list, (err) => {
+    console.error('[content] loading the list failed', err)
+    notify.error(LIST_FAILED_MESSAGE)
+  })
 
   const toggleSort = (key: SortKey) => {
     const dir = sort.key === key && sort.dir === 'asc' ? 'desc' : 'asc'
-    setParam('sort', `${key}-${dir}`)
+    setFilter('sort', `${key}-${dir}`)
   }
 
-  const clearFilters = () => setParams({}, { replace: true })
+  const clearFilters = () =>
+    void navigate({ to: '.', search: {}, replace: true })
 
   const toggleRow = (k: string) =>
     setSelected((prev) => {
@@ -283,7 +246,7 @@ export function ContentList({
           // sending the user to Posts or Pages, where the button is unambiguous.
           collection !== undefined && can('content.create') ? (
             <Button asChild>
-              <Link to={`/edit/${collection}/en/new`}>
+              <Link {...newEntryLink(collection)}>
                 <Plus className="size-4" />
                 New {noun}
               </Link>
@@ -294,19 +257,19 @@ export function ContentList({
       <PageBody>
         <ListToolbar
           title={title}
-          search={search}
-          onSearch={setSearch}
+          search={searchText}
+          onSearch={setSearchText}
           status={status}
-          onStatus={(v) => setParam('status', v)}
+          onStatus={(v) => setFilter('status', v)}
           category={category}
-          onCategory={(v) => setParam('category', v)}
+          onCategory={(v) => setFilter('category', v)}
           catRows={catRows}
           tag={tag}
-          onTag={(t) => setParam('tag', t)}
+          onTag={(t) => setFilter('tag', t)}
           featured={featured}
-          onFeatured={(v) => setParam('featured', v)}
+          onFeatured={(v) => setFilter('featured', v)}
           seo={seo}
-          onSeo={(v) => setParam('seo', v)}
+          onSeo={(v) => setFilter('seo', v)}
           hasFilters={hasFilters && (rows === null || rows.length > 0)}
           onClear={clearFilters}
           columnsMenu={
@@ -317,7 +280,20 @@ export function ContentList({
             />
           }
         />
-        {rows === null ? (
+        {rows === null && list.isError ? (
+          <div role="alert" className="flex flex-col items-start gap-3 py-8">
+            <p className="text-sm text-muted-foreground">
+              {LIST_FAILED_MESSAGE}
+            </p>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => void list.refetch()}
+            >
+              Try again
+            </Button>
+          </div>
+        ) : rows === null ? (
           <p className="text-sm text-muted-foreground">Loading…</p>
         ) : rows.length === 0 ? (
           hasFilters ? (
@@ -339,7 +315,7 @@ export function ContentList({
                 onClear={() => setSelected(new Set())}
                 onDone={() => {
                   setSelected(new Set())
-                  setRefreshKey((k) => k + 1)
+                  void list.refetch()
                 }}
               />
             )}

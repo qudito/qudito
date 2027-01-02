@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, afterEach } from 'vitest'
-import { render, screen, fireEvent, waitFor } from '@testing-library/react'
-import { MemoryRouter, Route, Routes } from 'react-router-dom'
+import { render, screen, fireEvent, waitFor } from './lib/render'
+import { Matches, TestRouter } from './lib/router'
 import type { DeployStatus } from '@qudito/core'
 import { ActorProvider } from '../src/auth/actor'
 import { ServicesProvider, createServices } from '../src/data/store'
@@ -47,7 +47,10 @@ describe('deploy status', () => {
     render(
       <TooltipProvider>
         <NotificationProvider>
-          <MemoryRouter initialEntries={['/edit/post/en/release-notes']}>
+          <TestRouter
+            initialEntries={['/edit/post/en/release-notes']}
+            routes={{ '/edit/$collection/$locale/$slug': <EditorScreen /> }}
+          >
             <ActorProvider>
               <ServicesProvider services={services}>
                 <DeployProvider>
@@ -55,19 +58,14 @@ describe('deploy status', () => {
                     <TaxonomyProvider>
                       <CommandRegistryProvider>
                         <RefreshTrigger />
-                        <Routes>
-                          <Route
-                            path="/edit/:collection/:locale/:slug"
-                            element={<EditorScreen />}
-                          />
-                        </Routes>
+                        <Matches />
                       </CommandRegistryProvider>
                     </TaxonomyProvider>
                   </IndexProvider>
                 </DeployProvider>
               </ServicesProvider>
             </ActorProvider>
-          </MemoryRouter>
+          </TestRouter>
         </NotificationProvider>
       </TooltipProvider>
     )

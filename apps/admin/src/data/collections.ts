@@ -31,24 +31,16 @@ export const BUILT_IN_COLLECTIONS: CollectionDescriptor[] = [
   { name: 'page', label: 'Page', labelPlural: 'Pages', taxonomies: [] }
 ]
 
-/** Routes that predate declared collections. They stay as-is for URL stability: existing
- *  links, bookmarks, command-palette entries and e2e specs all address `/posts` and
- *  `/pages`. Every other declared collection is served by `/content/<name>`. */
-const LEGACY_PATHS: Record<string, string> = {
-  post: '/posts',
-  page: '/pages'
-}
+/** Collections with their own addresses, `/posts` and `/pages`, which predate declared
+ *  collections (#253) — see collectionLink in links.ts. */
+const OWN_ROUTES = ['post', 'page']
 
-export function pathForCollection(name: string): string {
-  return LEGACY_PATHS[name] ?? `/content/${name}`
-}
-
-/** Collections that need a generic `/content/:collection` route — i.e. everything the
+/** Collections that need a generic `/content/$collection` route — i.e. everything the
  *  admin does not already have a hand-written screen route for. */
 export function dynamicCollections(
   collections: CollectionDescriptor[]
 ): CollectionDescriptor[] {
-  return collections.filter((c) => LEGACY_PATHS[c.name] === undefined)
+  return collections.filter((c) => !OWN_ROUTES.includes(c.name))
 }
 
 export function findCollection(

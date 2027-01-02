@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import { render, screen } from '@testing-library/react'
-import { MemoryRouter } from 'react-router-dom'
+import { TestRouter } from './lib/router'
 import { projectRow, runQuery, selectIndexStats } from '@qudito/core'
 import type { ContentRow, IndexQuery } from '@qudito/core'
 import { isIndexStatusFilter } from '@qudito/core'
@@ -8,7 +8,7 @@ import { StatTiles } from '../src/dashboard/widgets/StatTiles'
 import { STATUS_FILTER_MENU } from '../src/lib/status-filter-vocab'
 import { dashboardCountsFromStats } from '../src/dashboard/entries'
 
-const wrap = (ui: React.ReactNode) => render(<MemoryRouter>{ui}</MemoryRouter>)
+const wrap = (ui: React.ReactNode) => render(<TestRouter>{ui}</TestRouter>)
 
 const props = { posts: 128, pages: 14, live: 9, staged: 3, drafts: 5 }
 

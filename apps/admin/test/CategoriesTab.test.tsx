@@ -10,7 +10,7 @@ beforeAll(() => {
     window.HTMLElement.prototype.scrollIntoView = () => {}
   }
 })
-import { MemoryRouter } from 'react-router-dom'
+import { TestRouter } from './lib/router'
 import { createMemoryDataPort, createMemoryIndexPort } from '@qudito/db-memory'
 import { createMemoryGitPort } from '@qudito/git-memory'
 import { ServicesProvider, servicesFor } from '../src/data/store'
@@ -80,7 +80,7 @@ function wrapBrokenCounts() {
 
 function renderWith(services: ReturnType<typeof servicesFor>) {
   return render(
-    <MemoryRouter>
+    <TestRouter>
       <ServicesProvider services={services}>
         <DeployProvider>
           <IndexProvider>
@@ -92,7 +92,7 @@ function renderWith(services: ReturnType<typeof servicesFor>) {
           </IndexProvider>
         </DeployProvider>
       </ServicesProvider>
-    </MemoryRouter>
+    </TestRouter>
   )
 }
 
@@ -104,7 +104,7 @@ function wrap(
   const gitPort = createMemoryGitPort(files)
   const services = servicesFor(createMemoryDataPort(), gitPort)
   return render(
-    <MemoryRouter>
+    <TestRouter>
       <ServicesProvider services={services}>
         <DeployProvider>
           <IndexProvider>
@@ -116,7 +116,7 @@ function wrap(
           </IndexProvider>
         </DeployProvider>
       </ServicesProvider>
-    </MemoryRouter>
+    </TestRouter>
   )
 }
 

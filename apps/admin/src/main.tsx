@@ -1,8 +1,9 @@
 import { StrictMode } from 'react'
 import type { ReactNode } from 'react'
 import { createRoot } from 'react-dom/client'
-import { BrowserRouter } from 'react-router-dom'
-import { App } from './app'
+import { RouterProvider } from '@tanstack/react-router'
+import { createAdminRouter } from './router'
+import { QueryProvider } from './lib/query'
 import { Bootstrap } from './data/Bootstrap'
 import { ActorProvider } from './auth/actor'
 import { SessionGate } from './auth/SessionGate'
@@ -42,14 +43,17 @@ function AuthBoundary({ children }: { children: ReactNode }) {
 // overlapped the sidebar user menu (#492) and is absorbed by the Demo Data
 // panel's Reset section (#513) — /demo-data, DEV builds only.
 
-createRoot(document.getElementById('root')!).render(
-  <StrictMode>
-    <BrowserRouter>
+/** Everything a screen needs around it. Given to the router as `InnerWrap` so it sits inside
+ *  the router (SessionGate reads the address and redirects) and outside every screen: a
+ *  signed-out visitor gets the sign-in page and no screen is mounted at all. */
+function Providers({ children }: { children: ReactNode }) {
+  return (
+    <QueryProvider>
       <Bootstrap>
         <NotificationProvider>
           {/* Outside AuthBoundary so it is listening before the session
-              resolves — a failing sign-in exchange is exactly the kind of
-              rejection nothing else reports. */}
+            resolves — a failing sign-in exchange is exactly the kind of
+            rejection nothing else reports. */}
           <UnhandledRejectionReporter />
           <AuthBoundary>
             <DeployProvider enabled={hasApi}>
@@ -59,9 +63,7 @@ createRoot(document.getElementById('root')!).render(
                     <TaxonomyProvider>
                       <TagsProvider>
                         <CommandRegistryProvider>
-                          <SettingsProvider>
-                            <App />
-                          </SettingsProvider>
+                          <SettingsProvider>{children}</SettingsProvider>
                         </CommandRegistryProvider>
                       </TagsProvider>
                     </TaxonomyProvider>
@@ -73,6 +75,14 @@ createRoot(document.getElementById('root')!).render(
           <Toaster position="bottom-right" />
         </NotificationProvider>
       </Bootstrap>
-    </BrowserRouter>
+    </QueryProvider>
+  )
+}
+
+const router = createAdminRouter({ InnerWrap: Providers })
+
+createRoot(document.getElementById('root')!).render(
+  <StrictMode>
+    <RouterProvider router={router} />
   </StrictMode>
 )

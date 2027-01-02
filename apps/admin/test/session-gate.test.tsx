@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, afterEach, beforeEach } from 'vitest'
-import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor } from './lib/render'
 import { StrictMode } from 'react'
-import { MemoryRouter } from 'react-router-dom'
+import { TestRouter } from './lib/router'
 import { NotificationProvider } from '../src/ui/notify'
 import { SessionGate } from '../src/auth/SessionGate'
 import { useActor } from '../src/auth/actor'
@@ -84,11 +84,11 @@ describe('SessionGate', () => {
     })
 
     render(
-      <MemoryRouter>
+      <TestRouter>
         <SessionGate>
           <div>App</div>
         </SessionGate>
-      </MemoryRouter>
+      </TestRouter>
     )
 
     expect(screen.queryByText('App')).not.toBeInTheDocument()
@@ -106,11 +106,11 @@ describe('SessionGate', () => {
     } as never)
 
     render(
-      <MemoryRouter>
+      <TestRouter>
         <SessionGate>
           <ActorProbe />
         </SessionGate>
-      </MemoryRouter>
+      </TestRouter>
     )
 
     await waitFor(() =>
@@ -129,11 +129,11 @@ describe('SessionGate', () => {
     } as never)
 
     render(
-      <MemoryRouter>
+      <TestRouter>
         <SessionGate>
           <ActorProbe />
         </SessionGate>
-      </MemoryRouter>
+      </TestRouter>
     )
 
     await waitFor(() =>
@@ -185,11 +185,11 @@ describe('SessionGate', () => {
     })
 
     render(
-      <MemoryRouter>
+      <TestRouter>
         <SessionGate>
           <ActorProbe />
         </SessionGate>
-      </MemoryRouter>
+      </TestRouter>
     )
 
     // The hash must be scrubbed BEFORE the exchange response resolves.
@@ -236,11 +236,11 @@ describe('SessionGate', () => {
     })
 
     render(
-      <MemoryRouter>
+      <TestRouter>
         <SessionGate>
           <div>App</div>
         </SessionGate>
-      </MemoryRouter>
+      </TestRouter>
     )
 
     expect(
@@ -266,11 +266,11 @@ describe('SessionGate', () => {
     })
 
     render(
-      <MemoryRouter>
+      <TestRouter>
         <SessionGate>
           <div>App</div>
         </SessionGate>
-      </MemoryRouter>
+      </TestRouter>
     )
 
     expect(
@@ -289,11 +289,11 @@ describe('SessionGate', () => {
     })
 
     render(
-      <MemoryRouter>
+      <TestRouter>
         <SessionGate>
           <div>App</div>
         </SessionGate>
-      </MemoryRouter>
+      </TestRouter>
     )
 
     expect(
@@ -318,11 +318,11 @@ describe('SessionGate', () => {
     })
 
     render(
-      <MemoryRouter>
+      <TestRouter>
         <SessionGate>
           <div>App</div>
         </SessionGate>
-      </MemoryRouter>
+      </TestRouter>
     )
 
     expect(
@@ -346,11 +346,11 @@ describe('SessionGate', () => {
     } as never)
 
     render(
-      <MemoryRouter initialEntries={['/reset-password']}>
+      <TestRouter initialEntries={['/reset-password']}>
         <SessionGate>
           <div>App</div>
         </SessionGate>
-      </MemoryRouter>
+      </TestRouter>
     )
 
     expect(await screen.findByText('App')).toBeInTheDocument()
@@ -371,7 +371,7 @@ describe('SessionGate', () => {
     } as never)
 
     render(
-      <MemoryRouter initialEntries={['/reset-password?token=tok-1']}>
+      <TestRouter initialEntries={['/reset-password?token=tok-1']}>
         {/* NotificationProvider mirrors main.tsx's real nesting — ResetPasswordScreen calls
             useNotify, which throws outside the provider. */}
         <NotificationProvider>
@@ -379,7 +379,7 @@ describe('SessionGate', () => {
             <div>App</div>
           </SessionGate>
         </NotificationProvider>
-      </MemoryRouter>
+      </TestRouter>
     )
 
     expect(await screen.findByText(/reset your password/i)).toBeInTheDocument()
@@ -397,13 +397,13 @@ describe('SessionGate', () => {
     })
 
     render(
-      <MemoryRouter initialEntries={['/reset-password?token=tok-1']}>
+      <TestRouter initialEntries={['/reset-password?token=tok-1']}>
         <NotificationProvider>
           <SessionGate>
             <div>App</div>
           </SessionGate>
         </NotificationProvider>
-      </MemoryRouter>
+      </TestRouter>
     )
 
     expect(await screen.findByText(/reset your password/i)).toBeInTheDocument()
@@ -447,11 +447,11 @@ describe('SessionGate', () => {
       refetch: vi.fn()
     } as never)
     const { rerender } = render(
-      <MemoryRouter>
+      <TestRouter>
         <SessionGate>
           <div>App</div>
         </SessionGate>
-      </MemoryRouter>
+      </TestRouter>
     )
     await screen.findByText('App')
 
@@ -464,11 +464,11 @@ describe('SessionGate', () => {
       refetch: vi.fn()
     })
     rerender(
-      <MemoryRouter>
+      <TestRouter>
         <SessionGate>
           <div>App</div>
         </SessionGate>
-      </MemoryRouter>
+      </TestRouter>
     )
 
     expect(
@@ -530,13 +530,13 @@ describe('SessionGate', () => {
       // StrictMode like main.tsx: its double effect run must not skip a backoff step.
       render(
         <StrictMode>
-          <MemoryRouter>
+          <TestRouter>
             <NotificationProvider>
               <SessionGate>
                 <div>App</div>
               </SessionGate>
             </NotificationProvider>
-          </MemoryRouter>
+          </TestRouter>
         </StrictMode>
       )
     }

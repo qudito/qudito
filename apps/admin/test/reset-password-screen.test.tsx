@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, afterEach, beforeEach } from 'vitest'
 import { render, screen, fireEvent, waitFor } from '@testing-library/react'
-import { MemoryRouter, Routes, Route } from 'react-router-dom'
+import { Matches, TestRouter } from './lib/router'
 import { NotificationProvider } from '../src/ui/notify'
 import { ResetPasswordScreen } from '../src/auth/ResetPasswordScreen'
 import { authClient } from '../src/auth/auth-client'
@@ -39,19 +39,22 @@ afterEach(() => {
 
 function renderScreen(path = '/reset-password?token=good-token') {
   return render(
-    <MemoryRouter initialEntries={[path]}>
+    <TestRouter
+      initialEntries={[path]}
+      routes={{
+        '/reset-password': <ResetPasswordScreen />,
+        '/': <div>Login placeholder</div>
+      }}
+    >
       <NotificationProvider>
-        <Routes>
-          <Route path="/reset-password" element={<ResetPasswordScreen />} />
-          <Route path="/" element={<div>Login placeholder</div>} />
-        </Routes>
+        <Matches />
       </NotificationProvider>
-    </MemoryRouter>
+    </TestRouter>
   )
 }
 
 async function fillForm(password = 'a-very-long-password', confirm = password) {
-  fireEvent.change(screen.getByLabelText(/^new password$/i), {
+  fireEvent.change(await screen.findByLabelText(/^new password$/i), {
     target: { value: password }
   })
   fireEvent.change(screen.getByLabelText(/confirm password/i), {
@@ -124,11 +127,11 @@ describe('ResetPasswordScreen', () => {
     ).toBeInTheDocument()
   })
 
-  it('renders no form and an honest message when the URL carries no token', () => {
+  it('renders no form and an honest message when the URL carries no token', async () => {
     renderScreen('/reset-password')
 
     expect(
-      screen.getByText(/this reset link is missing its token/i)
+      await screen.findByText(/this reset link is missing its token/i)
     ).toBeInTheDocument()
     expect(screen.queryByLabelText(/new password/i)).not.toBeInTheDocument()
     expect(mockResetPassword).not.toHaveBeenCalled()
@@ -137,10 +140,12 @@ describe('ResetPasswordScreen', () => {
   // #453: better-auth's /reset-password/:token callback 302s expired/used links to
   // /reset-password?error=INVALID_TOKEN (no token param) — that is an expired-link landing, not a
   // malformed one, and must say so instead of the missing-token copy.
-  it('shows the expired-or-used message (not the missing-token copy) when landing with ?error=INVALID_TOKEN', () => {
+  it('shows the expired-or-used message (not the missing-token copy) when landing with ?error=INVALID_TOKEN', async () => {
     renderScreen('/reset-password?error=INVALID_TOKEN')
 
-    expect(screen.getByText(/expired or was already used/i)).toBeInTheDocument()
+    expect(
+      await screen.findByText(/expired or was already used/i)
+    ).toBeInTheDocument()
     expect(screen.queryByText(/missing its token/i)).not.toBeInTheDocument()
     expect(screen.queryByLabelText(/new password/i)).not.toBeInTheDocument()
     expect(

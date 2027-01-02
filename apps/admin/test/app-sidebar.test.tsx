@@ -1,6 +1,6 @@
 import { describe, it, expect, vi } from 'vitest'
 import { render, screen } from '@testing-library/react'
-import { MemoryRouter } from 'react-router-dom'
+import { TestRouter } from './lib/router'
 import { SidebarProvider } from '@/components/ui/sidebar'
 import { ActorProvider } from '../src/auth/actor'
 import { NotificationProvider } from '../src/ui/notify'
@@ -22,7 +22,7 @@ vi.mock('../src/deploy/deploy', () => ({
 
 const wrap = (actor?: { id: string; role: 'admin' | 'author' }) =>
   render(
-    <MemoryRouter initialEntries={['/dashboard']}>
+    <TestRouter initialEntries={['/dashboard']}>
       <ActorProvider {...(actor ? { actor } : {})}>
         <NotificationProvider>
           <SidebarProvider>
@@ -30,7 +30,7 @@ const wrap = (actor?: { id: string; role: 'admin' | 'author' }) =>
           </SidebarProvider>
         </NotificationProvider>
       </ActorProvider>
-    </MemoryRouter>
+    </TestRouter>
   )
 
 describe('AppSidebar', () => {

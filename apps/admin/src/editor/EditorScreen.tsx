@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { Link, useNavigate, useParams } from 'react-router-dom'
+import { Link, useNavigate, useParams } from '@tanstack/react-router'
 import type {
   Draft,
   DraftInput,
@@ -39,7 +39,7 @@ import { useSettings } from '../data/settings-store'
 import { useCommittedIndexQuery, useIndex } from '../data/index-store'
 import { Canvas } from './Canvas'
 import type { RunQuery } from './QueryPreview'
-import { pathForCollection } from '@/data/collections'
+import { collectionLink, entryLink } from '@/links'
 import { writeError } from '@/ui/error-message'
 import { MetaPanel } from './MetaPanel'
 import { BlockInspector } from './BlockInspector'
@@ -81,7 +81,9 @@ const BLANK: TiptapDoc = { type: 'doc', content: [{ type: 'paragraph' }] }
 const OWNER_AUTHOR = { name: 'Local', email: 'local@qudito.com' }
 
 export function EditorScreen() {
-  const { collection = '', locale = '', slug = '' } = useParams()
+  const { collection, locale, slug } = useParams({
+    from: '/edit/$collection/$locale/$slug'
+  })
   const navigate = useNavigate()
   const { read, authoring, data, git, publish } = useServices()
   const { deployInfo, status: deployStatus } = useDeploy()
@@ -359,7 +361,8 @@ export function EditorScreen() {
           },
           EDITOR_ID
         )
-        void navigate(`/edit/${collection}/${locale}/${newSlug}`, {
+        void navigate({
+          ...entryLink({ collection, locale, slug: newSlug }),
           replace: true
         })
         await reindex({ collection, locale, slug: newSlug })
@@ -423,7 +426,8 @@ export function EditorScreen() {
       if (!result.renamed) return result
       mintedRef.current = newSlug
       if (result.committedSha) baseShaRef.current = result.committedSha
-      void navigate(`/edit/${collection}/${locale}/${newSlug}`, {
+      void navigate({
+        ...entryLink({ collection, locale, slug: newSlug }),
         replace: true
       })
       // Awaited: success (toast/return) must imply both index rows are settled,
@@ -809,8 +813,8 @@ export function EditorScreen() {
   const title = attrString(metadata['title'])
   // Not `/${collection}s`: naive pluralization only ever worked for post/page, and a
   // collection declared in qudito.config (#253) would send Back-to-list to a route that
-  // does not exist. pathForCollection owns the mapping — apps/admin/test/collections.test.ts.
-  const listPath = pathForCollection(collection)
+  // does not exist. collectionLink owns the mapping — apps/admin/test/links.test.tsx.
+  const listLink = collectionLink(collection)
   // Same date ?? pubDate rule as the content index's dateOf — URL use only, never
   // updatedAt/mtime (an edit must not move a URL).
   const frontmatterDate = useMemo(
@@ -876,7 +880,7 @@ export function EditorScreen() {
               size="icon"
               aria-label="Back to list"
             >
-              <Link to={listPath}>
+              <Link {...listLink}>
                 <ChevronLeft className="size-[18px]" />
               </Link>
             </Button>

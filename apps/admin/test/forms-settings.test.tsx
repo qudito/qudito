@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, afterEach } from 'vitest'
-import { render, screen, fireEvent } from '@testing-library/react'
+import { render, screen, fireEvent } from './lib/render'
 import { FormsSettings } from '../src/screens/settings/FormsSettings'
 
 // #1176: a failed /forms/captcha-status read must be an error with a retry — never rendered as

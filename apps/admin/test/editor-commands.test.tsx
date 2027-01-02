@@ -1,6 +1,6 @@
 import { describe, it, expect, vi } from 'vitest'
-import { render, screen, waitFor } from '@testing-library/react'
-import { MemoryRouter, Route, Routes } from 'react-router-dom'
+import { render, screen, waitFor } from './lib/render'
+import { Matches, TestRouter } from './lib/router'
 import type { Draft, TiptapDoc } from '@qudito/core'
 import { createBulkService, createMediaIndexService } from '@qudito/core'
 import {
@@ -112,19 +112,17 @@ function renderEditor(services: Services, path = '/edit/post/en/p1') {
   return render(
     <TooltipProvider>
       <NotificationProvider>
-        <MemoryRouter initialEntries={[path]}>
+        <TestRouter
+          initialEntries={[path]}
+          routes={{ '/edit/$collection/$locale/$slug': <EditorScreen /> }}
+        >
           <ActorProvider>
             <ServicesProvider services={services}>
               <DeployProvider>
                 <IndexProvider>
                   <TaxonomyProvider>
                     <CommandRegistryProvider>
-                      <Routes>
-                        <Route
-                          path="/edit/:collection/:locale/:slug"
-                          element={<EditorScreen />}
-                        />
-                      </Routes>
+                      <Matches />
                       <CommandCapture />
                     </CommandRegistryProvider>
                   </TaxonomyProvider>
@@ -132,7 +130,7 @@ function renderEditor(services: Services, path = '/edit/post/en/p1') {
               </DeployProvider>
             </ServicesProvider>
           </ActorProvider>
-        </MemoryRouter>
+        </TestRouter>
       </NotificationProvider>
     </TooltipProvider>
   )

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useQuery } from '@tanstack/react-query'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { apiFetch } from '../../lib/api-fetch'
@@ -27,41 +27,35 @@ function isCaptchaStatus(body: unknown): body is CaptchaStatus {
   )
 }
 
+/** Never rejects: a failure is an answer this screen shows (#1176). */
+async function fetchCaptchaStatus(apiBase: string): Promise<StatusRead> {
+  let res: Response
+  try {
+    res = await apiFetch(`${apiBase}/forms/captcha-status`)
+  } catch {
+    return { state: 'error', error: { kind: 'network' } }
+  }
+  if (!res.ok)
+    return { state: 'error', error: { kind: 'http', status: res.status } }
+  let body: unknown
+  try {
+    body = await res.json()
+  } catch {
+    body = undefined
+  }
+  return isCaptchaStatus(body)
+    ? { state: 'ok', status: body }
+    : { state: 'error', error: { kind: 'malformed' } }
+}
+
 /** Reads `GET /forms/captcha-status`. A failed read (no answer, a non-2xx, an unreadable body) is
  *  an error state with a retry — never "not configured", because it never learned the
  *  configuration (#1176). Exercised by apps/admin/test/forms-settings.test.tsx. */
 function SpamProtectionStatus({ apiBase }: { apiBase: string }) {
-  const [read, setRead] = useState<StatusRead>({ state: 'loading' })
-  const [retryKey, setRetryKey] = useState(0)
-
-  useEffect(() => {
-    let live = true
-    void (async () => {
-      let next: StatusRead
-      try {
-        const res = await apiFetch(`${apiBase}/forms/captcha-status`)
-        if (!res.ok) {
-          next = { state: 'error', error: { kind: 'http', status: res.status } }
-        } else {
-          let body: unknown
-          try {
-            body = await res.json()
-          } catch {
-            body = undefined
-          }
-          next = isCaptchaStatus(body)
-            ? { state: 'ok', status: body }
-            : { state: 'error', error: { kind: 'malformed' } }
-        }
-      } catch {
-        next = { state: 'error', error: { kind: 'network' } }
-      }
-      if (live) setRead(next)
-    })()
-    return () => {
-      live = false
-    }
-  }, [apiBase, retryKey])
+  const { data: read = { state: 'loading' }, refetch } = useQuery<StatusRead>({
+    queryKey: ['captcha-status'],
+    queryFn: () => fetchCaptchaStatus(apiBase)
+  })
 
   if (read.state === 'loading') {
     return (
@@ -81,10 +75,7 @@ function SpamProtectionStatus({ apiBase }: { apiBase: string }) {
           type="button"
           variant="outline"
           size="sm"
-          onClick={() => {
-            setRead({ state: 'loading' })
-            setRetryKey((k) => k + 1)
-          }}
+          onClick={() => void refetch()}
         >
           Try again
         </Button>

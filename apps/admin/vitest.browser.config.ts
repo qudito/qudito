@@ -97,7 +97,8 @@ export default defineConfig({
       'zod',
       // App shell / UI kit pulled in by the full-screen tests (editor-viewonly-canvas
       // mounts the real EditorScreen: router, auth client, shadcn/radix controls).
-      'react-router-dom',
+      '@tanstack/react-router',
+      '@tanstack/react-query',
       'better-auth/react',
       'better-auth/client/plugins',
       'radix-ui',

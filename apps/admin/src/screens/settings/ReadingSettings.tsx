@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { useQuery } from '@tanstack/react-query'
 import {
   parseSettings,
   DEFAULT_SETTINGS,
@@ -8,6 +9,7 @@ import { useServices, OWNER_AUTHOR } from '../../data/store'
 import { useRefreshSettings } from '../../data/settings-store'
 import { useIndex } from '../../data/index-store'
 import { useNotify } from '../../ui/notify'
+import { instanceKey, useQueryError } from '../../lib/query'
 import { connectionError } from '../../ui/error-message'
 import {
   SettingsLoadError,
@@ -55,7 +57,6 @@ export function ReadingSettings() {
   const [values, setValues] = useState<ReadingValues>(DEFAULT_SETTINGS.reading)
   const [published, setPublished] = useState<ReadingValues | null>(null)
   const [saving, setSaving] = useState(false)
-  const [pages, setPages] = useState<{ id: string; title: string }[]>([])
   const [loadFailed, setLoadFailed] = useState(false)
   const [retryKey, setRetryKey] = useState(0)
 
@@ -97,37 +98,29 @@ export function ReadingSettings() {
   // "current value only" rather than to `SettingsLoadError`; what it owes the user is a
   // message naming what's missing (§4 #22 — the global reporter can't name the control).
   // Enforced by apps/admin/test/reading-settings.test.tsx.
-  useEffect(() => {
-    let live = true
-    void (async () => {
-      try {
-        await index.ensureBuilt()
-        const r = await index.query({
-          collection: 'page',
-          offset: 0,
-          limit: 1000,
-          sort: { key: 'title', dir: 'asc' }
-        })
-        if (live) {
-          setPages(
-            r.rows.map((row) => ({
-              id: `${row.ref.collection}/${row.ref.locale}/${row.ref.slug}`,
-              title: row.title
-            }))
-          )
-        }
-      } catch (err) {
-        if (!live) return
-        console.error('[settings] loading the page list failed', err)
-        notify.error(
-          "Couldn't load your pages, so the Homepage list may be incomplete. Reload to try again."
-        )
-      }
-    })()
-    return () => {
-      live = false
+  const pagesQuery = useQuery({
+    queryKey: ['content', instanceKey(index), 'page-options'],
+    queryFn: async () => {
+      await index.ensureBuilt()
+      const r = await index.query({
+        collection: 'page',
+        offset: 0,
+        limit: 1000,
+        sort: { key: 'title', dir: 'asc' }
+      })
+      return r.rows.map((row) => ({
+        id: `${row.ref.collection}/${row.ref.locale}/${row.ref.slug}`,
+        title: row.title
+      }))
     }
-  }, [index, notify])
+  })
+  const pages = pagesQuery.data ?? []
+  useQueryError(pagesQuery, (err) => {
+    console.error('[settings] loading the page list failed', err)
+    notify.error(
+      "Couldn't load your pages, so the Homepage list may be incomplete. Reload to try again."
+    )
+  })
 
   const dirty = published !== null && !sameReading(values, published)
   const set = (patch: Partial<ReadingValues>) =>

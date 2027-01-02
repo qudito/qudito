@@ -1,6 +1,6 @@
 import { describe, it, expect, afterEach, vi } from 'vitest'
 import { render, screen } from '@testing-library/react'
-import { MemoryRouter } from 'react-router-dom'
+import { TestRouter } from './lib/router'
 import type { ReactNode } from 'react'
 import { SidebarProvider } from '@/components/ui/sidebar'
 import { createMemoryDataPort } from '@qudito/db-memory'
@@ -28,7 +28,7 @@ function renderSettings(role: 'admin' | 'maintainer') {
     createMemoryGitPort([])
   )
   const wrapper = ({ children }: { children: ReactNode }) => (
-    <MemoryRouter>
+    <TestRouter>
       <NotificationProvider>
         <ActorProvider actor={{ id: 'u1', role }}>
           <ServicesProvider services={services}>
@@ -36,7 +36,7 @@ function renderSettings(role: 'admin' | 'maintainer') {
           </ServicesProvider>
         </ActorProvider>
       </NotificationProvider>
-    </MemoryRouter>
+    </TestRouter>
   )
   return render(<Settings />, { wrapper })
 }

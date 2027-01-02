@@ -1,8 +1,9 @@
 import { describe, it, expect, afterEach, vi } from 'vitest'
-import { render, cleanup } from '@testing-library/react'
+import { render, cleanup } from '../test/lib/render'
 import { page, userEvent } from 'vitest/browser'
 import type { ReactNode } from 'react'
-import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom'
+import { useLocation } from '@tanstack/react-router'
+import { Matches, TestRouter } from '../test/lib/router'
 import type { DataPort, DraftInput, EntryRef, IndexService } from '@qudito/core'
 import { contentPath, serializeMdoc } from '@qudito/core'
 import { createMemoryDataPort } from '@qudito/db-memory'
@@ -115,7 +116,10 @@ function renderEditor(
   return render(
     <TooltipProvider>
       <NotificationProvider>
-        <MemoryRouter initialEntries={[path]}>
+        <TestRouter
+          initialEntries={[path]}
+          routes={{ '/edit/$collection/$locale/$slug': <EditorScreen /> }}
+        >
           <ActorProvider>
             <ServicesProvider services={services}>
               <AppMediaIndexProvider>
@@ -123,12 +127,7 @@ function renderEditor(
                   <IndexProvider service={opts.index}>
                     <TaxonomyProvider>
                       <CommandRegistryProvider>
-                        <Routes>
-                          <Route
-                            path="/edit/:collection/:locale/:slug"
-                            element={<EditorScreen />}
-                          />
-                        </Routes>
+                        <Matches />
                         <LocationProbe />
                         {opts.extra}
                       </CommandRegistryProvider>
@@ -138,7 +137,7 @@ function renderEditor(
               </AppMediaIndexProvider>
             </ServicesProvider>
           </ActorProvider>
-        </MemoryRouter>
+        </TestRouter>
       </NotificationProvider>
     </TooltipProvider>
   )

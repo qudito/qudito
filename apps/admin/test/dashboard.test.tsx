@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest'
-import { render, screen, within } from '@testing-library/react'
-import { MemoryRouter } from 'react-router-dom'
+import { render, screen, within } from './lib/render'
+import { AdminTestRouter, Matches } from './lib/router'
 import { createMemoryDataPort } from '@qudito/db-memory'
 import { createMemoryGitPort } from '@qudito/git-memory'
 import type {
@@ -19,7 +19,6 @@ import { ActorProvider } from '../src/auth/actor'
 import { NotificationProvider } from '../src/ui/notify'
 import { CommandRegistryProvider } from '../src/command/registry'
 import { Dashboard } from '../src/screens/Dashboard'
-import { App } from '../src/app'
 
 const doc = (t: string): TiptapDoc => ({
   type: 'doc',
@@ -37,7 +36,7 @@ const seed: DraftInput[] = [
 
 function renderDash(data: DataPort, git: GitPort) {
   return render(
-    <MemoryRouter>
+    <AdminTestRouter>
       <ServicesProvider services={servicesFor(data, git)}>
         <ActorProvider>
           {/* No api in this harness — the no-api topology, so no deploy status to load. */}
@@ -48,7 +47,7 @@ function renderDash(data: DataPort, git: GitPort) {
           </DeployProvider>
         </ActorProvider>
       </ServicesProvider>
-    </MemoryRouter>
+    </AdminTestRouter>
   )
 }
 
@@ -189,7 +188,7 @@ describe('Dashboard', () => {
     const list = vi.spyOn(git, 'list')
 
     render(
-      <MemoryRouter>
+      <AdminTestRouter>
         <ServicesProvider services={servicesFor(createMemoryDataPort(), git)}>
           {/* author: no site-health / deploy cards, so the only git access left
               on screen is the counts path — which must touch none. */}
@@ -202,7 +201,7 @@ describe('Dashboard', () => {
             </DeployProvider>
           </ActorProvider>
         </ServicesProvider>
-      </MemoryRouter>
+      </AdminTestRouter>
     )
 
     // Posts=12, Pages=4, Live=5+3=8, Staged=4+0=4 (#598 splits the old
@@ -211,7 +210,7 @@ describe('Dashboard', () => {
       '[data-slot="card"]'
     ) as HTMLElement
     expect(
-      within(glance).getByRole('link', { name: /Posts/ })
+      await within(glance).findByRole('link', { name: /Posts/ })
     ).toHaveTextContent('12')
     expect(
       within(glance).getByRole('link', { name: /Pages/ })
@@ -258,7 +257,7 @@ describe('Dashboard', () => {
 describe('admin landing route', () => {
   it('redirects / to the dashboard', async () => {
     render(
-      <MemoryRouter initialEntries={['/']}>
+      <AdminTestRouter initialEntries={['/']}>
         <ServicesProvider
           services={servicesFor(
             createMemoryDataPort(seed),
@@ -271,14 +270,14 @@ describe('admin landing route', () => {
               <DeployProvider enabled={false}>
                 <IndexProvider>
                   <CommandRegistryProvider>
-                    <App />
+                    <Matches />
                   </CommandRegistryProvider>
                 </IndexProvider>
               </DeployProvider>
             </NotificationProvider>
           </ActorProvider>
         </ServicesProvider>
-      </MemoryRouter>
+      </AdminTestRouter>
     )
     expect(
       await screen.findByText(/here's your site at a glance/)

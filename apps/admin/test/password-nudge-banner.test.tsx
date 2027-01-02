@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, afterEach, beforeEach } from 'vitest'
-import { render, screen, fireEvent, waitFor } from '@testing-library/react'
-import { MemoryRouter } from 'react-router-dom'
+import { render, screen, fireEvent, waitFor } from './lib/render'
+import { TestRouter } from './lib/router'
 import type { Role } from '@qudito/core'
 import { ActorProvider } from '../src/auth/actor'
 import { PasswordNudgeBanner } from '../src/auth/PasswordNudgeBanner'
@@ -46,11 +46,11 @@ function stubCapabilities(mode: string) {
 
 function renderBanner(role: Role = 'admin') {
   return render(
-    <MemoryRouter>
+    <TestRouter>
       <ActorProvider actor={{ id: 'u1', role }}>
         <PasswordNudgeBanner />
       </ActorProvider>
-    </MemoryRouter>
+    </TestRouter>
   )
 }
 

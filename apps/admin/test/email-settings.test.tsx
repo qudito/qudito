@@ -1,5 +1,5 @@
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
-import { render, screen, fireEvent, waitFor } from '@testing-library/react'
+import { render, screen, fireEvent, waitFor } from './lib/render'
 import type { ReactNode } from 'react'
 import { parseSettingsWithWarnings } from '@qudito/core'
 import { createMemoryDataPort } from '@qudito/db-memory'

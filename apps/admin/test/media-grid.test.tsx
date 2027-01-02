@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, afterEach } from 'vitest'
-import { render, screen, fireEvent, waitFor } from '@testing-library/react'
+import { render, screen, fireEvent, waitFor } from './lib/render'
 import { createMediaIndexService } from '@qudito/core'
 import { createMemoryMediaIndexPort } from '@qudito/db-memory'
 import { MediaIndexProvider } from '../src/data/media-index-store'

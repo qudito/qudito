@@ -1,14 +1,9 @@
 import { describe, it, expect, afterEach, vi } from 'vitest'
-import { render, cleanup } from '@testing-library/react'
+import { render, cleanup } from '../test/lib/render'
 import { page, userEvent } from 'vitest/browser'
 import type { ReactNode } from 'react'
-import {
-  MemoryRouter,
-  Route,
-  Routes,
-  useLocation,
-  useNavigate
-} from 'react-router-dom'
+import { useLocation, useNavigate } from '@tanstack/react-router'
+import { Matches, TestRouter } from '../test/lib/router'
 import { contentPath, serializeMdoc } from '@qudito/core'
 import { createMemoryDataPort } from '@qudito/db-memory'
 import { createMemoryGitPort } from '@qudito/git-memory'
@@ -20,6 +15,7 @@ import { DeployProvider } from '../src/deploy/deploy'
 import { IndexProvider } from '../src/data/index-store'
 import { TaxonomyProvider } from '../src/data/taxonomy-store'
 import { EditorScreen } from '../src/editor/EditorScreen'
+import { entryLink } from '../src/links'
 import { NotificationProvider } from '../src/ui/notify'
 import { TooltipProvider } from '../src/components/ui/tooltip'
 import { CommandRegistryProvider } from '../src/command/registry'
@@ -50,13 +46,13 @@ function LocationProbe() {
   return <div data-testid="loc">{useLocation().pathname}</div>
 }
 
-function NavButton({ to, label }: { to: string; label: string }) {
+function NavButton({ slug, label }: { slug: string; label: string }) {
   const navigate = useNavigate()
   return (
     <button
       type="button"
       onClick={() => {
-        void navigate(to)
+        void navigate(entryLink({ collection: 'post', locale: 'en', slug }))
       }}
     >
       {label}
@@ -68,7 +64,10 @@ function renderEditor(path: string, services: Services, extra?: ReactNode) {
   return render(
     <TooltipProvider>
       <NotificationProvider>
-        <MemoryRouter initialEntries={[path]}>
+        <TestRouter
+          initialEntries={[path]}
+          routes={{ '/edit/$collection/$locale/$slug': <EditorScreen /> }}
+        >
           <ActorProvider>
             <ServicesProvider services={services}>
               <AppMediaIndexProvider>
@@ -76,12 +75,7 @@ function renderEditor(path: string, services: Services, extra?: ReactNode) {
                   <IndexProvider>
                     <TaxonomyProvider>
                       <CommandRegistryProvider>
-                        <Routes>
-                          <Route
-                            path="/edit/:collection/:locale/:slug"
-                            element={<EditorScreen />}
-                          />
-                        </Routes>
+                        <Matches />
                         <LocationProbe />
                         {extra}
                       </CommandRegistryProvider>
@@ -91,7 +85,7 @@ function renderEditor(path: string, services: Services, extra?: ReactNode) {
               </AppMediaIndexProvider>
             </ServicesProvider>
           </ActorProvider>
-        </MemoryRouter>
+        </TestRouter>
       </NotificationProvider>
     </TooltipProvider>
   )
@@ -225,7 +219,7 @@ describe('remount semantics preserved by the #549 fix', () => {
     renderEditor(
       '/edit/post/en/post-alpha',
       services,
-      <NavButton to="/edit/post/en/post-beta" label="go-to-beta" />
+      <NavButton slug="post-beta" label="go-to-beta" />
     )
 
     await expect

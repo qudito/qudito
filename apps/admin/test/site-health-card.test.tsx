@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach } from 'vitest'
 import { render, screen, waitFor } from '@testing-library/react'
-import { MemoryRouter } from 'react-router-dom'
+import { TestRouter } from './lib/router'
 import { createMemoryDataPort, createMemoryIndexPort } from '@qudito/db-memory'
 import { createMemoryGitPort } from '@qudito/git-memory'
 import type { AuditResult, AuditScanData, GitPort } from '@qudito/core'
@@ -41,7 +41,7 @@ function renderCard(git: GitPort = createMemoryGitPort()) {
     createMemoryIndexPort()
   )
   return render(
-    <MemoryRouter>
+    <TestRouter>
       <ServicesProvider services={services}>
         <DeployProvider>
           <IndexProvider>
@@ -49,7 +49,7 @@ function renderCard(git: GitPort = createMemoryGitPort()) {
           </IndexProvider>
         </DeployProvider>
       </ServicesProvider>
-    </MemoryRouter>
+    </TestRouter>
   )
 }
 
@@ -58,12 +58,12 @@ beforeEach(() => localStorage.clear())
 describe('SiteHealthCardView', () => {
   it('shows the score, band, must-have tally and last-scanned time', () => {
     render(
-      <MemoryRouter>
+      <TestRouter>
         <SiteHealthCardView
           audit={audit}
           scannedAt={new Date().toISOString()}
         />
-      </MemoryRouter>
+      </TestRouter>
     )
     expect(screen.getByText('64')).toBeTruthy()
     expect(screen.getByText(/needs work/i)).toBeTruthy()

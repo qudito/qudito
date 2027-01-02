@@ -1,12 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import {
-  render,
-  screen,
-  fireEvent,
-  waitFor,
-  cleanup
-} from '@testing-library/react'
-import { MemoryRouter } from 'react-router-dom'
+import { render, screen, fireEvent, waitFor, cleanup } from './lib/render'
+import { Matches, TestRouter } from './lib/router'
 import type { TiptapDoc } from '@qudito/core'
 import { createMemoryGitPort } from '@qudito/git-memory'
 import { createMemoryDataPort } from '@qudito/db-memory'
@@ -14,6 +8,7 @@ import { ServicesProvider, servicesFor } from '../src/data/store'
 import { DeployProvider } from '../src/deploy/deploy'
 import { IndexProvider } from '../src/data/index-store'
 import { TaxonomyProvider } from '../src/data/taxonomy-store'
+import { NotificationProvider } from '../src/ui/notify'
 import { ActorProvider } from '../src/auth/actor'
 import { ContentList } from '../src/screens/ContentList'
 
@@ -59,19 +54,24 @@ function setup(initialEntries = ['/posts']) {
     }
   ])
   render(
-    <MemoryRouter initialEntries={initialEntries}>
+    <TestRouter
+      initialEntries={initialEntries}
+      routes={{ $: <ContentList collection="post" title="Posts" /> }}
+    >
       <ServicesProvider services={servicesFor(data, git)}>
         <DeployProvider>
           <IndexProvider>
             <TaxonomyProvider>
               <ActorProvider>
-                <ContentList collection="post" title="Posts" />
+                <NotificationProvider>
+                  <Matches />
+                </NotificationProvider>
               </ActorProvider>
             </TaxonomyProvider>
           </IndexProvider>
         </DeployProvider>
       </ServicesProvider>
-    </MemoryRouter>
+    </TestRouter>
   )
 }
 
@@ -88,39 +88,39 @@ describe('ContentList — filters', () => {
     fireEvent.change(screen.getByLabelText('Search'), {
       target: { value: 'alph' }
     })
+    expect(await screen.findByText('Alpha')).toBeTruthy()
     await waitFor(() => expect(screen.queryByText('Beta')).toBeNull())
-    expect(screen.getByText('Alpha')).toBeTruthy()
   })
 
   it('category filter narrows the list (via URL pre-population)', async () => {
     // The shadcn Select trigger is a Radix popover; simulate the filter via URL (same code path).
     setup(['/posts?category=news'])
+    expect(await screen.findByText('Beta')).toBeTruthy()
     await waitFor(() => expect(screen.queryByText('Alpha')).toBeNull())
-    expect(screen.getByText('Beta')).toBeTruthy()
   })
 
   it('featured-image filter narrows the list in both directions (#576)', async () => {
     setup(['/posts?featured=has'])
+    expect(await screen.findByText('Alpha')).toBeTruthy()
     await waitFor(() => expect(screen.queryByText('Beta')).toBeNull())
-    expect(screen.getByText('Alpha')).toBeTruthy()
   })
 
   it('featured=none keeps only entries without a featured image (#576)', async () => {
     setup(['/posts?featured=none'])
+    expect(await screen.findByText('Beta')).toBeTruthy()
     await waitFor(() => expect(screen.queryByText('Alpha')).toBeNull())
-    expect(screen.getByText('Beta')).toBeTruthy()
   })
 
   it('custom-SEO filter narrows the list in both directions (#577)', async () => {
     setup(['/posts?seo=custom'])
+    expect(await screen.findByText('Alpha')).toBeTruthy()
     await waitFor(() => expect(screen.queryByText('Beta')).toBeNull())
-    expect(screen.getByText('Alpha')).toBeTruthy()
   })
 
   it('seo=none keeps only entries without custom SEO (#577)', async () => {
     setup(['/posts?seo=none'])
+    expect(await screen.findByText('Beta')).toBeTruthy()
     await waitFor(() => expect(screen.queryByText('Alpha')).toBeNull())
-    expect(screen.getByText('Beta')).toBeTruthy()
   })
 
   it('pre-populates filters from the URL (deep link)', async () => {

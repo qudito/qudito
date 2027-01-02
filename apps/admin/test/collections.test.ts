@@ -3,8 +3,7 @@ import {
   BUILT_IN_COLLECTIONS,
   collectionHasTaxonomy,
   dynamicCollections,
-  findCollection,
-  pathForCollection
+  findCollection
 } from '../src/data/collections'
 import type { CollectionDescriptor } from '../src/data/collections'
 
@@ -15,19 +14,6 @@ const product: CollectionDescriptor = {
   taxonomies: ['category']
 }
 const all = [...BUILT_IN_COLLECTIONS, product]
-
-describe('pathForCollection', () => {
-  it.each([
-    ['post', '/posts'],
-    ['page', '/pages']
-  ])('keeps the pre-existing route for %s', (name, path) => {
-    expect(pathForCollection(name)).toBe(path)
-  })
-
-  it('routes a declared collection under /content', () => {
-    expect(pathForCollection('product')).toBe('/content/product')
-  })
-})
 
 describe('dynamicCollections', () => {
   it('excludes the collections that already have hand-written routes', () => {

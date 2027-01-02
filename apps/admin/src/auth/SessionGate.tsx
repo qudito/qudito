@@ -1,16 +1,18 @@
 import { useEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
-import { Navigate, useLocation } from 'react-router-dom'
+import { useLocation } from '@tanstack/react-router'
 import { canonicalRoleOf, type Role } from '@qudito/core'
 import { authClient } from './auth-client'
 import { ActorProvider } from './actor'
 import { useCapabilities } from '../lib/useCapabilities'
 import { apiFetch } from '../lib/api-fetch'
+import { QueryProvider } from '../lib/query'
 import { LoginScreen } from './LoginScreen'
 import { SetupScreen } from './SetupScreen'
 import { ResetPasswordScreen } from './ResetPasswordScreen'
 import { AuthNotConfigured } from './AuthNotConfigured'
 import { ApiUnreachable } from './ApiUnreachable'
+import { Redirect } from '../shell/Redirect'
 import { Skeleton } from '@/components/ui/skeleton'
 
 const apiBase = import.meta.env.VITE_QUDITO_API ?? ''
@@ -116,9 +118,9 @@ export function SessionGate({ children }: { children: ReactNode }) {
   // or landed from an expired one (`?error=INVALID_TOKEN`) must still see the reset screen.
   // Covered by apps/admin/test/session-gate.test.tsx.
   if (location.pathname === '/reset-password') {
-    const params = new URLSearchParams(location.search)
+    const params = new URLSearchParams(location.searchStr)
     const hasResetPayload = params.has('token') || params.has('error')
-    if (user && !hasResetPayload) return <Navigate to="/" replace />
+    if (user && !hasResetPayload) return <Redirect to="/" />
     return <ResetPasswordScreen />
   }
   if (user) {
@@ -133,7 +135,9 @@ export function SessionGate({ children }: { children: ReactNode }) {
     // highest known component, keeping the UX gate and the server gate telling the same story.
     const role: Role = canonicalRoleOf(user.role) ?? 'author'
     return (
-      <ActorProvider actor={{ id: user.id, role }}>{children}</ActorProvider>
+      <ActorProvider actor={{ id: user.id, role }}>
+        <QueryProvider key={user.id}>{children}</QueryProvider>
+      </ActorProvider>
     )
   }
 

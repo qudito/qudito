@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { useQuery } from '@tanstack/react-query'
 import {
   parseSettings,
   DEFAULT_SETTINGS,
@@ -300,6 +301,12 @@ function ProviderStatus({
   )
 }
 
+async function fetchEmailStatus(): Promise<EmailStatus> {
+  const res = await apiFetch(`${apiBase}/api/email/status`)
+  if (!res.ok) throw new Error(`HTTP ${res.status}`)
+  return (await res.json()) as EmailStatus
+}
+
 export function EmailSettings() {
   const { git } = useServices()
   const notify = useNotify()
@@ -316,10 +323,12 @@ export function EmailSettings() {
 
   // Provider status — error state is distinguishable from loading/empty and offers a
   // retry (the MediaGrid reference shape; CLAUDE.md §3.2 silent-async rule).
-  const [status, setStatus] = useState<EmailStatus | null>(null)
-  const [statusLoading, setStatusLoading] = useState(true)
-  const [statusFailed, setStatusFailed] = useState(false)
-  const [statusKey, setStatusKey] = useState(0)
+  const statusQuery = useQuery({
+    queryKey: ['email-status'],
+    queryFn: fetchEmailStatus
+  })
+  const status = statusQuery.data ?? null
+  const reloadStatus = statusQuery.refetch
 
   // Test send.
   const [sending, setSending] = useState(false)
@@ -355,29 +364,6 @@ export function EmailSettings() {
       live = false
     }
   }, [git, notify, retryKey])
-
-  useEffect(() => {
-    let live = true
-    setStatusLoading(true)
-    void (async () => {
-      try {
-        const res = await apiFetch(`${apiBase}/api/email/status`)
-        if (!live) return
-        if (!res.ok) throw new Error(`status ${res.status}`)
-        setStatus((await res.json()) as EmailStatus)
-        setStatusFailed(false)
-      } catch {
-        if (!live) return
-        setStatus(null)
-        setStatusFailed(true)
-      } finally {
-        if (live) setStatusLoading(false)
-      }
-    })()
-    return () => {
-      live = false
-    }
-  }, [statusKey])
 
   // #885 review Finding 6: compare (and save) the TRIMMED value, so padding the published
   // address with whitespace never arms the Save button or commits a cosmetic diff.
@@ -438,7 +424,7 @@ export function EmailSettings() {
       // The effective transport, from-address and their sources may all have changed — and
       // the api applies them to the NEXT email with no restart (#890), so re-reading the
       // status here is the screen telling the truth, not an optimistic guess.
-      setStatusKey((k) => k + 1)
+      void reloadStatus()
     } catch {
       // #852: git.commitFile transport failure — curate rather than echo it.
       notify.error(connectionError('save your settings'))
@@ -512,12 +498,9 @@ export function EmailSettings() {
         <div className="max-w-xl space-y-6">
           <ProviderStatus
             status={status}
-            loading={statusLoading}
-            failed={statusFailed}
-            onRetry={() => {
-              setStatusFailed(false)
-              setStatusKey((k) => k + 1)
-            }}
+            loading={statusQuery.isFetching && status === null}
+            failed={statusQuery.isError}
+            onRetry={() => void reloadStatus()}
             provider={shownProvider}
             onProviderChange={(next) =>
               // Spread-patch, like the from-address below — never a whole-object replace.
@@ -607,7 +590,7 @@ export function EmailSettings() {
           type="button"
           variant="outline"
           onClick={() => void sendTest()}
-          disabled={sending || statusLoading || status === null}
+          disabled={sending || statusQuery.isFetching || status === null}
         >
           {sending ? 'Sending…' : 'Send test email'}
         </Button>

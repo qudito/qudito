@@ -1,5 +1,6 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import type { FormEvent } from 'react'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 import * as z from 'zod'
 import type { Role } from '@qudito/core'
 import { outranks } from '@qudito/core'
@@ -9,6 +10,7 @@ import { useHasPassword } from '../../auth/use-has-password'
 import type { AdminUser } from '../../auth/auth-client'
 import { useNotify } from '../../ui/notify'
 import { apiFetch } from '../../lib/api-fetch'
+import { useQueryError } from '../../lib/query'
 import { useCapabilities } from '../../lib/useCapabilities'
 import { passwordField } from '../../lib/password-policy'
 import { PageHeader } from '../../shell/PageHeader'
@@ -512,6 +514,7 @@ function UserRowActions({
   const notify = useNotify()
   const [changingRole, setChangingRole] = useState(false)
   const [banning, setBanning] = useState(false)
+  const [menuOpen, setMenuOpen] = useState(false)
   const [resetting, setResetting] = useState(false)
   const roleGuard = roleChangeGuard(user, selfId, users)
   const disableGuardResult = disableGuard(user, selfId, users)
@@ -591,6 +594,9 @@ function UserRowActions({
           ? `${user.name || user.email} re-enabled`
           : `${user.name || user.email} disabled`
       )
+      // The item keeps the menu open for its confirm dialog (below), so close it once the change
+      // is made: an open menu hides the table it belongs to from keyboard and screen reader.
+      setMenuOpen(false)
       onChanged()
     } catch (err) {
       // Network-level failure REJECTS rather than returning `{ error }` (#836).
@@ -694,7 +700,7 @@ function UserRowActions({
           </Select>
         </GuardedTrigger>
 
-        <DropdownMenu>
+        <DropdownMenu open={menuOpen} onOpenChange={setMenuOpen}>
           <DropdownMenuTrigger asChild>
             <Button
               variant="ghost"
@@ -767,23 +773,53 @@ function UserRowActions({
   )
 }
 
-/** `refreshSignal`: bumped by `UsersScreen` whenever `OwnerPasswordCard` changes the CURRENT
- *  user's own credential state — without this, a user's own row would keep showing a stale "No
- *  password" badge after they set a password via that card, since the two are otherwise
- *  independent components with no shared data. Any value change (not the value itself) re-triggers
- *  `load()`, mirroring the same "re-fetch from source of truth" pattern `onChanged` already uses
- *  for role/ban actions. */
-function UserList({ refreshSignal }: { refreshSignal: number }) {
+const USERS_KEY = ['users'] as const
+const USERS_LOAD_FAILED_MESSAGE =
+  "Couldn't load users. Check your connection and try again."
+
+/** The server answered, and the answer was no: its message is worth showing as is. */
+class UsersRefusedError extends Error {}
+
+/** The roster comes from Qudito's own `users.view`-gated route (apps/api/src/users.ts), NOT
+ *  better-auth's admin `listUsers` — the plugin authorizes list against its own admin-only role
+ *  map, which denied a maintainer who holds `users.view` (UAT 2026-07-05). credential-status is
+ *  fetched alongside (an independent read whose own failure mode is handled in
+ *  fetchCredentialStatus), so it never blocks or fails the user list. */
+async function fetchUsers(): Promise<{
+  users: AdminUser[]
+  credentialStatus: Record<string, boolean>
+}> {
+  const [listRes, credentialStatus] = await Promise.all([
+    apiFetch(`${apiBase}/api/users`),
+    fetchCredentialStatus()
+  ])
+  if (!listRes.ok)
+    throw new UsersRefusedError(
+      listRes.status === 403
+        ? 'You are not allowed to view users'
+        : 'Could not load users'
+    )
+  // Dates arrive as ISO strings over JSON (formatDate handles both string and Date).
+  const data = (await listRes.json()) as { users?: AdminUser[] }
+  return { users: data.users ?? [], credentialStatus }
+}
+
+const usersErrorMessage = (err: unknown) =>
+  err instanceof UsersRefusedError ? err.message : USERS_LOAD_FAILED_MESSAGE
+
+function UserList() {
   const actor = useActor()
   const can = useCan()
   const { email: emailCaps, error: capsError } = useCapabilities()
   const notify = useNotify()
-  const [users, setUsers] = useState<AdminUser[] | null>(null)
-  const [loading, setLoading] = useState(true)
-  const [loadFailed, setLoadFailed] = useState(false)
-  const [credentialStatus, setCredentialStatus] = useState<
-    Record<string, boolean>
-  >({})
+  const usersQuery = useQuery({ queryKey: USERS_KEY, queryFn: fetchUsers })
+  const users = usersQuery.data?.users ?? null
+  const credentialStatus = usersQuery.data?.credentialStatus ?? {}
+  const reload = () => void usersQuery.refetch()
+  useQueryError(usersQuery, (err) => {
+    console.error('[users] loading the user list failed', err)
+    notify.error(usersErrorMessage(err))
+  })
 
   // #364: full user management (invite / change role / disable) is rank-scoped, not admin-only.
   // `canInvite` gates the "Add user" button; per-row manageability (below) additionally requires
@@ -794,49 +830,6 @@ function UserList({ refreshSignal }: { refreshSignal: number }) {
   const canInvite = can('users.invite')
   const canManageAny = can('users.setRole') || can('users.disable')
 
-  async function load() {
-    setLoading(true)
-    setLoadFailed(false)
-    try {
-      // The roster comes from Qudito's own `users.view`-gated route (apps/api/src/users.ts), NOT
-      // better-auth's admin `listUsers` — the plugin authorizes list against its own admin-only role
-      // map, which denied a maintainer who holds `users.view` (UAT 2026-07-05). credential-status is
-      // fetched alongside (an independent read whose own failure mode is handled in
-      // fetchCredentialStatus), so it never blocks or fails the user list.
-      const [listRes, status] = await Promise.all([
-        apiFetch(`${apiBase}/api/users`),
-        fetchCredentialStatus()
-      ])
-      setCredentialStatus(status)
-      if (!listRes.ok) {
-        notify.error(
-          listRes.status === 403
-            ? 'You are not allowed to view users'
-            : 'Could not load users'
-        )
-        setUsers([])
-        return
-      }
-      // Dates arrive as ISO strings over JSON (formatDate handles both string and Date).
-      const data = (await listRes.json()) as { users: AdminUser[] }
-      setUsers(data.users ?? [])
-    } catch (err) {
-      // apiFetch REJECTS when the api is unreachable; without this `users` stayed null and the
-      // render fell through to `loading || users === null ? <Skeleton>` — three skeleton rows
-      // forever (#835). Show a retryable error in their place instead.
-      console.error('[users] loading the user list failed', err)
-      setLoadFailed(true)
-      notify.error("Couldn't load users. Check your connection and try again.")
-    } finally {
-      setLoading(false)
-    }
-  }
-
-  useEffect(() => {
-    void load()
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [refreshSignal])
-
   return (
     <Card>
       <CardHeader className="flex flex-row items-center justify-between space-y-0">
@@ -846,19 +839,19 @@ function UserList({ refreshSignal }: { refreshSignal: number }) {
             Who can sign in and what they can do.
           </CardDescription>
         </div>
-        {canInvite && <InviteUserDialog onCreated={() => void load()} />}
+        {canInvite && <InviteUserDialog onCreated={reload} />}
       </CardHeader>
       <CardContent>
-        {users === null && loadFailed ? (
+        {users === null && usersQuery.isError ? (
           <div role="alert" className="flex flex-col items-start gap-3 py-4">
             <p className="text-sm text-muted-foreground">
-              Couldn't load users. Check your connection and try again.
+              {usersErrorMessage(usersQuery.error)}
             </p>
-            <Button variant="outline" size="sm" onClick={() => void load()}>
+            <Button variant="outline" size="sm" onClick={reload}>
               Try again
             </Button>
           </div>
-        ) : loading || users === null ? (
+        ) : users === null ? (
           <div className="space-y-3">
             {[0, 1, 2].map((i) => (
               <div key={i} className="flex items-center gap-3">
@@ -939,7 +932,7 @@ function UserList({ refreshSignal }: { refreshSignal: number }) {
                         emailDeliverable={!!emailCaps?.deliverable}
                         emailCapsUnknown={capsError !== null}
                         hasCredential={credentialStatus[user.id] === true}
-                        onChanged={() => void load()}
+                        onChanged={reload}
                       />
                     ) : (
                       <span className="text-sm capitalize text-muted-foreground">
@@ -1220,10 +1213,7 @@ function OwnerPasswordCard({ onChanged }: { onChanged: () => void }) {
  *  registration (AppSidebar), and the route itself re-checks (app.tsx), so this component only
  *  ever renders for an actor who already has the permission — no internal gate needed here. */
 export function UsersScreen() {
-  // Bumped whenever OwnerPasswordCard changes the current user's own credential state, so
-  // UserList's "No password" badge for that same row doesn't go stale within the same page
-  // session (#248 Task 8 review, Finding 2).
-  const [refreshSignal, setRefreshSignal] = useState(0)
+  const queryClient = useQueryClient()
   return (
     <>
       <PageHeader
@@ -1232,8 +1222,14 @@ export function UsersScreen() {
       />
       <PageBody>
         <div className="space-y-5">
-          <UserList refreshSignal={refreshSignal} />
-          <OwnerPasswordCard onChanged={() => setRefreshSignal((n) => n + 1)} />
+          <UserList />
+          {/* Setting your own password changes your own row's "No password" badge
+              (#248 Task 8 review, Finding 2). */}
+          <OwnerPasswordCard
+            onChanged={() =>
+              void queryClient.invalidateQueries({ queryKey: USERS_KEY })
+            }
+          />
         </div>
       </PageBody>
     </>

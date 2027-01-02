@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom'
+import { Link } from '@tanstack/react-router'
 import { TriangleAlert, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { useDismissed } from '@/hooks/use-dismissed'

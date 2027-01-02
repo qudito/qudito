@@ -1,7 +1,6 @@
 import { describe, it, expect } from 'vitest'
-import { render, screen } from '@testing-library/react'
-import { MemoryRouter } from 'react-router-dom'
-import { App } from '../src/app'
+import { render, screen } from './lib/render'
+import { AdminTestRouter, Matches } from './lib/router'
 import { DataProvider, createAppDataPort } from '../src/data/store'
 import { ActorProvider } from '../src/auth/actor'
 import { DeployProvider } from '../src/deploy/deploy'
@@ -12,7 +11,7 @@ import { CommandRegistryProvider } from '../src/command/registry'
 
 function renderApp(path: string) {
   return render(
-    <MemoryRouter initialEntries={[path]}>
+    <AdminTestRouter initialEntries={[path]}>
       <DataProvider adapter={createAppDataPort()}>
         <ActorProvider>
           <NotificationProvider>
@@ -20,7 +19,7 @@ function renderApp(path: string) {
               <IndexProvider>
                 <TaxonomyProvider>
                   <CommandRegistryProvider>
-                    <App />
+                    <Matches />
                   </CommandRegistryProvider>
                 </TaxonomyProvider>
               </IndexProvider>
@@ -28,14 +27,14 @@ function renderApp(path: string) {
           </NotificationProvider>
         </ActorProvider>
       </DataProvider>
-    </MemoryRouter>
+    </AdminTestRouter>
   )
 }
 
 describe('App', () => {
-  it('renders the shell without crashing', () => {
+  it('renders the shell without crashing', async () => {
     renderApp('/posts')
-    expect(screen.getByText('Qudito')).toBeInTheDocument()
+    expect(await screen.findByText('Qudito')).toBeInTheDocument()
   })
 
   it('redirects / to /dashboard', async () => {

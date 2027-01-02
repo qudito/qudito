@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useSearchParams } from 'react-router-dom'
+import { useNavigate, useSearch } from '@tanstack/react-router'
 import type { MediaIndexRow, MediaUsage } from '@qudito/core'
 import { PageHeader } from '../shell/PageHeader'
 import { PageBody } from '../shell/PageBody'
@@ -49,7 +49,8 @@ export function Media() {
   // /api/index/referenced-by, plus this browser's draft overlay (#464).
   const index = useIndex()
   const notify = useNotify()
-  const [params, setParams] = useSearchParams()
+  const search = useSearch({ from: '/media' })
+  const navigate = useNavigate()
   const [selected, setSelected] = useState<MediaIndexRow | null>(null)
   const [deleting, setDeleting] = useState(false)
   const [refreshKey, setRefreshKey] = useState(0)
@@ -58,31 +59,27 @@ export function Media() {
 
   // Filter state lives in the URL so a filtered media view is shareable + survives reload.
   const filters: MediaFilters = {
-    q: params.get('q') ?? '',
-    type: (params.get('type') ?? 'all') as MediaFilters['type'],
-    sort: parseSortValue(params.get('sort'))
+    q: search.q ?? '',
+    type: (search.type ?? 'all') as MediaFilters['type'],
+    sort: parseSortValue(search.sort ?? null)
   }
   const setFilters = (patch: Partial<MediaFilters>) => {
-    setParams(
-      (prev) => {
-        const next = new URLSearchParams(prev)
-        if ('q' in patch) {
-          if (patch.q) next.set('q', patch.q)
-          else next.delete('q')
-        }
-        if ('type' in patch) {
-          if (patch.type && patch.type !== 'all') next.set('type', patch.type)
-          else next.delete('type')
-        }
-        if ('sort' in patch && patch.sort) {
+    void navigate({
+      to: '/media',
+      search: (prev) => {
+        const next = { ...prev }
+        if ('q' in patch) next.q = patch.q || undefined
+        // The defaults stay out of the URL.
+        if ('type' in patch)
+          next.type = patch.type === 'all' ? undefined : patch.type
+        if (patch.sort) {
           const v = sortValueOf(patch.sort)
-          if (v === 'uploadedAt-desc') next.delete('sort')
-          else next.set('sort', v)
+          next.sort = v === 'uploadedAt-desc' ? undefined : v
         }
         return next
       },
-      { replace: true }
-    )
+      replace: true
+    })
   }
 
   /** #804: the index write is the only part that can fail here — the file and its

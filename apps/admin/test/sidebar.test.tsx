@@ -1,6 +1,6 @@
 import { describe, it, expect, afterEach, vi } from 'vitest'
 import { render, screen, fireEvent } from '@testing-library/react'
-import { MemoryRouter } from 'react-router-dom'
+import { TestRouter } from './lib/router'
 import { SidebarProvider } from '@/components/ui/sidebar'
 import { ActorProvider } from '../src/auth/actor'
 import { NotificationProvider } from '../src/ui/notify'
@@ -22,7 +22,7 @@ vi.mock('../src/deploy/deploy', () => ({
 
 const renderSidebar = () =>
   render(
-    <MemoryRouter>
+    <TestRouter>
       <ActorProvider>
         <NotificationProvider>
           <SidebarProvider>
@@ -30,7 +30,7 @@ const renderSidebar = () =>
           </SidebarProvider>
         </NotificationProvider>
       </ActorProvider>
-    </MemoryRouter>
+    </TestRouter>
   )
 
 afterEach(() => {

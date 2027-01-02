@@ -63,7 +63,7 @@ export default defineConfig(({ command }) => ({
       output: {
         // Cache-stability split (#597). Route-level `lazy()` already carves the
         // screens apart; this pulls the ONE dependency group that never changes
-        // between Qudito deploys — the React runtime and its router — out of the
+        // between Qudito deploys — the React runtime, its router and its query cache — out of the
         // entry chunk so a normal app-code release doesn't force every user to
         // re-download ~75 kB gzipped of unchanged framework.
         //
@@ -79,7 +79,7 @@ export default defineConfig(({ command }) => ({
         // node_modules/.pnpm/react-dom@19.2.7_react@19.2.7/node_modules/react-dom/…
         manualChunks(id: string) {
           if (
-            /\/node_modules\/(react|react-dom|scheduler|react-router|react-router-dom)\//.test(
+            /\/node_modules\/(react|react-dom|scheduler|@tanstack\/[^/]+)\//.test(
               id
             )
           ) {

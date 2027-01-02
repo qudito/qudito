@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback } from 'react'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { apiFetch } from './api-fetch'
 
 const apiBase = import.meta.env.VITE_QUDITO_API ?? ''
@@ -52,70 +53,70 @@ export function describeCapabilitiesError(error: CapabilitiesError): string {
   }
 }
 
+type CapabilitiesOutcome =
+  { ok: true; data: CapabilitiesBody } | { ok: false; error: CapabilitiesError }
+
+/** Never rejects: a failure is an answer here (apps/admin/test/use-capabilities.test.tsx covers
+ *  network, non-2xx and malformed-body cases), so a retry keeps the last failure on screen
+ *  while it runs instead of flashing back to "loading". */
+async function fetchCapabilities(): Promise<CapabilitiesOutcome> {
+  let res: Response
+  try {
+    res = await apiFetch(`${apiBase}/api/capabilities`)
+  } catch {
+    return { ok: false, error: { kind: 'network' } }
+  }
+  if (!res.ok) return { ok: false, error: { kind: 'http', status: res.status } }
+  let body: unknown
+  try {
+    body = await res.json()
+  } catch {
+    body = undefined
+  }
+  return typeof body === 'object' && body !== null && !Array.isArray(body)
+    ? { ok: true, data: body }
+    : { ok: false, error: { kind: 'malformed' } }
+}
+
+export const CAPABILITIES_KEY = ['capabilities'] as const
+
+/** What the server can do. Every caller shares one request and one answer.
+ *
+ *  `needsSetup` is NOT boot-time-static — it flips from true to false the moment first-run setup
+ *  or an invite creates a user. So `refetch` matters: SessionGate re-runs it on sign-out,
+ *  otherwise a stale `needsSetup:true` cached when the instance had 0 users would route a
+ *  signed-out admin to the SetupScreen instead of the LoginScreen (UAT 2026-07-05). Overlapping
+ *  reads are safe: a newer one cancels the older, so a slow old answer can't win
+ *  (apps/admin/test/use-capabilities.test.tsx). */
 export function useCapabilities() {
-  const [caps, setCaps] = useState<CapFlags | null>(null)
-  const [auth, setAuth] = useState<AuthCapabilities | null>(null)
-  const [email, setEmail] = useState<EmailCapabilities | null>(null)
-  const [mode, setMode] = useState<string | null>(null)
-  const [error, setError] = useState<CapabilitiesError | null>(null)
-  const [loading, setLoading] = useState(true)
-  // Overlapping refetches (sign-out refetch, a Retry click, an auto-retry tick) must not let an
-  // older response overwrite a newer one: only the latest request's outcome is applied.
-  const latest = useRef(0)
-
-  // `needsSetup` is NOT boot-time-static — it flips from true to false the moment first-run setup or
-  // an invite creates a user. So this is a `refetch`able thunk, not a one-shot fetch: SessionGate
-  // re-runs it on sign-out, otherwise a stale `needsSetup:true` cached when the instance had 0 users
-  // would route a signed-out admin to the SetupScreen instead of the LoginScreen (UAT 2026-07-05).
-  //
-  // Never rejects: every failure lands in `error` (apps/admin/test/use-capabilities.test.tsx covers
-  // network, non-2xx and malformed-body cases), so `void refetch()` call sites cannot lose one.
+  const { data: outcome, refetch: refetchQuery } = useQuery({
+    queryKey: CAPABILITIES_KEY,
+    queryFn: fetchCapabilities,
+    // ApiUnreachable schedules its next automatic attempt when it gets a FRESH error object, and
+    // by default an equal answer would keep the old object and stop the retries.
+    // Enforced by apps/admin/test/session-gate.test.tsx ("retries automatically with backoff").
+    structuralSharing: false,
+    // A failed re-read here swaps the sign-in form for the can't-reach screen, so never start
+    // one just because the tab regained focus: someone may be typing a password.
+    refetchOnWindowFocus: false
+  })
+  const queryClient = useQueryClient()
   const refetch = useCallback(async () => {
-    const seq = ++latest.current
-    let outcome:
-      | { ok: true; data: CapabilitiesBody }
-      | { ok: false; error: CapabilitiesError }
-    try {
-      const res = await apiFetch(`${apiBase}/api/capabilities`)
-      if (!res.ok) {
-        outcome = { ok: false, error: { kind: 'http', status: res.status } }
-      } else {
-        let body: unknown
-        try {
-          body = await res.json()
-        } catch {
-          body = undefined
-        }
-        outcome =
-          typeof body === 'object' && body !== null && !Array.isArray(body)
-            ? { ok: true, data: body }
-            : { ok: false, error: { kind: 'malformed' } }
-      }
-    } catch {
-      outcome = { ok: false, error: { kind: 'network' } }
-    }
-    if (seq !== latest.current) return
-    if (outcome.ok) {
-      setCaps(outcome.data.capabilities ?? null)
-      setAuth(outcome.data.auth ?? null)
-      setEmail(outcome.data.email ?? null)
-      setMode(outcome.data.mode ?? null)
-      setError(null)
-    } else {
-      setCaps(null)
-      setAuth(null)
-      setEmail(null)
-      setMode(null)
-      setError(outcome.error)
-    }
-    setLoading(false)
-  }, [])
+    // Drop a first read that is still hanging; refetching alone would wait for it.
+    await queryClient.cancelQueries({ queryKey: CAPABILITIES_KEY })
+    await refetchQuery()
+  }, [queryClient, refetchQuery])
 
-  useEffect(() => {
-    void refetch()
-  }, [refetch])
-
-  return { caps, auth, email, mode, error, loading, refetch }
+  const body = outcome?.ok ? outcome.data : undefined
+  return {
+    caps: body?.capabilities ?? null,
+    auth: body?.auth ?? null,
+    email: body?.email ?? null,
+    mode: body?.mode ?? null,
+    error: outcome && !outcome.ok ? outcome.error : null,
+    loading: outcome === undefined,
+    refetch
+  }
 }
 
 interface CapabilitiesBody {

@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, afterEach } from 'vitest'
-import { render, screen } from '@testing-library/react'
-import { MemoryRouter, Routes, Route, Navigate } from 'react-router-dom'
+import { render, screen } from './lib/render'
+import { Navigate } from '@tanstack/react-router'
+import { Matches, TestRouter } from './lib/router'
 import type { ReactNode } from 'react'
 import { SidebarProvider } from '@/components/ui/sidebar'
 import { createMemoryDataPort } from '@qudito/db-memory'
@@ -78,7 +79,7 @@ afterEach(() => {
 
 function renderSidebar(role: 'admin' | 'editor' | 'author') {
   return render(
-    <MemoryRouter initialEntries={['/dashboard']}>
+    <TestRouter initialEntries={['/dashboard']}>
       <ActorProvider actor={{ id: 'u1', role }}>
         <NotificationProvider>
           <SidebarProvider>
@@ -86,7 +87,7 @@ function renderSidebar(role: 'admin' | 'editor' | 'author') {
           </SidebarProvider>
         </NotificationProvider>
       </ActorProvider>
-    </MemoryRouter>
+    </TestRouter>
   )
 }
 
@@ -114,7 +115,7 @@ describe('AppSidebar — Users nav item gating', () => {
   })
 })
 
-/** Minimal stand-in for app.tsx's UsersRoute + fallback, so this test exercises the exact
+/** Minimal stand-in for routes.tsx's /users route + fallback, so this test exercises the exact
  *  render-time re-check without needing to mount the whole App/AppShell tree. */
 function UsersRoute() {
   const can = useCan()
@@ -135,12 +136,15 @@ function renderUsersRoute(role: 'admin' | 'editor' | 'author') {
     </NotificationProvider>
   )
   return render(
-    <MemoryRouter initialEntries={['/users']}>
-      <Routes>
-        <Route path="/users" element={<UsersRoute />} />
-        <Route path="/dashboard" element={<div>Dashboard fallback</div>} />
-      </Routes>
-    </MemoryRouter>,
+    <TestRouter
+      initialEntries={['/users']}
+      routes={{
+        '/users': <UsersRoute />,
+        '/dashboard': <div>Dashboard fallback</div>
+      }}
+    >
+      <Matches />
+    </TestRouter>,
     { wrapper }
   )
 }
@@ -153,16 +157,16 @@ describe('/users route — defense-in-depth gate', () => {
     ).toBeInTheDocument()
   })
 
-  it('redirects a non-permitted actor (editor) to the dashboard instead of rendering the screen', () => {
+  it('redirects a non-permitted actor (editor) to the dashboard instead of rendering the screen', async () => {
     renderUsersRoute('editor')
-    expect(screen.getByText(/dashboard fallback/i)).toBeInTheDocument()
+    expect(await screen.findByText(/dashboard fallback/i)).toBeInTheDocument()
     expect(
       screen.queryByRole('heading', { name: /users & roles/i })
     ).not.toBeInTheDocument()
   })
 
-  it('redirects an author too', () => {
+  it('redirects an author too', async () => {
     renderUsersRoute('author')
-    expect(screen.getByText(/dashboard fallback/i)).toBeInTheDocument()
+    expect(await screen.findByText(/dashboard fallback/i)).toBeInTheDocument()
   })
 })

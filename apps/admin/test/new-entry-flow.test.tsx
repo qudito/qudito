@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import { render, screen, fireEvent, waitFor } from '@testing-library/react'
-import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom'
+import { render, screen, fireEvent, waitFor } from './lib/render'
+import { useLocation } from '@tanstack/react-router'
+import { Matches, TestRouter } from './lib/router'
 import { createMemoryDataPort } from '@qudito/db-memory'
 import { createMemoryGitPort } from '@qudito/git-memory'
 import type { DataPort, DraftInput, GitPort, TiptapDoc } from '@qudito/core'
@@ -27,19 +28,17 @@ function renderAt(path: string, data: DataPort, git: GitPort) {
   render(
     <TooltipProvider>
       <NotificationProvider>
-        <MemoryRouter initialEntries={[path]}>
+        <TestRouter
+          initialEntries={[path]}
+          routes={{ '/edit/$collection/$locale/$slug': <EditorScreen /> }}
+        >
           <ActorProvider>
             <ServicesProvider services={servicesFor(data, git)}>
               <DeployProvider>
                 <IndexProvider>
                   <TaxonomyProvider>
                     <CommandRegistryProvider>
-                      <Routes>
-                        <Route
-                          path="/edit/:collection/:locale/:slug"
-                          element={<EditorScreen />}
-                        />
-                      </Routes>
+                      <Matches />
                       <LocationProbe />
                     </CommandRegistryProvider>
                   </TaxonomyProvider>
@@ -47,7 +46,7 @@ function renderAt(path: string, data: DataPort, git: GitPort) {
               </DeployProvider>
             </ServicesProvider>
           </ActorProvider>
-        </MemoryRouter>
+        </TestRouter>
       </NotificationProvider>
     </TooltipProvider>
   )

@@ -1,7 +1,7 @@
 import { describe, it, expect, afterEach } from 'vitest'
-import { render, cleanup } from '@testing-library/react'
+import { render, cleanup } from '../test/lib/render'
 import { page, userEvent } from 'vitest/browser'
-import { MemoryRouter, Route, Routes } from 'react-router-dom'
+import { Matches, TestRouter } from '../test/lib/router'
 import type { Actor, TiptapDoc } from '@qudito/core'
 import { contentPath, serializeMdoc } from '@qudito/core'
 import { createMemoryDataPort } from '@qudito/db-memory'
@@ -58,26 +58,24 @@ function renderEditor(actor: Actor) {
   return render(
     <TooltipProvider>
       <NotificationProvider>
-        <MemoryRouter initialEntries={['/edit/post/en/live-post']}>
+        <TestRouter
+          initialEntries={['/edit/post/en/live-post']}
+          routes={{ '/edit/$collection/$locale/$slug': <EditorScreen /> }}
+        >
           <ActorProvider actor={actor}>
             <ServicesProvider services={servicesWithLiveEntry()}>
               <DeployProvider>
                 <IndexProvider>
                   <TaxonomyProvider>
                     <CommandRegistryProvider>
-                      <Routes>
-                        <Route
-                          path="/edit/:collection/:locale/:slug"
-                          element={<EditorScreen />}
-                        />
-                      </Routes>
+                      <Matches />
                     </CommandRegistryProvider>
                   </TaxonomyProvider>
                 </IndexProvider>
               </DeployProvider>
             </ServicesProvider>
           </ActorProvider>
-        </MemoryRouter>
+        </TestRouter>
       </NotificationProvider>
     </TooltipProvider>
   )

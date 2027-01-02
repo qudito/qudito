@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import { render, screen } from '@testing-library/react'
-import { MemoryRouter } from 'react-router-dom'
+import { TestRouter } from './lib/router'
 import type { ContentRow } from '@qudito/core'
 import { ResumeEditing } from '../src/dashboard/widgets/ResumeEditing'
 
@@ -22,7 +22,7 @@ function row(over: Partial<ContentRow> = {}): ContentRow {
     ...over
   }
 }
-const wrap = (ui: React.ReactNode) => render(<MemoryRouter>{ui}</MemoryRouter>)
+const wrap = (ui: React.ReactNode) => render(<TestRouter>{ui}</TestRouter>)
 
 describe('ResumeEditing', () => {
   it('renders a row with title, collection and a status badge', () => {
